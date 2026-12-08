@@ -1,11 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
   useInView,
   useReducedMotion,
 } from 'motion/react';
-import { ArrowRight, Check, CornerDownLeft, RotateCcw } from 'lucide-react';
+import { ArrowRight, Box, Check, RotateCcw } from 'lucide-react';
+import {
+  ComposerBottomToolbar,
+  ComposerStatusBars,
+  FixedComposerTextarea,
+  useComposerAttachments,
+  useComposerVoiceInput,
+} from './ComposerControls';
 import { MavlyButton } from './MavlyButton';
 
 interface IdeaComposerProps {
@@ -174,9 +181,14 @@ interface GeneratedBrief {
   direction: string;
   sections: string[];
   originalPrompt: string;
+  is3DMode: boolean;
+  attachmentNames: string[];
 }
 
-function synthesizeBrief(rawPrompt: string): GeneratedBrief {
+function synthesizeBrief(
+  rawPrompt: string,
+  options: { is3DMode: boolean; attachmentNames: string[] }
+): GeneratedBrief {
   const lower = rawPrompt.toLowerCase();
 
   let title = 'Custom Architectural Concept';
@@ -210,7 +222,11 @@ function synthesizeBrief(rawPrompt: string): GeneratedBrief {
     title,
     direction,
     sections,
-    originalPrompt: rawPrompt.trim(),
+    originalPrompt:
+      rawPrompt.trim() ||
+      `Reference attachment (${options.attachmentNames.join(', ')})`,
+    is3DMode: options.is3DMode,
+    attachmentNames: options.attachmentNames,
   };
 }
 
@@ -225,18 +241,47 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const blurDelayTimerRef = useRef<number | null>(null);
+  const promptRef = useRef(prompt);
+  promptRef.current = prompt;
+
   const isComposerInView = useInView(containerRef, { amount: 0.15 });
   const [isFocused, setIsFocused] = useState(false);
   const [isBlurCooldown, setIsBlurCooldown] = useState(false);
+  const [is3DMode, setIs3DMode] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [submittedBrief, setSubmittedBrief] = useState<GeneratedBrief | null>(null);
-  const [isMac, setIsMac] = useState(true);
 
-  useEffect(() => {
-    if (typeof navigator !== 'undefined') {
-      setIsMac(/Mac|iPod|iPhone|iPad/.test(navigator.platform));
-    }
-  }, []);
+  const {
+    attachments,
+    attachmentError,
+    setAttachmentError,
+    addFiles,
+    removeAttachment,
+  } = useComposerAttachments();
+
+  const handleAppendTranscript = useCallback(
+    (chunk: string) => {
+      const current = promptRef.current;
+      const separator = current.length > 0 && !/\s$/.test(current) ? ' ' : '';
+      onPromptChange(`${current}${separator}${chunk}`);
+      setValidationError(null);
+      requestAnimationFrame(() => {
+        const el = textareaRef.current;
+        if (el) {
+          el.scrollTop = el.scrollHeight;
+        }
+      });
+    },
+    [onPromptChange]
+  );
+
+  const {
+    isListening,
+    voiceMessage,
+    setVoiceMessage,
+    toggleListening,
+    stopListening,
+  } = useComposerVoiceInput(handleAppendTranscript);
 
   useEffect(() => {
     return () => {
@@ -255,28 +300,31 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
     }
   }, [focusTrigger]);
 
-  useEffect(() => {
-    const el = textareaRef.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    const nextHeight = Math.min(Math.max(el.scrollHeight, 128), 240);
-    el.style.height = `${nextHeight}px`;
-  }, [prompt]);
+  const canSubmit = prompt.trim().length > 0 || attachments.length > 0;
 
   const handleSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     const trimmed = prompt.trim();
-    if (!trimmed) {
+    if (!trimmed && attachments.length === 0) {
       setValidationError('Describe your website idea to begin.');
       textareaRef.current?.focus();
       return;
     }
+    if (isListening) {
+      stopListening();
+    }
     setValidationError(null);
-    setSubmittedBrief(synthesizeBrief(trimmed));
+    setSubmittedBrief(
+      synthesizeBrief(trimmed, {
+        is3DMode,
+        attachmentNames: attachments.map((a) => a.name),
+      })
+    );
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    if (e.nativeEvent.isComposing) return;
+    if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSubmit();
     }
@@ -322,14 +370,25 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
   return (
     <div ref={containerRef} className="w-full max-w-[740px]">
       <form onSubmit={handleSubmit} noValidate>
-        {/* Clean White Input Surface with Crisp Hairline Precision */}
+        {/* Clean White Input Surface matching Mavly & Workspace Composer */}
         <div
-          className={`relative rounded-2xl bg-[#FFFFFF] px-5 pt-5 pb-4 transition-colors duration-150 sm:px-6 sm:pt-6 sm:pb-4 border ${
+          className={`relative rounded-2xl border bg-[#FFFFFF] px-5 pt-5 pb-3.5 transition-colors duration-150 sm:px-6 sm:pt-6 sm:pb-4 ${
             isFocused
               ? 'border-[#576A5A] shadow-[0_0_0_3px_rgba(87,106,90,0.09),0_12px_32px_-18px_rgba(24,28,25,0.12)]'
               : 'border-[rgba(24,28,25,0.12)] shadow-[0_8px_28px_-18px_rgba(24,28,25,0.09)] hover:border-[rgba(87,106,90,0.42)]'
           }`}
         >
+          <ComposerStatusBars
+            attachments={attachments}
+            onRemoveAttachment={removeAttachment}
+            attachmentError={attachmentError}
+            onDismissAttachmentError={() => setAttachmentError(null)}
+            isListening={isListening}
+            onStopListening={stopListening}
+            voiceMessage={voiceMessage}
+            onDismissVoiceMessage={() => setVoiceMessage(null)}
+          />
+
           <label htmlFor="idea-composer-input" className="sr-only">
             Describe the website you want to build
           </label>
@@ -338,8 +397,9 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
               visible={showPlaceholderOverlay}
               isAnimating={isPlaceholderAnimating}
             />
-            <textarea
+            <FixedComposerTextarea
               ref={textareaRef}
+              sizeVariant="hero"
               id="idea-composer-input"
               value={prompt}
               onChange={(e) => {
@@ -352,65 +412,63 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
               onBlur={handleTextareaBlur}
               onKeyDown={handleKeyDown}
               placeholder=""
-              rows={4}
-              className="block min-h-[128px] w-full resize-none bg-transparent p-0 text-left text-[16px] leading-[1.6] text-[#181C19] focus:outline-none sm:text-[17px]"
+              className="bg-transparent p-0 text-left text-[16px] leading-[1.6] text-[#181C19] focus:outline-none sm:text-[17px]"
             />
           </div>
 
-          {/* Bottom Action Bar Inside Composer */}
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(24,28,25,0.08)] pt-3.5">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-[#778078]">
-              <span className="font-medium text-[#424A43]">Examples:</span>
-              {PROMPT_STARTERS.map((starter, idx) => (
-                <React.Fragment key={starter.label}>
-                  {idx > 0 && (
-                    <span aria-hidden="true" className="text-[#778078]/60">
-                      ·
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => handleSelectStarter(starter.text)}
-                    className="cursor-pointer rounded px-1 py-0.5 text-[#778078] transition-colors duration-150 hover:text-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] whitespace-nowrap"
-                  >
-                    {starter.label}
-                  </button>
-                </React.Fragment>
-              ))}
-            </div>
-
-            <div className="ml-auto flex items-center gap-3">
-              {prompt.trim().length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onPromptChange('');
-                    setSubmittedBrief(null);
-                    setValidationError(null);
-                    textareaRef.current?.focus();
-                  }}
-                  className="cursor-pointer rounded px-1.5 py-1 text-[13px] font-medium text-[#778078] transition-colors duration-150 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] whitespace-nowrap"
-                >
-                  Clear
-                </button>
-              )}
-
-              <kbd
-                className="hidden items-center gap-1 rounded-md border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] px-1.5 py-0.5 font-sans text-[11.5px] font-medium text-[#778078] tabular-nums sm:inline-flex"
-                aria-hidden="true"
-              >
-                <span>{isMac ? '⌘' : 'Ctrl'}</span>
-                <CornerDownLeft className="h-2.5 w-2.5" />
-              </kbd>
-
-              <MavlyButton type="submit" variant="primary" size="md">
-                <span>Build website</span>
-                <ArrowRight className="h-4 w-4" />
-              </MavlyButton>
-            </div>
-          </div>
+          <ComposerBottomToolbar
+            onFilesSelected={(files) => {
+              addFiles(files);
+              setValidationError(null);
+              textareaRef.current?.focus();
+            }}
+            isListening={isListening}
+            onToggleListening={toggleListening}
+            is3DMode={is3DMode}
+            onToggle3DMode={() => setIs3DMode((prev) => !prev)}
+            canSubmit={canSubmit}
+            submitLabel="Build website"
+          />
         </div>
       </form>
+
+      {/* Quiet Prompt Starters & Clear Control below composer */}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-[12.5px] text-[#778078]">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="font-medium text-[#424A43]">Examples:</span>
+          {PROMPT_STARTERS.map((starter, idx) => (
+            <React.Fragment key={starter.label}>
+              {idx > 0 && (
+                <span aria-hidden="true" className="text-[#778078]/60">
+                  ·
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => handleSelectStarter(starter.text)}
+                className="cursor-pointer rounded px-1 py-0.5 text-[#778078] transition-colors duration-150 hover:text-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] whitespace-nowrap"
+              >
+                {starter.label}
+              </button>
+            </React.Fragment>
+          ))}
+        </div>
+
+        {prompt.trim().length > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              onPromptChange('');
+              setSubmittedBrief(null);
+              setValidationError(null);
+              textareaRef.current?.focus();
+            }}
+            className="cursor-pointer rounded px-1.5 py-0.5 font-medium text-[#778078] transition-colors duration-150 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] whitespace-nowrap"
+          >
+            Clear
+          </button>
+        )}
+      </div>
 
       {/* Inline Validation Feedback */}
       <AnimatePresence>
@@ -440,11 +498,20 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
           >
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[rgba(24,28,25,0.08)] pb-4">
               <div>
-                <div className="flex items-center gap-2 text-[12px] font-medium text-[#576A5A]">
+                <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-[#576A5A]">
                   <Check className="h-3.5 w-3.5" />
                   <span>Architectural brief prepared</span>
                   <span aria-hidden="true">·</span>
                   <span className="tabular-nums">4 sections</span>
+                  {submittedBrief.is3DMode && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#576A5A]/35 bg-[#DEE5DD] px-2 py-0.5 text-[11px] font-medium text-[#576A5A]">
+                        <Box className="h-3 w-3" strokeWidth={1.85} />
+                        <span>3D Mode</span>
+                      </span>
+                    </>
+                  )}
                 </div>
                 <h2 className="mt-1 text-[18px] font-semibold tracking-[-0.02em] text-[#181C19]">
                   {submittedBrief.title}
@@ -452,6 +519,19 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
                 <p className="mt-1 text-[14px] text-[#424A43]">
                   {submittedBrief.direction}
                 </p>
+                {submittedBrief.is3DMode && (
+                  <p className="mt-1.5 text-[12px] text-[#778078]">
+                    3D Mode is captured in this frontend brief preview. Live 3D
+                    website rendering will be connected in a future backend
+                    update.
+                  </p>
+                )}
+                {submittedBrief.attachmentNames.length > 0 && (
+                  <p className="mt-1 text-[12px] text-[#778078]">
+                    Attached references:{' '}
+                    {submittedBrief.attachmentNames.join(', ')}
+                  </p>
+                )}
               </div>
 
               <div className="flex items-center gap-2.5 shrink-0">

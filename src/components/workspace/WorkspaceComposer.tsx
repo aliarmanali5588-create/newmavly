@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { ArrowUp, Mic, Paperclip, X } from 'lucide-react';
+import { FixedComposerTextarea } from '../ComposerControls';
 
 interface WorkspaceComposerProps {
   onSendMessage: (content: string, attachmentName?: string) => void;
@@ -27,10 +28,6 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
     setText('');
     setAttachmentName(null);
     setVoiceActive(false);
-
-    if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto';
-    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -42,9 +39,6 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setText(e.target.value);
-    const el = e.target;
-    el.style.height = 'auto';
-    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -101,15 +95,15 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
         <label htmlFor="workspace-ai-composer" className="sr-only">
           Ask Mavly
         </label>
-        <textarea
+        <FixedComposerTextarea
           ref={textareaRef}
+          sizeVariant="workspace"
           id="workspace-ai-composer"
-          rows={2}
           value={text}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
           placeholder="Ask Mavly..."
-          className="block max-h-[128px] min-h-[44px] w-full resize-none bg-transparent text-[13.5px] leading-[1.55] text-[#181C19] placeholder:text-[#778078] focus:outline-none"
+          className="bg-transparent text-[13.5px] leading-[1.55] text-[#181C19] placeholder:text-[#778078] focus:outline-none"
         />
 
         <div className="mt-2 flex items-center justify-between gap-2 pt-1">
