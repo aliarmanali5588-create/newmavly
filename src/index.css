@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+:root {
+  --bg-porcelain: #FAFAF8;
+  --surface-white: #FFFFFF;
+  --obsidian-green: #181C19;
+  --forest-green: #576A5A;
+  --forest-green-hover: #4C5E4F;
+  --sage-mist: #DEE5DD;
+  --text-body: #424A43;
+  --text-muted: #778078;
+  --border-hairline: rgba(24, 28, 25, 0.10);
+}
+
+@layer base {
+  html {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--bg-porcelain);
+    color: var(--obsidian-green);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--bg-porcelain);
+    color: var(--text-body);
+    margin: 0;
+    overflow-x: hidden;
+  }
+
+  ::selection,
+  input::selection,
+  textarea::selection {
+    background: #576A5A;
+    color: #FFFFFF;
+    text-shadow:
+      -1px 0 rgba(255, 70, 110, 0.22),
+       1px 0 rgba(80, 180, 255, 0.22);
+  }
+
+  ::-moz-selection,
+  input::-moz-selection,
+  textarea::-moz-selection {
+    background: #576A5A;
+    color: #FFFFFF;
+  }
+}
+
+.mavly-logo-img {
+  display: block;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.footer-logo-section {
+  width: 100%;
+  margin: 0;
+  min-height: unset;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.footer-brand-logo {
+  display: block;
+  width: 98vw;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.mavly-underline-link {
+  position: relative;
+  display: inline-block;
+  text-decoration: none;
+}
+
+.mavly-underline-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1.5px;
+  background-color: var(--forest-green);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.mavly-underline-link:hover::after {
+  transform: scaleX(1);
+}
+
+.mavly-underline-link:not(:hover)::after {
+  transform-origin: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mavly-underline-link::after {
+    transition: none;
+  }
+}
+
+
+

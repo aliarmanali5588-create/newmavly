@@ -1,0 +1,6 @@
+{
+  "name": "Mavly",
+  "description": "An AI website builder that turns your ideas into refined, architectural websites.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

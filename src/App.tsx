@@ -1,0 +1,322 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { MotionConfig } from 'motion/react';
+import { Navbar, type HomepageSectionId } from './components/Navbar';
+import { Hero } from './components/Hero';
+import { IdeaToWebsite } from './components/IdeaToWebsite';
+import { DomainPublishingSection } from './components/DomainPublishingSection';
+import { FeaturesSection } from './components/FeaturesSection';
+import { DeveloperFriendlyCode } from './components/DeveloperFriendlyCode';
+import { PricingSection } from './components/PricingSection';
+import { FAQSection } from './components/FAQSection';
+import { FinalCTA } from './components/FinalCTA';
+import { FooterBrandSignature } from './components/FooterBrandSignature';
+import { Footer, type LegalRoute } from './components/Footer';
+import { LegalPage } from './components/LegalPage';
+import { TermsPage } from './components/TermsPage';
+import { LoginPage } from './components/LoginPage';
+import { useAdaptiveFavicon } from './utils/adaptiveFavicon';
+
+const OBSERVED_SECTION_IDS: HomepageSectionId[] = [
+  'website-showcase',
+  'features',
+  'pricing',
+  'faq',
+];
+
+function isHomepageSectionId(value: string): value is HomepageSectionId {
+  return (OBSERVED_SECTION_IDS as string[]).includes(value);
+}
+
+export default function App() {
+  useAdaptiveFavicon();
+
+  const [pathname, setPathname] = useState(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
+  const [prompt, setPrompt] = useState('');
+  const [focusTrigger, setFocusTrigger] = useState(0);
+  const [activeSection, setActiveSection] = useState<HomepageSectionId | null>(
+    null
+  );
+  const pendingSectionRef = useRef<HomepageSectionId | null>(null);
+
+  const normalizedPath =
+    pathname.length > 1 && pathname.endsWith('/')
+      ? pathname.slice(0, -1)
+      : pathname;
+
+  const isHomePage = normalizedPath === '/';
+
+  const scrollToSectionElement = useCallback(
+    (sectionId: HomepageSectionId, instant = false) => {
+      const target = document.getElementById(sectionId);
+      if (!target) return;
+
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      target.scrollIntoView({
+        behavior: instant || prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    },
+    []
+  );
+
+  // Sync popstate & hash navigation across browser history
+  useEffect(() => {
+    const handlePopState = () => {
+      const nextPath = window.location.pathname;
+      const hashId = window.location.hash.replace(/^#/, '');
+      const onHomeAfterPop = nextPath === '/' || nextPath === '';
+
+      setPathname((prevPath) => {
+        const wasHome = prevPath === '/' || prevPath === '';
+        if (onHomeAfterPop && isHomepageSectionId(hashId)) {
+          if (wasHome) {
+            scrollToSectionElement(hashId);
+          } else {
+            pendingSectionRef.current = hashId;
+          }
+        } else if (onHomeAfterPop && !hashId && wasHome) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return nextPath;
+      });
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [scrollToSectionElement]);
+
+  // Scroll to hash / pending section when homepage mounts or hash resolves
+  useEffect(() => {
+    if (!isHomePage) return;
+
+    const hashId = window.location.hash.replace(/^#/, '');
+    const targetSection =
+      pendingSectionRef.current ??
+      (isHomepageSectionId(hashId) ? hashId : null);
+
+    if (!targetSection) return;
+    pendingSectionRef.current = null;
+
+    const frame = window.requestAnimationFrame(() => {
+      scrollToSectionElement(targetSection);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [isHomePage, pathname, scrollToSectionElement]);
+
+  // IntersectionObserver for automatic active section detection while scrolling
+  useEffect(() => {
+    if (!isHomePage) {
+      setActiveSection(null);
+      return;
+    }
+
+    const visibleRatios = new Map<HomepageSectionId, number>();
+
+    const updateActiveFromVisibility = () => {
+      if (window.scrollY < 160) {
+        setActiveSection(null);
+        return;
+      }
+
+      let bestId: HomepageSectionId | null = null;
+      let bestRatio = 0;
+
+      for (const id of OBSERVED_SECTION_IDS) {
+        const ratio = visibleRatios.get(id) ?? 0;
+        if (ratio > bestRatio) {
+          bestRatio = ratio;
+          bestId = id;
+        }
+      }
+
+      if (bestId) {
+        setActiveSection(bestId);
+        return;
+      }
+
+      // Clear active highlight when scrolled outside observed sections (e.g. Hero or Footer)
+      const inAnyObserved = OBSERVED_SECTION_IDS.some((id) => {
+        const el = document.getElementById(id);
+        if (!el) return false;
+        const rect = el.getBoundingClientRect();
+        return rect.top < window.innerHeight * 0.65 && rect.bottom > 90;
+      });
+      if (!inAnyObserved) {
+        setActiveSection(null);
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const id = entry.target.id as HomepageSectionId;
+          if (isHomepageSectionId(id)) {
+            visibleRatios.set(
+              id,
+              entry.isIntersecting ? entry.intersectionRatio : 0
+            );
+          }
+        }
+        updateActiveFromVisibility();
+      },
+      {
+        rootMargin: '-80px 0px -35% 0px',
+        threshold: [0, 0.15, 0.35, 0.6, 0.85],
+      }
+    );
+
+    for (const id of OBSERVED_SECTION_IDS) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+
+    const handleScrollTopCheck = () => {
+      if (window.scrollY < 160) {
+        setActiveSection(null);
+      }
+    };
+    window.addEventListener('scroll', handleScrollTopCheck, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', handleScrollTopCheck);
+    };
+  }, [isHomePage]);
+
+  const navigateTo = (targetPath: string) => {
+    if (window.location.pathname + window.location.hash !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setPathname(targetPath);
+    window.scrollTo({ top: 0 });
+  };
+
+  const navigateToSection = (sectionId: HomepageSectionId) => {
+    const targetUrl = `/#${sectionId}`;
+    if (isHomePage) {
+      if (window.location.hash !== `#${sectionId}`) {
+        window.history.pushState({}, '', targetUrl);
+      }
+      setActiveSection(sectionId);
+      scrollToSectionElement(sectionId);
+      return;
+    }
+
+    pendingSectionRef.current = sectionId;
+    window.history.pushState({}, '', targetUrl);
+    setPathname('/');
+  };
+
+  if (normalizedPath === '/login') {
+    return (
+      <MotionConfig reducedMotion="user">
+        <LoginPage onNavigateHome={() => navigateTo('/')} />
+      </MotionConfig>
+    );
+  }
+
+  if (normalizedPath === '/terms') {
+    return (
+      <MotionConfig reducedMotion="user">
+        <TermsPage
+          onNavigateHome={() => navigateTo('/')}
+          onNavigateToSection={navigateToSection}
+          onNavigateToLogin={() => navigateTo('/login')}
+          onNavigateToLegal={(route) => navigateTo(route)}
+        />
+      </MotionConfig>
+    );
+  }
+
+  if (normalizedPath === '/privacy' || normalizedPath === '/cookies') {
+    return (
+      <MotionConfig reducedMotion="user">
+        <LegalPage
+          route={normalizedPath as LegalRoute}
+          onNavigateHome={() => navigateTo('/')}
+          onNavigateLegal={(route) => navigateTo(route)}
+        />
+      </MotionConfig>
+    );
+  }
+
+  const handleSelectPromptPreset = (presetText: string) => {
+    setPrompt(presetText);
+    setFocusTrigger((prev) => prev + 1);
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
+  };
+
+  const handleResetHome = () => {
+    if (window.location.hash) {
+      window.history.pushState({}, '', '/');
+    }
+    setActiveSection(null);
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
+  };
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div id="top" className="min-h-screen w-full bg-[#FAFAF8] text-[#181C19]">
+        <Navbar
+          activeSection={activeSection}
+          onNavigateToSection={navigateToSection}
+          onNavigateToLogin={() => navigateTo('/login')}
+          onResetHome={handleResetHome}
+        />
+
+        <Hero
+          prompt={prompt}
+          onPromptChange={setPrompt}
+          focusTrigger={focusTrigger}
+          onNavigateToLogin={() => navigateTo('/login')}
+        />
+
+        <IdeaToWebsite />
+
+        <DomainPublishingSection />
+
+        <FeaturesSection onUsePrompt={handleSelectPromptPreset} />
+
+        <DeveloperFriendlyCode />
+
+        <PricingSection onNavigateToLogin={() => navigateTo('/login')} />
+
+        <FAQSection />
+
+        <FinalCTA
+          onNavigateToLogin={() => navigateTo('/login')}
+          onExploreFeatures={() => navigateToSection('features')}
+        />
+
+        <FooterBrandSignature />
+
+        <Footer
+          onResetHome={handleResetHome}
+          onNavigateToSection={navigateToSection}
+          onNavigateToLegal={(route) => navigateTo(route)}
+        />
+      </div>
+    </MotionConfig>
+  );
+}
