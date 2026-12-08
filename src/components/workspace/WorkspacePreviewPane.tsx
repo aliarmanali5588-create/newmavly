@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Check,
   ChevronDown,
+  ExternalLink,
   Monitor,
   Palette,
   RotateCw,
@@ -12,6 +13,8 @@ import { IllustrativeWebsitePreview } from './IllustrativeWebsitePreview';
 import {
   ILLUSTRATIVE_PREVIEW_URL,
   PREVIEW_PAGES,
+  PROJECT_WORKSPACE_PREVIEW_ROUTE,
+  WORKSPACE_PREVIEW_STORAGE_KEY,
   type ColorPalettePreset,
   type FontPreset,
   type LeftPanelView,
@@ -22,6 +25,7 @@ import {
 } from './workspaceData';
 
 const easeMinimal = [0.16, 1, 0.3, 1] as const;
+const easeSegmented = [0.4, 0, 0.2, 1] as const;
 
 interface WorkspacePreviewPaneProps {
   leftView: LeftPanelView;
@@ -62,6 +66,44 @@ export const WorkspacePreviewPane: React.FC<WorkspacePreviewPaneProps> = ({
   const activePageLabel =
     PREVIEW_PAGES.find((p) => p.id === activePage)?.label ?? 'Home';
 
+  const persistPreviewSnapshot = useCallback(() => {
+    try {
+      const payload = {
+        themeId: theme.id,
+        paletteId: palette.id,
+        fontId: font.id,
+        siteSettings,
+      };
+      window.localStorage.setItem(
+        WORKSPACE_PREVIEW_STORAGE_KEY,
+        JSON.stringify(payload)
+      );
+    } catch {
+      try {
+        const compactPayload = {
+          themeId: theme.id,
+          paletteId: palette.id,
+          fontId: font.id,
+          siteSettings: {
+            ...siteSettings,
+            faviconDataUrl: '',
+            socialImageDataUrl: '',
+          },
+        };
+        window.localStorage.setItem(
+          WORKSPACE_PREVIEW_STORAGE_KEY,
+          JSON.stringify(compactPayload)
+        );
+      } catch {
+        // Ignore storage errors in restricted environments
+      }
+    }
+  }, [theme.id, palette.id, font.id, siteSettings]);
+
+  useEffect(() => {
+    persistPreviewSnapshot();
+  }, [persistPreviewSnapshot]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -100,14 +142,27 @@ export const WorkspacePreviewPane: React.FC<WorkspacePreviewPaneProps> = ({
           (currentIdx - 1 + PREVIEW_PAGES.length) % PREVIEW_PAGES.length
         ];
       onSelectPage(prev.id);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      onSelectPage(PREVIEW_PAGES[0].id);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      onSelectPage(PREVIEW_PAGES[PREVIEW_PAGES.length - 1].id);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setPageDropdownOpen(false);
     }
   };
+
+  const standalonePreviewHref = `${PROJECT_WORKSPACE_PREVIEW_ROUTE}?page=${encodeURIComponent(
+    activePage
+  )}`;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-[#FAFAF8]">
       {/* Preview Toolbar — Strictly NO + Add New button */}
       <div className="flex min-h-[52px] shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-4 py-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {/* 1. Style Toggle Button */}
           <button
             type="button"
@@ -149,72 +204,94 @@ export const WorkspacePreviewPane: React.FC<WorkspacePreviewPaneProps> = ({
             </motion.span>
           </button>
 
-          {/* 3. Page Selector Dropdown */}
-          <div
-            ref={dropdownRef}
-            onKeyDown={handlePageDropdownKeyDown}
-            className="relative"
-          >
-            <button
-              type="button"
-              aria-haspopup="listbox"
-              aria-expanded={pageDropdownOpen}
-              onClick={() => setPageDropdownOpen((prev) => !prev)}
-              className="inline-flex h-8 min-w-[136px] cursor-pointer items-center justify-between gap-2 rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] px-3 text-[12.5px] font-medium text-[#181C19] transition-colors duration-150 hover:border-[#576A5A]/45 hover:bg-[#FFFFFF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+          {/* 3. Compact Page Selector Dropdown + Open in New Tab */}
+          <div className="flex items-center gap-1.5">
+            <div
+              ref={dropdownRef}
+              onKeyDown={handlePageDropdownKeyDown}
+              className="relative"
             >
-              <span className="truncate">{activePageLabel}</span>
-              <ChevronDown
-                className={`h-3.5 w-3.5 shrink-0 text-[#778078] transition-transform duration-150 ${
-                  pageDropdownOpen ? 'rotate-180' : ''
+              <button
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded={pageDropdownOpen}
+                aria-label={`Select website page, current page ${activePageLabel}`}
+                onClick={() => setPageDropdownOpen((prev) => !prev)}
+                className={`inline-flex h-8 min-w-[116px] cursor-pointer items-center justify-between gap-2 rounded-lg border bg-[#FFFFFF] px-3 text-[12.5px] font-medium text-[#181C19] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+                  pageDropdownOpen
+                    ? 'border-[#576A5A] bg-[#FAFAF8]'
+                    : 'border-[rgba(24,28,25,0.10)] hover:border-[#576A5A]/50 hover:bg-[#FAFAF8]'
                 }`}
-              />
-            </button>
+              >
+                <span className="truncate">{activePageLabel}</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 shrink-0 text-[#778078] transition-transform duration-150 ${
+                    pageDropdownOpen ? 'rotate-180' : ''
+                  }`}
+                  strokeWidth={1.85}
+                />
+              </button>
 
-            <AnimatePresence>
-              {pageDropdownOpen && (
-                <motion.div
-                  role="listbox"
-                  aria-label="Preview page selector"
-                  initial={shouldReduceMotion ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={shouldReduceMotion ? undefined : { opacity: 0 }}
-                  transition={{ duration: 0.15, ease: easeMinimal }}
-                  className="absolute left-0 top-full z-40 mt-1.5 w-[196px] rounded-xl border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] p-1.5 shadow-[0_14px_32px_-16px_rgba(24,28,25,0.18)]"
-                >
-                  <p className="px-2.5 py-1 text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#778078]">
-                    Illustrative pages
-                  </p>
-                  {PREVIEW_PAGES.map((page) => {
-                    const selected = page.id === activePage;
-                    return (
-                      <button
-                        key={page.id}
-                        type="button"
-                        role="option"
-                        aria-selected={selected}
-                        onClick={() => {
-                          onSelectPage(page.id);
-                          setPageDropdownOpen(false);
-                        }}
-                        className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:bg-[#DEE5DD]/50 ${
-                          selected
-                            ? 'bg-[#DEE5DD]/45 text-[#181C19]'
-                            : 'text-[#424A43] hover:bg-[#FAFAF8] hover:text-[#181C19]'
-                        }`}
-                      >
-                        <span>{page.label}</span>
-                        {selected && (
-                          <Check
-                            className="h-3.5 w-3.5 text-[#576A5A]"
-                            strokeWidth={2.2}
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
-                </motion.div>
-              )}
-            </AnimatePresence>
+              <AnimatePresence>
+                {pageDropdownOpen && (
+                  <motion.div
+                    role="listbox"
+                    aria-label="Website pages"
+                    initial={shouldReduceMotion ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+                    transition={{ duration: 0.14, ease: easeSegmented }}
+                    className="absolute left-0 top-full z-40 mt-1.5 w-[172px] rounded-lg border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] p-1 shadow-[0_10px_24px_-14px_rgba(24,28,25,0.16)]"
+                  >
+                    <p className="px-2 py-1 text-[10px] font-medium uppercase tracking-[0.08em] text-[#778078]">
+                      WEBSITE PAGES
+                    </p>
+                    {PREVIEW_PAGES.map((page) => {
+                      const selected = page.id === activePage;
+                      return (
+                        <button
+                          key={page.id}
+                          type="button"
+                          role="option"
+                          aria-selected={selected}
+                          onClick={() => {
+                            onSelectPage(page.id);
+                            setPageDropdownOpen(false);
+                          }}
+                          className={`flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-[12.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:bg-[#DEE5DD]/50 ${
+                            selected
+                              ? 'bg-[#DEE5DD]/45 text-[#181C19]'
+                              : 'text-[#424A43] hover:bg-[#FAFAF8] hover:text-[#181C19]'
+                          }`}
+                        >
+                          <span>{page.label}</span>
+                          {selected && (
+                            <Check
+                              className="h-3.5 w-3.5 text-[#576A5A]"
+                              strokeWidth={2.2}
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* Open in New Tab Button — Immediately to the right of Page Selector */}
+            <a
+              href={standalonePreviewHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open preview in new tab"
+              title="Open preview in new tab"
+              onMouseDown={persistPreviewSnapshot}
+              onClick={persistPreviewSnapshot}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] text-[#181C19] transition-colors duration-150 hover:border-[#576A5A] hover:text-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+            >
+              <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.85} />
+            </a>
           </div>
         </div>
 
@@ -229,34 +306,58 @@ export const WorkspacePreviewPane: React.FC<WorkspacePreviewPaneProps> = ({
             aria-label="Preview viewport size"
             className="inline-flex items-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] p-0.5"
           >
-            <button
-              type="button"
-              aria-pressed={device === 'desktop'}
-              aria-label="Desktop preview"
-              title="Desktop view"
-              onClick={() => onSelectDevice('desktop')}
-              className={`flex h-7 w-8 cursor-pointer items-center justify-center rounded-md transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
-                device === 'desktop'
-                  ? 'border border-[rgba(24,28,25,0.08)] bg-[#FFFFFF] text-[#576A5A]'
-                  : 'text-[#778078] hover:text-[#181C19]'
-              }`}
-            >
-              <Monitor className="h-3.5 w-3.5" strokeWidth={1.85} />
-            </button>
-            <button
-              type="button"
-              aria-pressed={device === 'mobile'}
-              aria-label="Mobile preview"
-              title="Mobile view"
-              onClick={() => onSelectDevice('mobile')}
-              className={`flex h-7 w-8 cursor-pointer items-center justify-center rounded-md transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
-                device === 'mobile'
-                  ? 'border border-[rgba(24,28,25,0.08)] bg-[#FFFFFF] text-[#576A5A]'
-                  : 'text-[#778078] hover:text-[#181C19]'
-              }`}
-            >
-              <Smartphone className="h-3.5 w-3.5" strokeWidth={1.85} />
-            </button>
+            {(
+              [
+                {
+                  id: 'desktop',
+                  label: 'Desktop preview',
+                  title: 'Desktop view',
+                  icon: Monitor,
+                },
+                {
+                  id: 'mobile',
+                  label: 'Mobile preview',
+                  title: 'Mobile view',
+                  icon: Smartphone,
+                },
+              ] as const
+            ).map((option) => {
+              const Icon = option.icon;
+              const isSelected = device === option.id;
+
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  aria-label={option.label}
+                  title={option.title}
+                  onClick={() => onSelectDevice(option.id)}
+                  className={`relative flex h-7 w-8 cursor-pointer items-center justify-center rounded-md transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+                    isSelected
+                      ? 'text-[#576A5A]'
+                      : 'text-[#778078] hover:text-[#181C19]'
+                  }`}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="workspace-device-indicator"
+                      transition={
+                        shouldReduceMotion
+                          ? { duration: 0 }
+                          : { duration: 0.24, ease: easeSegmented }
+                      }
+                      aria-hidden="true"
+                      className="absolute inset-0 z-0 rounded-md border border-[rgba(24,28,25,0.08)] bg-[#FFFFFF]"
+                    />
+                  )}
+                  <Icon
+                    className="relative z-10 h-3.5 w-3.5"
+                    strokeWidth={1.85}
+                  />
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

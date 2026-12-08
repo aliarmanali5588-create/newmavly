@@ -21,7 +21,11 @@ import { LoginPage } from './components/LoginPage';
 import { DashboardLayout } from './components/dashboard/DashboardLayout';
 import type { DashboardRoute } from './components/dashboard/dashboardData';
 import { ProjectWorkspacePage } from './components/workspace/ProjectWorkspacePage';
-import { PROJECT_WORKSPACE_ROUTE } from './components/workspace/workspaceData';
+import { WorkspaceStandalonePreviewPage } from './components/workspace/WorkspaceStandalonePreviewPage';
+import {
+  PROJECT_WORKSPACE_PREVIEW_ROUTE,
+  PROJECT_WORKSPACE_ROUTE,
+} from './components/workspace/workspaceData';
 import { useAdaptiveFavicon } from './utils/adaptiveFavicon';
 
 const OBSERVED_SECTION_IDS: HomepageSectionId[] = [
@@ -293,6 +297,14 @@ export default function App() {
           activeRoute={resolvedDashboardRoute}
           onNavigate={navigateTo}
         />
+      </MotionConfig>
+    );
+  }
+
+  if (normalizedPath === PROJECT_WORKSPACE_PREVIEW_ROUTE) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <WorkspaceStandalonePreviewPage />
       </MotionConfig>
     );
   }

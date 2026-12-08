@@ -28,6 +28,7 @@ import {
 } from './workspaceData';
 
 const easeMinimal = [0.16, 1, 0.3, 1] as const;
+const easeCrossfade = [0.4, 0, 0.2, 1] as const;
 
 interface ProjectWorkspacePageProps {
   onNavigate: (path: string) => void;
@@ -53,7 +54,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
 
   const [mode, setMode] = useState<WorkspaceMode>('preview');
   const [dashboardTab, setDashboardTab] =
-    useState<WorkspaceDashboardTab>('domains');
+    useState<WorkspaceDashboardTab>('database');
   const [leftView, setLeftView] = useState<LeftPanelView>('conversation');
   const [styleSubScreen, setStyleSubScreen] =
     useState<StyleSubScreen>('overview');
@@ -116,7 +117,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
 
   const handleResetWorkspace = () => {
     setMode('preview');
-    setDashboardTab('domains');
+    setDashboardTab('database');
     setLeftView('conversation');
     setStyleSubScreen('overview');
     setIsLeftCollapsed(false);
@@ -163,6 +164,11 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         mode={mode}
         onChangeMode={(nextMode) => {
           setMode(nextMode);
+          setMobilePane('workspace');
+        }}
+        onOpenDomains={() => {
+          setDashboardTab('domains');
+          setMode('dashboard');
           setMobilePane('workspace');
         }}
         isLeftCollapsed={isLeftCollapsed}
@@ -264,13 +270,30 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
           </div>
         </motion.aside>
 
-        {/* Right Workspace: Preview Mode OR Dashboard Mode */}
+        {/* Right Workspace: Preview Mode <-> Dashboard Mode with preserved UI state and opacity crossfade */}
         <main
           className={`${
             mobilePane === 'workspace' ? 'flex' : 'hidden'
-          } min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:flex`}
+          } relative min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#FAFAF8] lg:flex`}
         >
-          {mode === 'preview' ? (
+          <motion.div
+            initial={false}
+            animate={{
+              opacity: mode === 'preview' ? 1 : 0,
+              visibility: mode === 'preview' ? 'visible' : 'hidden',
+            }}
+            transition={
+              shouldReduceMotion
+                ? { duration: 0 }
+                : { duration: 0.24, ease: easeCrossfade }
+            }
+            aria-hidden={mode !== 'preview'}
+            className={`${
+              mode === 'preview'
+                ? 'relative z-10'
+                : 'pointer-events-none absolute inset-0 z-0'
+            } flex min-h-0 flex-1 flex-col`}
+          >
             <WorkspacePreviewPane
               leftView={leftView}
               isLeftCollapsed={isLeftCollapsed}
@@ -286,7 +309,26 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
               refreshCount={refreshCount}
               onRefreshPreview={() => setRefreshCount((prev) => prev + 1)}
             />
-          ) : (
+          </motion.div>
+
+          <motion.div
+            initial={false}
+            animate={{
+              opacity: mode === 'dashboard' ? 1 : 0,
+              visibility: mode === 'dashboard' ? 'visible' : 'hidden',
+            }}
+            transition={
+              shouldReduceMotion
+                ? { duration: 0 }
+                : { duration: 0.24, ease: easeCrossfade }
+            }
+            aria-hidden={mode !== 'dashboard'}
+            className={`${
+              mode === 'dashboard'
+                ? 'relative z-10'
+                : 'pointer-events-none absolute inset-0 z-0'
+            } flex min-h-0 flex-1 flex-col`}
+          >
             <WorkspaceDashboardPane
               activeTab={dashboardTab}
               onSelectTab={setDashboardTab}
@@ -296,7 +338,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
               siteSettings={siteSettings}
               onSaveSettings={setSiteSettings}
             />
-          )}
+          </motion.div>
         </main>
       </div>
     </div>

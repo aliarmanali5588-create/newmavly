@@ -7,7 +7,7 @@ import {
   Eye,
   Folder,
   Globe,
-  LayoutDashboard,
+  LayoutGrid,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -24,10 +24,12 @@ import {
 } from './workspaceData';
 
 const easeMinimal = [0.16, 1, 0.3, 1] as const;
+const easeSegmented = [0.4, 0, 0.2, 1] as const;
 
 interface WorkspaceHeaderProps {
   mode: WorkspaceMode;
   onChangeMode: (next: WorkspaceMode) => void;
+  onOpenDomains?: () => void;
   isLeftCollapsed: boolean;
   onToggleLeftPanel: () => void;
   projectTitle: string;
@@ -38,6 +40,7 @@ interface WorkspaceHeaderProps {
 export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
   mode,
   onChangeMode,
+  onOpenDomains,
   isLeftCollapsed,
   onToggleLeftPanel,
   projectTitle,
@@ -240,12 +243,12 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
       <div
         role="tablist"
         aria-label="Workspace mode"
-        className="inline-flex items-center rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] p-1"
+        className="relative inline-flex items-center rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] p-1"
       >
         {(
           [
             { id: 'preview', label: 'Preview', icon: Eye },
-            { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+            { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
           ] as const
         ).map((tab) => {
           const Icon = tab.icon;
@@ -258,7 +261,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
               role="tab"
               aria-selected={isActive}
               onClick={() => onChangeMode(tab.id)}
-              className={`relative inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-[12.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] sm:px-3.5 sm:text-[13px] ${
+              className={`relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] sm:px-3.5 sm:text-[13px] ${
                 isActive ? 'text-[#181C19]' : 'text-[#778078] hover:text-[#181C19]'
               }`}
             >
@@ -268,19 +271,19 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
                   transition={
                     shouldReduceMotion
                       ? { duration: 0 }
-                      : { duration: 0.22, ease: easeMinimal }
+                      : { duration: 0.28, ease: easeSegmented }
                   }
                   aria-hidden="true"
                   className="absolute inset-0 z-0 rounded-lg border border-[rgba(24,28,25,0.09)] bg-[#FFFFFF]"
                 />
               )}
               <Icon
-                className={`relative z-10 h-3.5 w-3.5 ${
+                className={`relative z-10 h-3.5 w-3.5 transition-colors duration-200 ${
                   isActive ? 'text-[#576A5A]' : 'text-[#778078]'
                 }`}
                 strokeWidth={1.85}
               />
-              <span className="relative z-10">{tab.label}</span>
+              <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
             </button>
           );
         })}
@@ -458,7 +461,11 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
                     type="button"
                     onClick={() => {
                       setPublishOpen(false);
-                      onChangeMode('dashboard');
+                      if (onOpenDomains) {
+                        onOpenDomains();
+                      } else {
+                        onChangeMode('dashboard');
+                      }
                     }}
                     className="cursor-pointer text-[12px] font-medium text-[#576A5A] transition-colors hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
                   >

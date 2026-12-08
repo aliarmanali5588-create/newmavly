@@ -1,7 +1,15 @@
 export const PROJECT_WORKSPACE_ROUTE = '/projectworkspace';
+export const PROJECT_WORKSPACE_PREVIEW_ROUTE = '/projectworkspace/preview';
+export const WORKSPACE_PREVIEW_STORAGE_KEY = 'mavly_workspace_preview_snapshot';
 
 export type WorkspaceMode = 'preview' | 'dashboard';
-export type WorkspaceDashboardTab = 'domains' | 'analytics' | 'settings';
+export type WorkspaceDashboardTab =
+  | 'database'
+  | 'domains'
+  | 'analytics'
+  | 'code'
+  | 'connectors'
+  | 'settings';
 export type LeftPanelView = 'conversation' | 'style';
 export type StyleSubScreen = 'overview' | 'theme' | 'color' | 'fonts';
 export type PreviewDevice = 'desktop' | 'mobile';
@@ -76,6 +84,39 @@ export interface WorkspaceSiteSettings {
   showAttribution: boolean;
   faviconDataUrl: string | null;
   socialImageDataUrl: string | null;
+}
+
+export interface IllustrativeDbColumn {
+  name: string;
+  type: string;
+  nullable: boolean;
+  isPrimary?: boolean;
+}
+
+export interface IllustrativeDbTable {
+  id: string;
+  name: string;
+  description: string;
+  columns: readonly IllustrativeDbColumn[];
+  rows: readonly Record<string, string>[];
+}
+
+export interface IllustrativeCodeFile {
+  path: string;
+  name: string;
+  folder: string;
+  language: 'tsx' | 'css';
+  content: string;
+}
+
+export interface ProjectConnectorItem {
+  id: string;
+  name: string;
+  category: string;
+  status: 'Not connected' | 'Preview';
+  summary: string;
+  configNote: string;
+  envHint: string;
 }
 
 export const INITIAL_USER_PROMPT =
@@ -328,3 +369,242 @@ export const INITIAL_SITE_SETTINGS: WorkspaceSiteSettings = {
 
 export const ILLUSTRATIVE_PREVIEW_URL =
   'https://atelier-nord-preview.mavly.xyz';
+
+export const ILLUSTRATIVE_DB_TABLES: readonly IllustrativeDbTable[] = [
+  {
+    id: 'pages',
+    name: 'site_pages',
+    description: 'Illustrative page slugs, titles, and publishing structure.',
+    columns: [
+      { name: 'id', type: 'uuid', nullable: false, isPrimary: true },
+      { name: 'slug', type: 'text', nullable: false },
+      { name: 'title', type: 'text', nullable: false },
+      { name: 'updated_at', type: 'timestamptz', nullable: false },
+    ],
+    rows: [
+      {
+        id: 'pg_01',
+        slug: '/',
+        title: 'Home',
+        updated_at: 'Sample record',
+      },
+      {
+        id: 'pg_02',
+        slug: '/about',
+        title: 'About',
+        updated_at: 'Sample record',
+      },
+      {
+        id: 'pg_03',
+        slug: '/services',
+        title: 'Services',
+        updated_at: 'Sample record',
+      },
+      {
+        id: 'pg_04',
+        slug: '/contact',
+        title: 'Contact',
+        updated_at: 'Sample record',
+      },
+    ],
+  },
+  {
+    id: 'services',
+    name: 'service_offerings',
+    description: 'Illustrative advisory engagements displayed on the Services page.',
+    columns: [
+      { name: 'id', type: 'uuid', nullable: false, isPrimary: true },
+      { name: 'name', type: 'text', nullable: false },
+      { name: 'category', type: 'text', nullable: false },
+      { name: 'featured', type: 'boolean', nullable: false },
+    ],
+    rows: [
+      {
+        id: 'srv_01',
+        name: 'Digital Flagship & Web Architecture',
+        category: 'Architecture',
+        featured: 'true',
+      },
+      {
+        id: 'srv_02',
+        name: 'Product Interface Refinement',
+        category: 'Design Systems',
+        featured: 'true',
+      },
+    ],
+  },
+  {
+    id: 'inquiries',
+    name: 'contact_inquiries',
+    description: 'Submissions captured once live backend storage is connected.',
+    columns: [
+      { name: 'id', type: 'uuid', nullable: false, isPrimary: true },
+      { name: 'full_name', type: 'text', nullable: false },
+      { name: 'work_email', type: 'text', nullable: false },
+      { name: 'created_at', type: 'timestamptz', nullable: false },
+    ],
+    rows: [],
+  },
+];
+
+export const ILLUSTRATIVE_CODE_FILES: readonly IllustrativeCodeFile[] = [
+  {
+    path: 'src/App.tsx',
+    name: 'App.tsx',
+    folder: 'src',
+    language: 'tsx',
+    content: `import React, { useState } from 'react';
+import { Navbar } from './components/Navbar';
+import { HomePage } from './pages/HomePage';
+import './styles/theme.css';
+
+export function App() {
+  const [activePage, setActivePage] = useState<'home' | 'about' | 'services' | 'contact'>('home');
+
+  return (
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+      <Navbar activePage={activePage} onSelectPage={setActivePage} />
+      <main>
+        <HomePage />
+      </main>
+    </div>
+  );
+}
+
+export default App;`,
+  },
+  {
+    path: 'src/components/Navbar.tsx',
+    name: 'Navbar.tsx',
+    folder: 'src/components',
+    language: 'tsx',
+    content: `import React from 'react';
+
+interface NavbarProps {
+  activePage: string;
+  onSelectPage: (page: 'home' | 'about' | 'services' | 'contact') => void;
+}
+
+const NAV_ITEMS = [
+  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'About' },
+  { id: 'services', label: 'Services' },
+  { id: 'contact', label: 'Contact' },
+] as const;
+
+export const Navbar: React.FC<NavbarProps> = ({ activePage, onSelectPage }) => (
+  <header className="border-b border-[var(--border-subtle)] bg-white px-6 py-4">
+    <div className="mx-auto flex max-w-5xl items-center justify-between">
+      <span className="text-sm font-semibold tracking-tight">
+        Atelier Nord Advisory
+      </span>
+      <nav className="flex items-center gap-6">
+        {NAV_ITEMS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onSelectPage(item.id)}
+            className={activePage === item.id ? 'font-semibold text-[var(--accent)]' : 'text-[var(--ink-muted)]'}
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
+    </div>
+  </header>
+);`,
+  },
+  {
+    path: 'src/pages/HomePage.tsx',
+    name: 'HomePage.tsx',
+    folder: 'src/pages',
+    language: 'tsx',
+    content: `import React from 'react';
+
+export const HomePage: React.FC = () => {
+  return (
+    <section className="mx-auto max-w-5xl px-6 py-16">
+      <span className="inline-block rounded-lg bg-[var(--tint-soft)] px-3 py-1 text-xs font-medium text-[var(--accent)]">
+        Architectural Strategy & Design
+      </span>
+      <h1 className="mt-4 max-w-xl text-4xl font-semibold tracking-tight">
+        Measured digital clarity for modern teams.
+      </h1>
+      <p className="mt-4 max-w-lg text-base leading-relaxed text-[var(--ink-muted)]">
+        Independent strategy and architectural design studio helping modern
+        teams build lasting digital products.
+      </p>
+    </section>
+  );
+};`,
+  },
+  {
+    path: 'src/styles/theme.css',
+    name: 'theme.css',
+    folder: 'src/styles',
+    language: 'css',
+    content: `:root {
+  --bg-canvas: #FAFAF8;
+  --surface-card: #FFFFFF;
+  --ink-primary: #181C19;
+  --ink-muted: #778078;
+  --accent: #576A5A;
+  --tint-soft: #DEE5DD;
+  --border-subtle: rgba(24, 28, 25, 0.10);
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: 'DM Sans', sans-serif;
+}`,
+  },
+];
+
+export const PROJECT_CONNECTOR_ITEMS: readonly ProjectConnectorItem[] = [
+  {
+    id: 'gemini-api',
+    name: 'Google Gemini API',
+    category: 'AI Generation Capability',
+    status: 'Preview',
+    summary:
+      'Configured for server-side generation workflows once workspace AI actions are enabled.',
+    configNote:
+      'Live generation calls are disabled in this frontend workspace prototype. Backend integration will read GEMINI_API_KEY from server environment variables.',
+    envHint: 'GEMINI_API_KEY (server-side)',
+  },
+  {
+    id: 'google-oauth',
+    name: 'Google OAuth',
+    category: 'Authentication Provider',
+    status: 'Not connected',
+    summary:
+      'Enables "Continue with Google" user sign-in and workspace session verification.',
+    configNote:
+      'OAuth client authorization and session callbacks are not connected in this frontend-only preview.',
+    envHint: 'Google OAuth 2.0 Client',
+  },
+  {
+    id: 'github-oauth',
+    name: 'GitHub',
+    category: 'Authentication & Repository Sync',
+    status: 'Not connected',
+    summary:
+      'Supports "Continue with GitHub" sign-in and future source export workflows.',
+    configNote:
+      'Repository linking and GitHub OAuth tokens are not active in this frontend prototype.',
+    envHint: 'GitHub OAuth App',
+  },
+  {
+    id: 'domains-ssl',
+    name: 'Custom Domain & SSL',
+    category: 'Hosting & DNS Routing',
+    status: 'Not connected',
+    summary:
+      'Manages DNS verification, SSL/TLS certificates, and custom domain publishing.',
+    configNote:
+      'Manage local domain drafts in the Domains tab. Live DNS verification and certificate provisioning require hosting backend setup.',
+    envHint: 'Project Hosting & DNS',
+  },
+];
+
