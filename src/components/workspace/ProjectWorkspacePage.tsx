@@ -1,0 +1,304 @@
+import React, { useEffect, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { Eye, MessageSquare } from 'lucide-react';
+import { WorkspaceComposer } from './WorkspaceComposer';
+import { WorkspaceConversation } from './WorkspaceConversation';
+import { WorkspaceDashboardPane } from './WorkspaceDashboardPane';
+import { WorkspaceHeader } from './WorkspaceHeader';
+import { WorkspacePreviewPane } from './WorkspacePreviewPane';
+import { WorkspaceStylePanel } from './WorkspaceStylePanel';
+import {
+  COLOR_PALETTE_PRESETS,
+  FONT_PRESETS,
+  INITIAL_SITE_SETTINGS,
+  INITIAL_WORKSPACE_MESSAGES,
+  THEME_PRESETS,
+  type ColorPalettePreset,
+  type FontPreset,
+  type LeftPanelView,
+  type PreviewDevice,
+  type PreviewPageId,
+  type StyleSubScreen,
+  type ThemePreset,
+  type WorkspaceDashboardTab,
+  type WorkspaceDomainDraft,
+  type WorkspaceMessage,
+  type WorkspaceMode,
+  type WorkspaceSiteSettings,
+} from './workspaceData';
+
+const easeMinimal = [0.16, 1, 0.3, 1] as const;
+
+interface ProjectWorkspacePageProps {
+  onNavigate: (path: string) => void;
+}
+
+export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
+  onNavigate,
+}) => {
+  const shouldReduceMotion = useReducedMotion();
+  const [isDesktopLg, setIsDesktopLg] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(min-width: 1024px)').matches
+      : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const update = () => setIsDesktopLg(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  const [mode, setMode] = useState<WorkspaceMode>('preview');
+  const [dashboardTab, setDashboardTab] =
+    useState<WorkspaceDashboardTab>('domains');
+  const [leftView, setLeftView] = useState<LeftPanelView>('conversation');
+  const [styleSubScreen, setStyleSubScreen] =
+    useState<StyleSubScreen>('overview');
+  const [isLeftCollapsed, setIsLeftCollapsed] = useState(false);
+  const [mobilePane, setMobilePane] = useState<'assistant' | 'workspace'>(
+    'workspace'
+  );
+
+  const [messages, setMessages] = useState<WorkspaceMessage[]>(
+    INITIAL_WORKSPACE_MESSAGES
+  );
+  const [selectedTheme, setSelectedTheme] = useState<ThemePreset>(
+    THEME_PRESETS[0]
+  );
+  const [selectedPalette, setSelectedPalette] = useState<ColorPalettePreset>(
+    COLOR_PALETTE_PRESETS[0]
+  );
+  const [selectedFont, setSelectedFont] = useState<FontPreset>(FONT_PRESETS[0]);
+  const [activePreviewPage, setActivePreviewPage] =
+    useState<PreviewPageId>('home');
+  const [previewDevice, setPreviewDevice] = useState<PreviewDevice>('desktop');
+  const [refreshCount, setRefreshCount] = useState(0);
+  const [domainDrafts, setDomainDrafts] = useState<WorkspaceDomainDraft[]>([]);
+  const [siteSettings, setSiteSettings] = useState<WorkspaceSiteSettings>(
+    INITIAL_SITE_SETTINGS
+  );
+
+  const handleOpenStylePanel = () => {
+    setLeftView('style');
+    setStyleSubScreen('overview');
+    setIsLeftCollapsed(false);
+    setMobilePane('assistant');
+  };
+
+  const handleCloseStylePanel = () => {
+    setLeftView('conversation');
+    setStyleSubScreen('overview');
+  };
+
+  const handleSendMessage = (content: string, attachmentName?: string) => {
+    const userMsg: WorkspaceMessage = {
+      id: `user-${Date.now()}`,
+      role: 'user',
+      content,
+      attachmentName,
+      timestamp: 'Just now',
+    };
+
+    const assistantMsg: WorkspaceMessage = {
+      id: `assistant-${Date.now() + 1}`,
+      role: 'assistant',
+      content: `Noted "${content}". You can refine colors, typography, and theme framing in the Style panel while inspecting changes in the illustrative preview.`,
+      timestamp: 'Preview note',
+      isDemoResponse: true,
+    };
+
+    setMessages((prev) => [...prev, userMsg, assistantMsg]);
+    setLeftView('conversation');
+  };
+
+  const handleResetWorkspace = () => {
+    setMode('preview');
+    setDashboardTab('domains');
+    setLeftView('conversation');
+    setStyleSubScreen('overview');
+    setIsLeftCollapsed(false);
+    setMessages(INITIAL_WORKSPACE_MESSAGES);
+    setSelectedTheme(THEME_PRESETS[0]);
+    setSelectedPalette(COLOR_PALETTE_PRESETS[0]);
+    setSelectedFont(FONT_PRESETS[0]);
+    setActivePreviewPage('home');
+    setPreviewDevice('desktop');
+    setRefreshCount((prev) => prev + 1);
+    setDomainDrafts([]);
+    setSiteSettings(INITIAL_SITE_SETTINGS);
+  };
+
+  const handleAddDomainDraft = (
+    domain: string,
+    target: 'project' | 'account'
+  ) => {
+    setDomainDrafts((prev) => [
+      ...prev,
+      {
+        id: `dom-${Date.now()}`,
+        domain,
+        target,
+        statusLabel: 'Preview only · Requires future hosting integration',
+      },
+    ]);
+  };
+
+  const handleRemoveDomainDraft = (id: string) => {
+    setDomainDrafts((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const handleSelectPreviewPageFromConversation = (page: PreviewPageId) => {
+    setActivePreviewPage(page);
+    setMode('preview');
+    setMobilePane('workspace');
+  };
+
+  return (
+    <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#FAFAF8] text-[#181C19]">
+      {/* Global Workspace Header */}
+      <WorkspaceHeader
+        mode={mode}
+        onChangeMode={(nextMode) => {
+          setMode(nextMode);
+          setMobilePane('workspace');
+        }}
+        isLeftCollapsed={isLeftCollapsed}
+        onToggleLeftPanel={() => setIsLeftCollapsed((prev) => !prev)}
+        projectTitle={siteSettings.siteTitle}
+        onNavigateExternal={onNavigate}
+        onResetWorkspace={handleResetWorkspace}
+      />
+
+      {/* Responsive Mobile Pane Switcher (< lg) */}
+      <div className="flex shrink-0 items-center border-b border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-3 py-2 lg:hidden">
+        <div
+          role="tablist"
+          aria-label="Mobile workspace view"
+          className="grid w-full grid-cols-2 gap-1 rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] p-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobilePane === 'assistant'}
+            onClick={() => setMobilePane('assistant')}
+            className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 text-[12.5px] font-medium transition-colors ${
+              mobilePane === 'assistant'
+                ? 'border border-[rgba(24,28,25,0.08)] bg-[#FFFFFF] text-[#181C19]'
+                : 'text-[#778078]'
+            }`}
+          >
+            <MessageSquare className="h-3.5 w-3.5 text-[#576A5A]" />
+            <span>{leftView === 'style' ? 'Style' : 'Assistant'}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobilePane === 'workspace'}
+            onClick={() => setMobilePane('workspace')}
+            className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 text-[12.5px] font-medium transition-colors ${
+              mobilePane === 'workspace'
+                ? 'border border-[rgba(24,28,25,0.08)] bg-[#FFFFFF] text-[#181C19]'
+                : 'text-[#778078]'
+            }`}
+          >
+            <Eye className="h-3.5 w-3.5 text-[#576A5A]" />
+            <span>{mode === 'preview' ? 'Preview' : 'Dashboard'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Main Split Workspace */}
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        {/* Left AI Conversation / Style Panel */}
+        <motion.aside
+          aria-label="Mavly AI assistant and style controls"
+          initial={false}
+          animate={
+            isDesktopLg
+              ? isLeftCollapsed
+                ? { width: 0, opacity: 0 }
+                : { width: 428, opacity: 1 }
+              : { width: '100%', opacity: 1 }
+          }
+          transition={
+            shouldReduceMotion
+              ? { duration: 0 }
+              : { duration: 0.24, ease: easeMinimal }
+          }
+          className={`${
+            mobilePane === 'assistant' ? 'flex w-full' : 'hidden'
+          } min-h-0 shrink-0 flex-col overflow-hidden bg-[#FFFFFF] lg:flex ${
+            isLeftCollapsed
+              ? 'lg:pointer-events-none lg:border-r-0'
+              : 'lg:border-r lg:border-[rgba(24,28,25,0.10)]'
+          }`}
+        >
+          <div className="flex min-h-0 w-full flex-1 flex-col lg:w-[428px]">
+            {leftView === 'conversation' ? (
+              <WorkspaceConversation
+                messages={messages}
+                selectedPalette={selectedPalette}
+                onSelectPalette={setSelectedPalette}
+                activePreviewPage={activePreviewPage}
+                onSelectPreviewPage={handleSelectPreviewPageFromConversation}
+              />
+            ) : (
+              <WorkspaceStylePanel
+                subScreen={styleSubScreen}
+                onChangeSubScreen={setStyleSubScreen}
+                onCloseStylePanel={handleCloseStylePanel}
+                selectedTheme={selectedTheme}
+                onSelectTheme={setSelectedTheme}
+                selectedPalette={selectedPalette}
+                onSelectPalette={setSelectedPalette}
+                selectedFont={selectedFont}
+                onSelectFont={setSelectedFont}
+              />
+            )}
+
+            {/* Persistent Bottom AI Composer */}
+            <WorkspaceComposer onSendMessage={handleSendMessage} />
+          </div>
+        </motion.aside>
+
+        {/* Right Workspace: Preview Mode OR Dashboard Mode */}
+        <main
+          className={`${
+            mobilePane === 'workspace' ? 'flex' : 'hidden'
+          } min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:flex`}
+        >
+          {mode === 'preview' ? (
+            <WorkspacePreviewPane
+              leftView={leftView}
+              isLeftCollapsed={isLeftCollapsed}
+              onOpenStylePanel={handleOpenStylePanel}
+              activePage={activePreviewPage}
+              onSelectPage={setActivePreviewPage}
+              device={previewDevice}
+              onSelectDevice={setPreviewDevice}
+              theme={selectedTheme}
+              palette={selectedPalette}
+              font={selectedFont}
+              siteSettings={siteSettings}
+              refreshCount={refreshCount}
+              onRefreshPreview={() => setRefreshCount((prev) => prev + 1)}
+            />
+          ) : (
+            <WorkspaceDashboardPane
+              activeTab={dashboardTab}
+              onSelectTab={setDashboardTab}
+              domains={domainDrafts}
+              onAddDomainDraft={handleAddDomainDraft}
+              onRemoveDomainDraft={handleRemoveDomainDraft}
+              siteSettings={siteSettings}
+              onSaveSettings={setSiteSettings}
+            />
+          )}
+        </main>
+      </div>
+    </div>
+  );
+};

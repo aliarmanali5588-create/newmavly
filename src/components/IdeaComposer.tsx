@@ -37,15 +37,20 @@ const PLACEHOLDER_TYPING_MS = 35;
 const PLACEHOLDER_ERASING_MS = 20;
 const PLACEHOLDER_PAUSE_TYPED_MS = 1500;
 const PLACEHOLDER_PAUSE_NEXT_MS = 320;
-const BLUR_RESUME_DELAY_MS = 380;
+export const BLUR_RESUME_DELAY_MS = 380;
 
 interface TypewriterPlaceholderProps {
   visible: boolean;
   isAnimating: boolean;
+  textClassName?: string;
 }
 
-const TypewriterPlaceholder: React.FC<TypewriterPlaceholderProps> = React.memo(
-  ({ visible, isAnimating }) => {
+export const TypewriterPlaceholder: React.FC<TypewriterPlaceholderProps> = React.memo(
+  ({
+    visible,
+    isAnimating,
+    textClassName = 'text-[16px] leading-[1.6] sm:text-[17px]',
+  }) => {
     const shouldReduceMotion = useReducedMotion();
     const [promptIndex, setPromptIndex] = useState(0);
     const [charCount, setCharCount] = useState(0);
@@ -110,7 +115,7 @@ const TypewriterPlaceholder: React.FC<TypewriterPlaceholderProps> = React.memo(
       return (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 select-none overflow-hidden text-left text-[16px] leading-[1.6] text-[#778078] sm:text-[17px]"
+          className={`pointer-events-none absolute inset-0 select-none overflow-hidden text-left text-[#778078] ${textClassName}`}
         >
           <span>{TYPEWRITER_PLACEHOLDERS[0]}</span>
         </div>
@@ -122,7 +127,7 @@ const TypewriterPlaceholder: React.FC<TypewriterPlaceholderProps> = React.memo(
     return (
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 select-none overflow-hidden text-left text-[16px] leading-[1.6] text-[#778078] sm:text-[17px]"
+        className={`pointer-events-none absolute inset-0 select-none overflow-hidden text-left text-[#778078] ${textClassName}`}
       >
         <span>{activeText}</span>
         {isAnimating && (

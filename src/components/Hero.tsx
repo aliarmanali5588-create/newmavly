@@ -123,6 +123,28 @@ const TypewriterPhrase: React.FC = () => {
   );
 };
 
+export const HomeBannerBackground: React.FC = () => (
+  <div
+    aria-hidden="true"
+    className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+  >
+    <img
+      src={homeBannerUrl}
+      alt=""
+      decoding="async"
+      className="h-full w-full scale-[1.01] object-cover object-center blur-[0.5px]"
+    />
+    <div className="absolute inset-0 bg-[#FAFAF8]/70" />
+    <div
+      className="absolute inset-x-0 bottom-0 h-28"
+      style={{
+        background:
+          'linear-gradient(to bottom, rgba(250, 250, 248, 0) 0%, #FAFAF8 100%)',
+      }}
+    />
+  </div>
+);
+
 export const Hero: React.FC<HeroProps> = ({
   prompt,
   onPromptChange,
@@ -132,25 +154,7 @@ export const Hero: React.FC<HeroProps> = ({
   return (
     <main className="relative flex min-h-[calc(100vh-76px)] w-full flex-col items-center justify-center overflow-hidden px-6 pt-16 pb-24 sm:px-10 sm:pt-20 sm:pb-28">
       {/* Subtle Atmospheric Hero Banner */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
-      >
-        <img
-          src={homeBannerUrl}
-          alt=""
-          decoding="async"
-          className="h-full w-full scale-[1.01] object-cover object-center blur-[0.5px]"
-        />
-        <div className="absolute inset-0 bg-[#FAFAF8]/70" />
-        <div
-          className="absolute inset-x-0 bottom-0 h-28"
-          style={{
-            background:
-              'linear-gradient(to bottom, rgba(250, 250, 248, 0) 0%, #FAFAF8 100%)',
-          }}
-        />
-      </div>
+      <HomeBannerBackground />
 
       <div className="relative z-10 mx-auto flex w-full max-w-[960px] flex-col items-center text-center">
         {/* Hero Headline with Animated Typewriter Phrase */}

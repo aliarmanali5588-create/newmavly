@@ -19,6 +19,10 @@ import { Footer, type LegalRoute } from './components/Footer';
 import { LegalPage } from './components/LegalPage';
 import { TermsPage } from './components/TermsPage';
 import { LoginPage } from './components/LoginPage';
+import { DashboardLayout } from './components/dashboard/DashboardLayout';
+import type { DashboardRoute } from './components/dashboard/dashboardData';
+import { ProjectWorkspacePage } from './components/workspace/ProjectWorkspacePage';
+import { PROJECT_WORKSPACE_ROUTE } from './components/workspace/workspaceData';
 import { useAdaptiveFavicon } from './utils/adaptiveFavicon';
 
 const OBSERVED_SECTION_IDS: HomepageSectionId[] = [
@@ -43,7 +47,10 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<HomepageSectionId | null>(
     null
   );
+  const pathnameRef = useRef(pathname);
+  pathnameRef.current = pathname;
   const pendingSectionRef = useRef<HomepageSectionId | null>(null);
+  const handledInitialHashRef = useRef(false);
 
   const normalizedPath =
     pathname.length > 1 && pathname.endsWith('/')
@@ -69,48 +76,55 @@ export default function App() {
     []
   );
 
-  // Sync popstate & hash navigation across browser history
+  // Sync popstate & hash navigation across browser history without side effects in state updaters
   useEffect(() => {
     const handlePopState = () => {
       const nextPath = window.location.pathname;
       const hashId = window.location.hash.replace(/^#/, '');
       const onHomeAfterPop = nextPath === '/' || nextPath === '';
+      const wasHome =
+        pathnameRef.current === '/' || pathnameRef.current === '';
 
-      setPathname((prevPath) => {
-        const wasHome = prevPath === '/' || prevPath === '';
-        if (onHomeAfterPop && isHomepageSectionId(hashId)) {
-          if (wasHome) {
+      if (onHomeAfterPop && isHomepageSectionId(hashId)) {
+        if (wasHome) {
+          window.requestAnimationFrame(() => {
             scrollToSectionElement(hashId);
-          } else {
-            pendingSectionRef.current = hashId;
-          }
-        } else if (onHomeAfterPop && !hashId && wasHome) {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        } else {
+          pendingSectionRef.current = hashId;
         }
-        return nextPath;
-      });
+      }
+
+      setPathname(nextPath);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, [scrollToSectionElement]);
 
-  // Scroll to hash / pending section when homepage mounts or hash resolves
+  // Scroll to hash on initial deep-link mount or explicit cross-page section navigation only
   useEffect(() => {
-    if (!isHomePage) return;
+    if (!isHomePage) {
+      handledInitialHashRef.current = false;
+      return;
+    }
 
     const hashId = window.location.hash.replace(/^#/, '');
-    const targetSection =
-      pendingSectionRef.current ??
-      (isHomepageSectionId(hashId) ? hashId : null);
+    let targetSection: HomepageSectionId | null = pendingSectionRef.current;
 
-    if (!targetSection) return;
+    if (!targetSection && !handledInitialHashRef.current && isHomepageSectionId(hashId)) {
+      targetSection = hashId;
+    }
+
+    handledInitialHashRef.current = true;
     pendingSectionRef.current = null;
 
+    if (!targetSection) return;
+
     const frame = window.requestAnimationFrame(() => {
-      scrollToSectionElement(targetSection);
+      scrollToSectionElement(targetSection as HomepageSectionId);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [isHomePage, pathname, scrollToSectionElement]);
+  }, [isHomePage, scrollToSectionElement]);
 
   // IntersectionObserver for automatic active section detection while scrolling
   useEffect(() => {
@@ -245,6 +259,49 @@ export default function App() {
           onNavigateHome={() => navigateTo('/')}
           onNavigateLegal={(route) => navigateTo(route)}
         />
+      </MotionConfig>
+    );
+  }
+
+  const DASHBOARD_ROUTES: DashboardRoute[] = [
+    '/dashboard',
+    '/dashboard/websites',
+    '/dashboard/credits',
+    '/dashboard/pricing',
+    '/dashboard/settings/account',
+    '/dashboard/settings/domains',
+    '/dashboard/settings/billing',
+    '/dashboard/settings/invoices',
+    '/dashboard/invite',
+    '/dashboard/docs',
+    '/dashboard/community',
+  ];
+
+  if (
+    normalizedPath === '/dashboard' ||
+    normalizedPath.startsWith('/dashboard/')
+  ) {
+    const resolvedDashboardRoute: DashboardRoute =
+      normalizedPath === '/dashboard/settings'
+        ? '/dashboard/settings/account'
+        : (DASHBOARD_ROUTES as string[]).includes(normalizedPath)
+          ? (normalizedPath as DashboardRoute)
+          : '/dashboard';
+
+    return (
+      <MotionConfig reducedMotion="user">
+        <DashboardLayout
+          activeRoute={resolvedDashboardRoute}
+          onNavigate={navigateTo}
+        />
+      </MotionConfig>
+    );
+  }
+
+  if (normalizedPath === PROJECT_WORKSPACE_ROUTE) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <ProjectWorkspacePage onNavigate={navigateTo} />
       </MotionConfig>
     );
   }

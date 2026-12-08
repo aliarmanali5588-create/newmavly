@@ -5,7 +5,7 @@ import {
   useInView,
   useReducedMotion,
 } from 'motion/react';
-import { ArrowRight, Check, Copy, Globe } from 'lucide-react';
+import { ArrowRight, Globe } from 'lucide-react';
 import architectureStudioImg from '../assets/images/architecture_studio_pavilion_1796755013032.jpg';
 import botanicalSkincareImg from '../assets/images/botanical_skincare_bottles_1796755012323.jpg';
 
@@ -37,7 +37,33 @@ const SUBDOMAIN_EXAMPLES: readonly SubdomainExample[] = [
   },
 ];
 
-type PublishStage = 'ready' | 'preparing' | 'assigned';
+type DomainType = 'subdomain' | 'custom';
+
+interface DomainExample {
+  domain: string;
+  type: DomainType;
+  namePartLength: number;
+}
+
+const DOMAIN_EXAMPLES: readonly DomainExample[] = [
+  { domain: 'your-project.mavly.xyz', type: 'subdomain', namePartLength: 12 },
+  { domain: 'atelier-nord.mavly.xyz', type: 'subdomain', namePartLength: 12 },
+  { domain: 'planflow.mavly.xyz', type: 'subdomain', namePartLength: 8 },
+  { domain: 'studio-vale.mavly.xyz', type: 'subdomain', namePartLength: 11 },
+  { domain: 'northstar.mavly.xyz', type: 'subdomain', namePartLength: 9 },
+  { domain: 'verdant.mavly.xyz', type: 'subdomain', namePartLength: 7 },
+  { domain: 'lumen-studio.mavly.xyz', type: 'subdomain', namePartLength: 12 },
+  { domain: 'arora.mavly.xyz', type: 'subdomain', namePartLength: 5 },
+  { domain: 'arora.com', type: 'custom', namePartLength: 9 },
+  { domain: 'ateliernord.com', type: 'custom', namePartLength: 15 },
+  { domain: 'planflow.io', type: 'custom', namePartLength: 11 },
+  { domain: 'northstarstudio.com', type: 'custom', namePartLength: 19 },
+  { domain: 'studiovale.com', type: 'custom', namePartLength: 14 },
+  { domain: 'northstar.co', type: 'custom', namePartLength: 12 },
+  { domain: 'verdantstudio.com', type: 'custom', namePartLength: 17 },
+];
+
+const LONGEST_DOMAIN_EXAMPLE = 'https://lumen-studio.mavly.xyz';
 
 const ArchitectureStudioPreview: React.FC = () => (
   <div className="flex h-full flex-col justify-between bg-[#FFFFFF] px-5 py-6 sm:px-9 sm:py-7">
@@ -344,20 +370,41 @@ export const DomainPublishingSection: React.FC = () => {
 
   const [selectedSlug, setSelectedSlug] =
     useState<ExampleSlug>('your-project');
-  const [publishStage, setPublishStage] = useState<PublishStage>('ready');
-  const [typedSlugCount, setTypedSlugCount] = useState<number>(0);
-  const [copiedUrl, setCopiedUrl] = useState<boolean>(false);
-  const copyResetTimerRef = useRef<number | null>(null);
+  const [isPreviewReady, setIsPreviewReady] = useState<boolean>(false);
+  const [domainIndex, setDomainIndex] = useState<number>(0);
+  const [charCount, setCharCount] = useState<number>(0);
+  const [isHolding, setIsHolding] = useState<boolean>(false);
 
   const activeExample =
     SUBDOMAIN_EXAMPLES.find((item) => item.slug === selectedSlug) ??
     SUBDOMAIN_EXAMPLES[0];
 
-  // Progressive entrance & illustrative subdomain sequence
+  const activeDomain = shouldReduceMotion
+    ? DOMAIN_EXAMPLES[0]
+    : DOMAIN_EXAMPLES[domainIndex];
+
+  // Preserve initial browser preview reveal animation
   useEffect(() => {
     if (shouldReduceMotion) {
-      setTypedSlugCount(SUBDOMAIN_EXAMPLES[0].slug.length);
-      setPublishStage('assigned');
+      setIsPreviewReady(true);
+      return;
+    }
+
+    if (!isInView) return;
+
+    const timer = window.setTimeout(() => {
+      setIsPreviewReady(true);
+    }, 840);
+
+    return () => window.clearTimeout(timer);
+  }, [isInView, shouldReduceMotion]);
+
+  // Continuous typewriter animation across all 15 illustrative domains
+  useEffect(() => {
+    if (shouldReduceMotion) {
+      setDomainIndex(0);
+      setCharCount(DOMAIN_EXAMPLES[0].domain.length);
+      setIsHolding(false);
       return;
     }
 
@@ -365,7 +412,6 @@ export const DomainPublishingSection: React.FC = () => {
 
     let cancelled = false;
     let timeoutId: number | null = null;
-    let rafId: number | null = null;
 
     const wait = (ms: number) =>
       new Promise<void>((resolve) => {
@@ -375,92 +421,80 @@ export const DomainPublishingSection: React.FC = () => {
         }, ms);
       });
 
-    const animateSlug = (slugLength: number, durationMs: number) =>
-      new Promise<void>((resolve) => {
-        const start = performance.now();
-        let lastLen = 0;
-        const tick = (now: number) => {
-          if (cancelled) return;
-          const progress = Math.min(1, (now - start) / durationMs);
-          const next = Math.round(progress * slugLength);
-          if (next !== lastLen) {
-            lastLen = next;
-            setTypedSlugCount(next);
-          }
-          if (progress < 1) {
-            rafId = window.requestAnimationFrame(tick);
-          } else {
-            rafId = null;
-            resolve();
-          }
-        };
-        rafId = window.requestAnimationFrame(tick);
-      });
-
-    const runSequence = async () => {
-      setPublishStage('ready');
-      await wait(280);
-      if (cancelled) return;
-
-      setPublishStage('preparing');
-      await animateSlug(SUBDOMAIN_EXAMPLES[0].slug.length, 560);
-      if (cancelled) return;
-
-      await wait(220);
-      if (cancelled) return;
-
-      setPublishStage('assigned');
+    const getTypeDelay = (char: string, index: number) => {
+      if (char === '.' || char === '-') return 96;
+      const cadence = [54, 66, 48, 60, 72, 52];
+      return cadence[index % cadence.length];
     };
 
-    runSequence();
+    const runTypewriterLoop = async () => {
+      let currentIdx = 0;
+
+      setDomainIndex(0);
+      setCharCount(0);
+      setIsHolding(true);
+      await wait(280);
+
+      while (!cancelled) {
+        const entry = DOMAIN_EXAMPLES[currentIdx];
+        setDomainIndex(currentIdx);
+        setIsHolding(false);
+
+        // Type domain progressively character by character
+        for (let i = 1; i <= entry.domain.length; i++) {
+          if (cancelled) return;
+          setCharCount(i);
+          await wait(getTypeDelay(entry.domain[i - 1], i));
+        }
+
+        if (cancelled) return;
+
+        // Pause ~1.75s after completion with blinking cursor
+        setIsHolding(true);
+        await wait(1750);
+        if (cancelled) return;
+
+        // Delete domain smoothly character by character
+        setIsHolding(false);
+        for (let i = entry.domain.length - 1; i >= 0; i--) {
+          if (cancelled) return;
+          setCharCount(i);
+          await wait(28);
+        }
+
+        if (cancelled) return;
+
+        // Brief pause at empty before starting next domain
+        setIsHolding(true);
+        await wait(260);
+        if (cancelled) return;
+
+        currentIdx = (currentIdx + 1) % DOMAIN_EXAMPLES.length;
+      }
+    };
+
+    runTypewriterLoop();
 
     return () => {
       cancelled = true;
       if (timeoutId !== null) window.clearTimeout(timeoutId);
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
   }, [isInView, shouldReduceMotion]);
 
-  useEffect(() => {
-    if (publishStage === 'assigned' || shouldReduceMotion) {
-      setTypedSlugCount(activeExample.slug.length);
-    }
-  }, [activeExample.slug, publishStage, shouldReduceMotion]);
+  const visibleDomainText = shouldReduceMotion
+    ? DOMAIN_EXAMPLES[0].domain
+    : activeDomain.domain.slice(0, charCount);
 
-  useEffect(() => {
-    return () => {
-      if (copyResetTimerRef.current !== null) {
-        window.clearTimeout(copyResetTimerRef.current);
-      }
-    };
-  }, []);
+  const visibleNamePart = visibleDomainText.slice(
+    0,
+    activeDomain.namePartLength
+  );
+  const visibleSuffixPart =
+    activeDomain.type === 'subdomain'
+      ? visibleDomainText.slice(activeDomain.namePartLength)
+      : '';
 
-  const displayedSlug =
-    publishStage === 'assigned' || shouldReduceMotion
-      ? activeExample.slug
-      : activeExample.slug.slice(0, typedSlugCount) || activeExample.slug;
-
-  const fullExampleUrl = `https://${displayedSlug}.mavly.xyz`;
-  const isAddressAssigned = publishStage === 'assigned' || shouldReduceMotion;
-
-  const handleCopyExample = async () => {
-    const urlToCopy = `https://${activeExample.slug}.mavly.xyz`;
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(urlToCopy);
-      }
-      setCopiedUrl(true);
-      if (copyResetTimerRef.current !== null) {
-        window.clearTimeout(copyResetTimerRef.current);
-      }
-      copyResetTimerRef.current = window.setTimeout(() => {
-        copyResetTimerRef.current = null;
-        setCopiedUrl(false);
-      }, 1800);
-    } catch {
-      // Clipboard unavailable in restricted context; fail silently without alert
-    }
-  };
+  const isAddressAssigned = isPreviewReady || shouldReduceMotion;
 
   return (
     <section
@@ -507,74 +541,94 @@ export const DomainPublishingSection: React.FC = () => {
             {/* Top Unboxed Status Row */}
             <div className="flex flex-wrap items-center justify-between gap-3 text-[12.5px]">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[#778078]">
-                <span className="font-medium text-[#424A43]">
-                  Illustrative subdomain format
-                </span>
+                <div className="inline-grid h-[18px] items-center whitespace-nowrap">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none invisible col-start-1 row-start-1 select-none text-[11.5px] font-medium tracking-[0.08em] uppercase leading-[18px]"
+                  >
+                    MAVLY SUBDOMAIN
+                  </span>
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={activeDomain.type}
+                      initial={shouldReduceMotion ? false : { opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+                      transition={{ duration: 0.2, ease: easeMinimal }}
+                      className={`col-start-1 row-start-1 text-[11.5px] font-medium tracking-[0.08em] uppercase leading-[18px] ${
+                        activeDomain.type === 'subdomain'
+                          ? 'text-[#576A5A]'
+                          : 'text-[#424A43]'
+                      }`}
+                    >
+                      {activeDomain.type === 'subdomain'
+                        ? 'MAVLY SUBDOMAIN'
+                        : 'CUSTOM DOMAIN'}
+                    </motion.span>
+                  </AnimatePresence>
+                </div>
                 <span aria-hidden="true">·</span>
                 <span>{activeExample.categoryLabel}</span>
               </div>
 
               <div className="inline-flex items-center gap-2 font-medium tabular-nums">
-                {isAddressAssigned ? (
-                  <motion.span
-                    initial={shouldReduceMotion ? false : { opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.25, ease: easeMinimal }}
-                    className="inline-flex items-center gap-1.5 text-[#576A5A]"
-                  >
-                    <Check className="h-3.5 w-3.5" strokeWidth={2.2} />
-                    <span>Preview address ready</span>
-                  </motion.span>
-                ) : publishStage === 'preparing' ? (
-                  <span className="text-[#576A5A]">
-                    Preparing preview address...
-                  </span>
+                {activeDomain.type === 'subdomain' ? (
+                  <span className="text-[#576A5A]">Illustrative subdomain</span>
                 ) : (
-                  <span className="text-[#778078]">Ready to publish</span>
+                  <span className="text-[#778078]">Illustrative example</span>
                 )}
               </div>
             </div>
 
             {/* Large Typographic Domain Display + Example Switcher */}
             <div className="mt-5 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-              <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={displayedSlug}
-                    initial={shouldReduceMotion ? false : { opacity: 0.45 }}
-                    animate={{ opacity: 1 }}
-                    exit={shouldReduceMotion ? undefined : { opacity: 0.45 }}
-                    transition={{ duration: 0.18, ease: easeMinimal }}
-                    aria-live="polite"
-                    className="overflow-x-auto text-[clamp(1.5rem,3.4vw,2.65rem)] font-semibold leading-[1.12] tracking-[-0.032em] whitespace-nowrap"
+              <div className="min-w-0 flex-1">
+                <div
+                  aria-label="Illustrative domain address examples"
+                  className="inline-grid h-[1.24em] max-w-full items-baseline overflow-hidden text-[clamp(1.05rem,3.15vw,2.65rem)] font-semibold leading-[1.24] tracking-[-0.032em] whitespace-nowrap"
+                >
+                  {/* Fixed width and height reservation for the longest domain */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none invisible col-start-1 row-start-1 select-none whitespace-nowrap pr-[6px]"
+                  >
+                    {LONGEST_DOMAIN_EXAMPLE}
+                  </span>
+
+                  {/* Stationary typewriter domain line */}
+                  <div
+                    aria-hidden="true"
+                    className="col-start-1 row-start-1 inline-flex items-baseline whitespace-nowrap"
                   >
                     <span className="font-normal text-[#778078]">https://</span>
-                    <span className="text-[#181C19]">{displayedSlug}</span>
-                    <span className="text-[#576A5A]">.mavly.xyz</span>
-                  </motion.div>
-                </AnimatePresence>
-
-                <button
-                  type="button"
-                  onClick={handleCopyExample}
-                  aria-label={`Copy illustrative example address ${fullExampleUrl}`}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-2.5 py-1.5 text-[12px] font-medium text-[#424A43] transition-colors duration-150 hover:border-[#576A5A]/55 hover:text-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/30"
-                >
-                  {copiedUrl ? (
-                    <>
-                      <Check
-                        className="h-3.5 w-3.5 text-[#576A5A]"
-                        strokeWidth={2.2}
+                    <span className="text-[#181C19]">{visibleNamePart}</span>
+                    {visibleSuffixPart && (
+                      <span className="text-[#576A5A]">
+                        {visibleSuffixPart}
+                      </span>
+                    )}
+                    {!shouldReduceMotion && (
+                      <motion.span
+                        animate={
+                          isHolding
+                            ? { opacity: [1, 1, 0, 0] }
+                            : { opacity: 1 }
+                        }
+                        transition={
+                          isHolding
+                            ? {
+                                duration: 1.0,
+                                repeat: Infinity,
+                                times: [0, 0.49, 0.5, 1],
+                                ease: 'linear',
+                              }
+                            : { duration: 0.08 }
+                        }
+                        className="ml-[2px] inline-block h-[0.86em] w-[2px] shrink-0 bg-[#576A5A]"
                       />
-                      <span className="text-[#576A5A]">Copied example</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" strokeWidth={1.8} />
-                      <span>Copy example</span>
-                    </>
-                  )}
-                </button>
+                    )}
+                  </div>
+                </div>
               </div>
 
               {/* Sliding Forest Green Sample Switcher */}
@@ -593,7 +647,6 @@ export const DomainPublishingSection: React.FC = () => {
                       aria-selected={isSelected}
                       onClick={() => {
                         setSelectedSlug(example.slug);
-                        setCopiedUrl(false);
                       }}
                       className={`relative cursor-pointer pb-2 text-[13.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/30 whitespace-nowrap ${
                         isSelected
@@ -676,7 +729,7 @@ export const DomainPublishingSection: React.FC = () => {
                       strokeWidth={1.8}
                     />
                     <span className="truncate font-medium tracking-[-0.01em]">
-                      {displayedSlug}.mavly.xyz
+                      {activeExample.slug}.mavly.xyz
                     </span>
                   </div>
                 </div>

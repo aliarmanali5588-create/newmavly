@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, Check } from 'lucide-react';
 import { MavlyButton } from './MavlyButton';
@@ -84,23 +84,260 @@ const PLANS: PlanSpec[] = [
 
 const easeMinimal = [0.16, 1, 0.3, 1] as const;
 
+/* -------------------------------------------------------------------------- */
+/* Mechanical Odometer Vertical Rolling Digit (Top -> Bottom CSS Transform)   */
+/* -------------------------------------------------------------------------- */
+function buildDigitReel(
+  prev: string,
+  next: string,
+  direction: 'up' | 'down'
+): string[] {
+  if (prev === next) return [next];
+
+  // Entering digit rolls in from top through preceding digits
+  if (prev === '' && next !== '') {
+    const d = Number(next);
+    return [next, String((d + 9) % 10), String((d + 8) % 10), ''];
+  }
+
+  // Exiting digit rolls downward out of view
+  if (prev !== '' && next === '') {
+    return ['', prev];
+  }
+
+  const a = Number(prev);
+  const b = Number(next);
+  const steps =
+    direction === 'down' ? (a - b + 10) % 10 : (b - a + 10) % 10;
+  const count = Math.max(1, steps);
+
+  // Build top-to-bottom sequence [next, ..., prev] so animating from bottom to top
+  // visually rolls every digit from TOP to BOTTOM.
+  const reel: string[] = [];
+  for (let s = count; s >= 0; s--) {
+    const val =
+      direction === 'down' ? (a - s + 10) % 10 : (a + s) % 10;
+    reel.push(String(val));
+  }
+  return reel;
+}
+
+interface RollingDigitProps {
+  digit: string;
+  direction: 'up' | 'down';
+  delayMs?: number;
+  reducedMotion: boolean;
+  collapsible?: boolean;
+}
+
+const RollingDigit: React.FC<RollingDigitProps> = ({
+  digit,
+  direction,
+  delayMs = 0,
+  reducedMotion,
+  collapsible = false,
+}) => {
+  const prevDigitRef = useRef<string>(digit);
+  const stripRef = useRef<HTMLSpanElement>(null);
+  const [reel, setReel] = useState<string[]>(() => [digit]);
+
+  useLayoutEffect(() => {
+    const prev = prevDigitRef.current;
+    if (prev === digit) return;
+    prevDigitRef.current = digit;
+
+    if (reducedMotion) {
+      setReel([digit]);
+      return;
+    }
+
+    const nextReel = buildDigitReel(prev, digit, direction);
+    setReel(nextReel);
+  }, [digit, direction, reducedMotion]);
+
+  useLayoutEffect(() => {
+    const el = stripRef.current;
+    if (!el) return;
+
+    if (reducedMotion || reel.length <= 1) {
+      el.style.transition = 'none';
+      el.style.transform = 'translate3d(0, 0, 0)';
+      return;
+    }
+
+    const startOffsetEm = (reel.length - 1) * 1.12;
+    el.style.transition = 'none';
+    el.style.transform = `translate3d(0, -${startOffsetEm}em, 0)`;
+
+    // Commit starting frame before triggering GPU-composited transition
+    void el.offsetHeight;
+
+    const durationMs = Math.min(580, 360 + (reel.length - 1) * 35);
+    el.style.transition = `transform ${durationMs}ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms`;
+    el.style.transform = 'translate3d(0, 0, 0)';
+  }, [reel, delayMs, reducedMotion]);
+
+  const isPresent = digit !== '';
+  const isNarrowDigit = digit === '1';
+
+  return (
+    <span
+      className="relative inline-block h-[1.12em] overflow-hidden align-top tabular-nums"
+      style={{
+        ...(collapsible
+          ? {
+              maxWidth: isPresent ? '1ch' : '0px',
+              transition: reducedMotion
+                ? 'none'
+                : `max-width 360ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms, margin 360ms cubic-bezier(0.16, 1, 0.3, 1) ${delayMs}ms`,
+            }
+          : undefined),
+        ...(isNarrowDigit ? { marginLeft: '-0.04em', marginRight: '-0.04em' } : undefined),
+      }}
+    >
+      {/* Tabular width anchor */}
+      <span aria-hidden="true" className="invisible block leading-[1.12]">
+        0
+      </span>
+
+      {/* Vertical rolling digit strip */}
+      <span
+        ref={stripRef}
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 block text-center leading-[1.12] will-change-transform"
+      >
+        {reel.map((d, idx) => (
+          <span key={`${idx}-${d}`} className="block h-[1.12em] leading-[1.12]">
+            {d === '' ? '\u00A0' : d}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+};
+
+interface ParsedPrice {
+  currency: string;
+  tens: string;
+  ones: string;
+  decimal: string;
+  tenths: string;
+  hundredths: string;
+}
+
+function parsePriceParts(price: string): ParsedPrice {
+  const match = price.match(/^([^0-9]*)(\d+)(?:\.(\d)(\d))?$/);
+  if (!match) {
+    return {
+      currency: '$',
+      tens: '',
+      ones: '0',
+      decimal: '',
+      tenths: '',
+      hundredths: '',
+    };
+  }
+  const currency = match[1] || '$';
+  const intPart = match[2] || '0';
+  const tens = intPart.length >= 2 ? intPart[intPart.length - 2] : '';
+  const ones = intPart[intPart.length - 1];
+  const tenths = match[3] ?? '';
+  const hundredths = match[4] ?? '';
+  const decimal = tenths !== '' ? '.' : '';
+  return { currency, tens, ones, decimal, tenths, hundredths };
+}
+
+interface OdometerPriceProps {
+  price: string;
+  direction: 'up' | 'down';
+  reducedMotion: boolean;
+}
+
+const OdometerPrice: React.FC<OdometerPriceProps> = ({
+  price,
+  direction,
+  reducedMotion,
+}) => {
+  const parts = parsePriceParts(price);
+  const hasDecimal = parts.decimal !== '';
+
+  return (
+    <span
+      aria-label={price}
+      className="inline-flex h-[1.12em] items-center -space-x-[0.06em] leading-[1.12] tabular-nums"
+    >
+      <span aria-hidden="true" className="pr-[0.01em] leading-[1.12]">
+        {parts.currency}
+      </span>
+
+      <RollingDigit
+        digit={parts.tens}
+        direction={direction}
+        delayMs={0}
+        reducedMotion={reducedMotion}
+        collapsible
+      />
+
+      <RollingDigit
+        digit={parts.ones}
+        direction={direction}
+        delayMs={35}
+        reducedMotion={reducedMotion}
+      />
+
+      <span
+        aria-hidden="true"
+        className="inline-flex h-[1.12em] items-center -space-x-[0.06em] overflow-hidden leading-[1.12]"
+        style={{
+          maxWidth: hasDecimal ? '3ch' : '0px',
+          opacity: hasDecimal ? 1 : 0,
+          transition: reducedMotion
+            ? 'none'
+            : 'max-width 380ms cubic-bezier(0.16, 1, 0.3, 1) 45ms, opacity 240ms cubic-bezier(0.16, 1, 0.3, 1) 45ms',
+        }}
+      >
+        <span className="-mx-[0.01em] leading-[1.12]">.</span>
+        <RollingDigit
+          digit={parts.tenths}
+          direction={direction}
+          delayMs={70}
+          reducedMotion={reducedMotion}
+        />
+        <RollingDigit
+          digit={parts.hundredths}
+          direction={direction}
+          delayMs={105}
+          reducedMotion={reducedMotion}
+        />
+      </span>
+    </span>
+  );
+};
+
 interface PricingSectionProps {
   onNavigateToLogin: () => void;
+  variant?: 'public' | 'dashboard';
 }
 
 export const PricingSection: React.FC<PricingSectionProps> = ({
   onNavigateToLogin,
+  variant = 'public',
 }) => {
   const [billing, setBilling] = useState<BillingCycle>('monthly');
   const shouldReduceMotion = useReducedMotion();
 
   const isYearly = billing === 'yearly';
+  const isDashboard = variant === 'dashboard';
 
   return (
     <section
-      id="pricing"
+      id={isDashboard ? undefined : 'pricing'}
       aria-labelledby="pricing-section-heading"
-      className="w-full scroll-mt-[76px] border-t border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] px-6 py-24 sm:px-10 sm:py-32"
+      className={
+        isDashboard
+          ? 'w-full bg-transparent px-5 py-12 sm:px-8 sm:py-16'
+          : 'w-full scroll-mt-[76px] border-t border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] px-6 py-24 sm:px-10 sm:py-32'
+      }
     >
       <div className="mx-auto max-w-[1220px]">
         {/* Section Introduction */}
@@ -239,63 +476,98 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
 
                   {/* Fixed-Height Price Block (Prevents Layout Shift) */}
                   <div className="mt-6 min-h-[86px] border-b border-[rgba(24,28,25,0.08)] pb-6">
-                    <AnimatePresence mode="wait">
-                      <motion.div
-                        key={`${plan.id}-${billing}`}
-                        initial={shouldReduceMotion ? false : { opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={shouldReduceMotion ? undefined : { opacity: 0 }}
-                        transition={{ duration: 0.18, ease: easeMinimal }}
-                      >
-                        {isCustom ? (
-                          <div>
-                            <div className="text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-[#181C19]">
-                              {isYearly
-                                ? plan.customYearlyLabel
-                                : plan.customMonthlyLabel}
-                            </div>
-                            <p className="mt-2 text-[12.5px] text-[#778078]">
-                              Discuss custom requirements
-                            </p>
+                    {isCustom ? (
+                      <AnimatePresence mode="wait">
+                        <motion.div
+                          key={`${plan.id}-${billing}`}
+                          initial={shouldReduceMotion ? false : { opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+                          transition={{ duration: 0.18, ease: easeMinimal }}
+                        >
+                          <div className="text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-[#181C19]">
+                            {isYearly
+                              ? plan.customYearlyLabel
+                              : plan.customMonthlyLabel}
                           </div>
-                        ) : (
-                          <div>
-                            <div className="flex items-baseline gap-2 tabular-nums">
-                              <span className="text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] text-[#181C19]">
-                                {isYearly
-                                  ? plan.yearlyMonthlyEquivalent
-                                  : plan.monthlyPrice}
-                              </span>
-                              <span className="text-[14px] text-[#778078]">
-                                / month
-                              </span>
-                              {isYearly && (
-                                <span className="ml-1 text-[13px] text-[#778078] line-through">
-                                  {plan.monthlyPrice}
-                                </span>
-                              )}
-                            </div>
+                          <p className="mt-2 text-[12.5px] text-[#778078]">
+                            Discuss custom requirements
+                          </p>
+                        </motion.div>
+                      </AnimatePresence>
+                    ) : (
+                      <div>
+                        <div className="flex items-baseline gap-2 tabular-nums">
+                          <span className="text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] text-[#181C19]">
+                            <OdometerPrice
+                              price={
+                                isYearly
+                                  ? plan.yearlyMonthlyEquivalent ?? '$0'
+                                  : plan.monthlyPrice ?? '$0'
+                              }
+                              direction={isYearly ? 'down' : 'up'}
+                              reducedMotion={Boolean(shouldReduceMotion)}
+                            />
+                          </span>
+                          <span className="text-[14px] text-[#778078]">
+                            / month
+                          </span>
+                          <AnimatePresence initial={false}>
+                            {isYearly && (
+                              <motion.span
+                                key="monthly-strike"
+                                initial={
+                                  shouldReduceMotion ? false : { opacity: 0 }
+                                }
+                                animate={{ opacity: 1 }}
+                                exit={
+                                  shouldReduceMotion
+                                    ? undefined
+                                    : { opacity: 0 }
+                                }
+                                transition={{
+                                  duration: 0.2,
+                                  ease: easeMinimal,
+                                }}
+                                className="ml-1 text-[13px] text-[#778078] line-through"
+                              >
+                                {plan.monthlyPrice}
+                              </motion.span>
+                            )}
+                          </AnimatePresence>
+                        </div>
 
-                            <div className="mt-2 flex items-center justify-between gap-2 text-[12.5px] tabular-nums">
-                              {isYearly ? (
-                                <>
-                                  <span className="text-[#424A43]">
-                                    Billed {plan.yearlyAnnualTotal} annually
-                                  </span>
-                                  <span className="font-medium text-[#576A5A]">
-                                    Save 20%
-                                  </span>
-                                </>
-                              ) : (
-                                <span className="text-[#778078]">
-                                  Billed monthly in USD
+                        <AnimatePresence mode="wait" initial={false}>
+                          <motion.div
+                            key={`${plan.id}-meta-${billing}`}
+                            initial={
+                              shouldReduceMotion ? false : { opacity: 0 }
+                            }
+                            animate={{ opacity: 1 }}
+                            exit={
+                              shouldReduceMotion ? undefined : { opacity: 0 }
+                            }
+                            transition={{ duration: 0.18, ease: easeMinimal }}
+                            className="mt-2 flex items-center justify-between gap-2 text-[12.5px] tabular-nums"
+                          >
+                            {isYearly ? (
+                              <>
+                                <span className="text-[#424A43]">
+                                  Billed {plan.yearlyAnnualTotal} annually
                                 </span>
-                              )}
-                            </div>
-                          </div>
-                        )}
-                      </motion.div>
-                    </AnimatePresence>
+                                <span className="font-medium text-[#576A5A]">
+                                  Save 20%
+                                </span>
+                              </>
+                            ) : (
+                              <span className="text-[#778078]">
+                                Billed monthly in USD
+                              </span>
+                            )}
+                          </motion.div>
+                        </AnimatePresence>
+                      </div>
+                    )}
                   </div>
 
                   {/* Concise Feature List */}
