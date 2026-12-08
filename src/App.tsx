@@ -13,8 +13,7 @@ import { FeaturesSection } from './components/FeaturesSection';
 import { DeveloperFriendlyCode } from './components/DeveloperFriendlyCode';
 import { PricingSection } from './components/PricingSection';
 import { FAQSection } from './components/FAQSection';
-import { FinalCTA } from './components/FinalCTA';
-import { FooterBrandSignature } from './components/FooterBrandSignature';
+import { Skiper39 } from './components/ui/skiper39';
 import { Footer, type LegalRoute } from './components/Footer';
 import { LegalPage } from './components/LegalPage';
 import { TermsPage } from './components/TermsPage';
@@ -361,12 +360,10 @@ export default function App() {
 
         <FAQSection />
 
-        <FinalCTA
+        <Skiper39
           onNavigateToLogin={() => navigateTo('/login')}
           onExploreFeatures={() => navigateToSection('features')}
         />
-
-        <FooterBrandSignature />
 
         <Footer
           onResetHome={handleResetHome}
