@@ -1,0 +1,166 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { ShieldCheck } from 'lucide-react';
+import { MavlyButton } from '../MavlyButton';
+import { MavlyLogo } from '../MavlyLogo';
+import {
+  ADMIN_ROUTES,
+  createAdminDemoSession,
+  readAdminDemoSession,
+} from './adminData';
+
+const easeMinimal = [0.16, 1, 0.3, 1] as const;
+
+const GoogleIcon: React.FC = () => (
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <path
+      d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+      fill="#4285F4"
+    />
+    <path
+      d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+      fill="#34A853"
+    />
+    <path
+      d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+      fill="#FBBC05"
+    />
+    <path
+      d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+      fill="#EA4335"
+    />
+  </svg>
+);
+
+interface AdminAuthPageProps {
+  onNavigate: (path: string) => void;
+  redirectedFromGuard?: boolean;
+}
+
+export const AdminAuthPage: React.FC<AdminAuthPageProps> = ({
+  onNavigate,
+  redirectedFromGuard = false,
+}) => {
+  const shouldReduceMotion = useReducedMotion();
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  const existingSession = readAdminDemoSession();
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const handleSimulatedGoogleSignIn = () => {
+    if (isSigningIn) return;
+    setIsSigningIn(true);
+
+    const delay = shouldReduceMotion ? 60 : 420;
+    timerRef.current = window.setTimeout(() => {
+      createAdminDemoSession();
+      onNavigate(ADMIN_ROUTES.overview);
+    }, delay);
+  };
+
+  return (
+    <main className="flex min-h-screen w-full flex-col items-center justify-center bg-[#FAFAF8] px-5 py-12 text-[#181C19]">
+      <motion.section
+        aria-labelledby="admin-auth-heading"
+        initial={shouldReduceMotion ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.42, ease: easeMinimal }}
+        className="w-full max-w-[420px] rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-7 shadow-[0_8px_28px_-18px_rgba(24,28,25,0.10)] sm:p-9"
+      >
+        {/* Brand Header */}
+        <div className="flex flex-col items-center text-center">
+          <div className="flex items-center gap-2.5">
+            <MavlyLogo size="auth" />
+            <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#576A5A]">
+              Admin
+            </span>
+          </div>
+
+          <h1
+            id="admin-auth-heading"
+            className="mt-7 text-[23px] font-semibold leading-[1.2] tracking-[-0.025em] text-[#181C19] text-balance"
+          >
+            Welcome to Mavly Admin.
+          </h1>
+          <p className="mt-2.5 text-[14px] leading-[1.55] text-[#424A43]">
+            Sign in to manage your platform, users and business operations.
+          </p>
+        </div>
+
+        {redirectedFromGuard && (
+          <div
+            role="status"
+            className="mt-5 rounded-lg border border-[#576A5A]/25 bg-[#DEE5DD]/40 px-3.5 py-2.5 text-[12.5px] leading-[1.45] text-[#424A43]"
+          >
+            Frontend Demo Mode requires an active local session in{' '}
+            <span className="font-medium text-[#181C19]">sessionStorage</span>.
+            Use the button below to enter the demo console.
+          </div>
+        )}
+
+        {/* ONLY ONE authentication button: Continue with Google */}
+        <div className="mt-7">
+          <MavlyButton
+            type="button"
+            variant="secondary"
+            size="lg"
+            fullWidth
+            onClick={handleSimulatedGoogleSignIn}
+            disabled={isSigningIn}
+          >
+            <GoogleIcon />
+            <span>
+              {isSigningIn
+                ? 'Starting frontend demo session...'
+                : 'Continue with Google'}
+            </span>
+          </MavlyButton>
+        </div>
+
+        {existingSession && !isSigningIn && (
+          <div className="mt-3 text-center">
+            <button
+              type="button"
+              onClick={() => onNavigate(ADMIN_ROUTES.overview)}
+              className="cursor-pointer text-[12.5px] font-medium text-[#576A5A] transition-colors hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+            >
+              Resume active demo session ({existingSession.name}) →
+            </button>
+          </div>
+        )}
+
+        {/* Explicit Frontend Demo Mode Notice */}
+        <div className="mt-7 border-t border-[rgba(24,28,25,0.08)] pt-5">
+          <div className="flex items-start gap-2.5 rounded-lg border border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] p-3">
+            <ShieldCheck
+              className="mt-0.5 h-4 w-4 shrink-0 text-[#576A5A]"
+              strokeWidth={1.85}
+            />
+            <div className="text-[12px] leading-[1.5] text-[#424A43]">
+              <p className="font-medium text-[#181C19]">Frontend Demo Mode</p>
+              <p className="mt-0.5 text-[#778078]">
+                Simulated sign-in stores a local demo session in sessionStorage
+                only. Google OAuth verification and server-side access
+                protection are not connected.
+              </p>
+            </div>
+          </div>
+        </div>
+      </motion.section>
+    </main>
+  );
+};

@@ -26,6 +26,7 @@ import {
   PROJECT_WORKSPACE_PREVIEW_ROUTE,
   PROJECT_WORKSPACE_ROUTE,
 } from './components/workspace/workspaceData';
+import { AdminRouter } from './components/admin/AdminRouter';
 import { useAdaptiveFavicon } from './utils/adaptiveFavicon';
 
 const OBSERVED_SECTION_IDS: HomepageSectionId[] = [
@@ -217,6 +218,13 @@ export default function App() {
     window.scrollTo({ top: 0 });
   };
 
+  const replacePathTo = useCallback((targetPath: string) => {
+    if (window.location.pathname !== targetPath) {
+      window.history.replaceState({}, '', targetPath);
+    }
+    setPathname(targetPath);
+  }, []);
+
   const navigateToSection = (sectionId: HomepageSectionId) => {
     const targetUrl = `/#${sectionId}`;
     if (isHomePage) {
@@ -313,6 +321,18 @@ export default function App() {
     return (
       <MotionConfig reducedMotion="user">
         <ProjectWorkspacePage onNavigate={navigateTo} />
+      </MotionConfig>
+    );
+  }
+
+  if (normalizedPath === '/adminsh' || normalizedPath.startsWith('/adminsh/')) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <AdminRouter
+          normalizedPath={normalizedPath}
+          onNavigate={navigateTo}
+          onReplacePath={replacePathTo}
+        />
       </MotionConfig>
     );
   }
