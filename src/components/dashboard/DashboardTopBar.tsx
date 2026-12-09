@@ -19,6 +19,7 @@ interface DashboardTopBarProps {
 const ROUTE_TITLES: Record<DashboardRoute, string> = {
   '/dashboard': 'Home',
   '/dashboard/websites': 'All Websites',
+  '/dashboard/chat': 'Chat',
   '/dashboard/credits': 'Credits',
   '/dashboard/pricing': 'Pricing',
   '/dashboard/settings/account': 'Account',

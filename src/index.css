@@ -153,5 +153,11 @@
   max-height: 44px;
 }
 
+.mavly-composer-textarea--chat {
+  height: 68px;
+  min-height: 68px;
+  max-height: 68px;
+}
+
 
 

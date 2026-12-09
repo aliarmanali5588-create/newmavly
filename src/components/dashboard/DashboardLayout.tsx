@@ -25,6 +25,7 @@ import {
   DashboardDocsPage,
   DashboardPricingPage,
 } from './DashboardSecondaryPages';
+import { DashboardChatPage } from './chat/DashboardChatPage';
 
 interface DashboardLayoutProps {
   activeRoute: DashboardRoute;
@@ -140,7 +141,13 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           onDismissPhaseNotice={() => setPhaseNotice(null)}
         />
 
-        <main className="flex flex-1 flex-col">
+        <main
+          className={
+            activeRoute === '/dashboard/chat'
+              ? 'flex h-[calc(100dvh-64px)] min-h-0 flex-col overflow-hidden'
+              : 'flex flex-1 flex-col'
+          }
+        >
           {activeRoute === '/dashboard' && (
             <DashboardHomePage
               onOpenWorkspace={() => onNavigate('/projectworkspace')}
@@ -160,6 +167,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               onOpenWebsite={() => onNavigate('/projectworkspace')}
             />
           )}
+
+          {activeRoute === '/dashboard/chat' && <DashboardChatPage />}
 
           {activeRoute === '/dashboard/credits' && (
             <DashboardCreditsPage

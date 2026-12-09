@@ -277,6 +277,7 @@ export default function App() {
   const DASHBOARD_ROUTES: DashboardRoute[] = [
     '/dashboard',
     '/dashboard/websites',
+    '/dashboard/chat',
     '/dashboard/credits',
     '/dashboard/pricing',
     '/dashboard/settings/account',
