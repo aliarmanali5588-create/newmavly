@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" fill="none">
+  <rect width="800" height="460" fill="#172B3A"/>
+  <path d="M64 360 H736 M64 290 H736 M64 220 H736 M64 150 H736" stroke="#FFFFFF" stroke-opacity="0.1" stroke-dasharray="4 4"/>
+  <!-- Sample Growth Trajectory Curves -->
+  <path d="M64 342 C210 330 340 288 470 226 C575 176 660 132 736 108" stroke="#5276D8" stroke-width="3"/>
+  <path d="M64 348 C220 340 360 326 495 304 C600 288 675 274 736 264" stroke="#E8EEF9" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 4"/>
+  <circle cx="240" cy="306" r="5" fill="#FFFFFF"/>
+  <circle cx="470" cy="226" r="6" fill="#5276D8" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="736" cy="108" r="6" fill="#FFFFFF"/>
+  <text x="64" y="72" fill="#E8EEF9" font-family="sans-serif" font-size="11" letter-spacing="2.2">OPERATING MARGIN TRAJECTORY · ILLUSTRATIVE SAMPLE MODEL</text>
+  <text x="64" y="408" fill="#747F89" font-family="sans-serif" font-size="11" letter-spacing="1.5">Q1 BASELINE</text>
+  <text x="415" y="408" fill="#E8EEF9" font-family="sans-serif" font-size="11" letter-spacing="1.5">OPERATING RESET</text>
+  <text x="648" y="408" fill="#FFFFFF" font-family="sans-serif" font-size="11" letter-spacing="1.5">YEAR 2 TARGET</text>
+</svg>

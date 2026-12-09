@@ -1,0 +1,52 @@
+.template8-root {
+  --t8-navy: #172B3A;
+  --t8-midnight: #101E29;
+  --t8-porcelain: #F7F7F3;
+  --t8-white: #FFFFFF;
+  --t8-blue: #5276D8;
+  --t8-soft-blue: #E8EEF9;
+  --t8-cool-gray: #747F89;
+  --t8-light-gray: #E5E8EB;
+  --t8-border: rgba(23, 43, 58, 0.12);
+
+  background-color: var(--t8-porcelain);
+  color: var(--t8-navy);
+  font-family: 'Public Sans', 'DM Sans', 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.template8-root h1,
+.template8-root h2,
+.template8-root h3,
+.template8-root .t8-display {
+  font-family: 'Manrope', 'Public Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.template8-root .t8-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.template8-root .t8-nav-link {
+  position: relative;
+  display: inline-block;
+}
+
+.template8-root .t8-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 1.5px;
+  background-color: var(--t8-blue);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.template8-root .t8-nav-link:hover::after,
+.template8-root .t8-nav-link[data-active='true']::after {
+  transform: scaleX(1);
+}

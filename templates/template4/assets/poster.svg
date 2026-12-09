@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" fill="none">
+  <rect width="800" height="540" fill="#FAF7F5"/>
+  <rect x="0" y="0" width="800" height="54" fill="#FAF7F5" stroke="#2D2321" stroke-opacity="0.1"/>
+  <text x="48" y="33" fill="#2D2321" font-family="Georgia, serif" font-size="14" letter-spacing="3" font-weight="700">MAISON ÉLAN</text>
+  <rect x="684" y="16" width="68" height="22" rx="11" stroke="#2D2321" stroke-opacity="0.3"/>
+
+  <text x="48" y="136" fill="#A3705C" font-family="sans-serif" font-size="10" font-weight="600" letter-spacing="3">ARTISANAL SKINCARE</text>
+  <text x="48" y="182" fill="#2D2321" font-family="Georgia, serif" font-size="36">Botanical elixirs</text>
+  <text x="48" y="224" fill="#2D2321" font-family="Georgia, serif" font-size="36">for radiant skin.</text>
+  <rect x="48" y="252" width="240" height="8" rx="4" fill="#2D2321" fill-opacity="0.2"/>
+  <rect x="48" y="290" width="136" height="38" rx="19" fill="#2D2321"/>
+
+  <rect x="444" y="88" width="308" height="312" rx="24" fill="#FFFFFF" stroke="#2D2321" stroke-opacity="0.1"/>
+  <ellipse cx="598" cy="346" rx="70" ry="14" fill="#2D2321" fill-opacity="0.08"/>
+  <rect x="556" y="186" width="84" height="154" rx="24" fill="#EFE7DD" stroke="#D4C5B9"/>
+  <rect x="572" y="220" width="52" height="68" rx="6" fill="#FFFFFF" stroke="#2D2321" stroke-opacity="0.15"/>
+  <rect x="578" y="152" width="40" height="34" rx="6" fill="#A3705C"/>
+  <rect x="588" y="128" width="20" height="26" rx="8" fill="#2D2321"/>
+  <circle cx="516" cy="230" r="14" fill="#A3705C" fill-opacity="0.3"/>
+  <circle cx="678" cy="268" r="10" fill="#D4C5B9" fill-opacity="0.6"/>
+
+  <rect x="48" y="424" width="218" height="86" rx="14" fill="#FFFFFF" stroke="#2D2321" stroke-opacity="0.08"/>
+  <rect x="290" y="424" width="218" height="86" rx="14" fill="#FFFFFF" stroke="#2D2321" stroke-opacity="0.08"/>
+  <rect x="532" y="424" width="220" height="86" rx="14" fill="#FFFFFF" stroke="#2D2321" stroke-opacity="0.08"/>
+</svg>

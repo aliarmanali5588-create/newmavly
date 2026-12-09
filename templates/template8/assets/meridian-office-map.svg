@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" fill="none">
+  <rect width="800" height="420" fill="#E8EEF9"/>
+  <path d="M0 130 H800 M0 285 H800 M210 0 V420 M490 0 V420 M670 0 V420" stroke="#FFFFFF" stroke-width="14"/>
+  <rect x="236" y="156" width="228" height="104" fill="#172B3A" fill-opacity="0.08" stroke="#172B3A" stroke-opacity="0.22"/>
+  <rect x="515" y="156" width="130" height="104" fill="#FFFFFF" stroke="#172B3A" stroke-opacity="0.12"/>
+  <circle cx="350" cy="208" r="10" fill="#5276D8"/>
+  <circle cx="350" cy="208" r="22" stroke="#5276D8" stroke-opacity="0.45" stroke-width="1.5"/>
+  <rect x="248" y="80" width="204" height="46" fill="#172B3A"/>
+  <text x="350" y="108" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="12" letter-spacing="1.8">450 HARBOR EXCHANGE</text>
+  <text x="105" y="122" text-anchor="middle" fill="#747F89" font-family="sans-serif" font-size="10" letter-spacing="1.6">MONROE CORRIDOR</text>
+  <text x="580" y="276" text-anchor="middle" fill="#747F89" font-family="sans-serif" font-size="10" letter-spacing="1.6">FINANCIAL PLAZA</text>
+  <text x="36" y="388" fill="#172B3A" font-family="sans-serif" font-size="10" letter-spacing="2">FICTIONAL SAMPLE OFFICE LOCATION · NON-REAL ADDRESS</text>
+</svg>

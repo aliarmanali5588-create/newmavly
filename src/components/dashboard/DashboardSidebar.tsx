@@ -8,6 +8,7 @@ import {
   Globe,
   House,
   Layers,
+  LayoutTemplate,
   MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
@@ -45,6 +46,7 @@ interface DashboardSidebarProps {
 
 const PRIMARY_NAV = [
   { id: 'home', label: 'Home', icon: House, route: '/dashboard' as DashboardRoute },
+  { id: 'templates', label: 'Templates', icon: LayoutTemplate, route: '/dashboard/templates' as DashboardRoute },
   {
     id: 'websites',
     label: 'All Websites',
@@ -199,7 +201,10 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           <nav aria-label="Dashboard primary navigation" className="space-y-1">
             {PRIMARY_NAV.map((item) => {
               const Icon = item.icon;
-              const isActive = activeRoute === item.route;
+              const isActive =
+                activeRoute === item.route ||
+                (item.route === '/dashboard/templates' &&
+                  activeRoute.startsWith('/dashboard/templates/'));
 
               return (
                 <div key={item.id} className="group/nav relative">

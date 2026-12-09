@@ -6,28 +6,33 @@ export type SendButtonProps = {
   state?: "idle" | "typing" | "streaming";
   className?: string;
   onClick?: () => void;
+  disabled?: boolean;
+  "aria-label"?: string;
 };
 
 export const SendButton: React.FC<SendButtonProps> = ({
   state = "idle",
   className,
   onClick,
+  disabled,
+  "aria-label": ariaLabel,
 }) => {
   const isStreaming = state === "streaming";
+  const isDisabled = disabled ?? (state === "idle");
 
   return (
     <button
       type="button"
       onClick={onClick}
-      disabled={state === "idle"}
-      aria-label={isStreaming ? "Stop generation" : "Send message"}
+      disabled={isDisabled}
+      aria-label={ariaLabel ?? (isStreaming ? "Stop generation" : "Send message")}
       className={cn(
-        "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]",
+        "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] cursor-pointer",
         isStreaming
           ? "bg-[#181C19] text-white hover:bg-[#181C19]/90"
           : state === "typing"
             ? "bg-[#576A5A] text-white hover:bg-[#4C5E4F]"
-            : "bg-[#DEE5DD]/70 text-[#778078] cursor-not-allowed",
+            : "bg-[#DEE5DD]/70 text-[#778078] cursor-not-allowed opacity-60",
         className
       )}
     >

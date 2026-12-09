@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#E9E1D3"/>
+  <path d="M0 360 C180 280 280 390 480 310 C640 245 710 290 800 260" stroke="#697A64" stroke-opacity="0.45" stroke-width="1.5"/>
+  <path d="M0 320 C160 240 310 340 490 260 C660 190 730 245 800 215" stroke="#697A64" stroke-opacity="0.38" stroke-width="1.5"/>
+  <path d="M0 280 C150 195 320 295 505 215 C670 145 740 195 800 170" stroke="#303C32" stroke-opacity="0.28" stroke-width="1.5"/>
+  <path d="M0 230 C165 150 340 245 520 170 C675 105 745 150 800 125" stroke="#303C32" stroke-opacity="0.22" stroke-width="1.5"/>
+  <path d="M0 175 C190 105 360 185 550 120 C680 75 745 105 800 88" stroke="#303C32" stroke-opacity="0.16" stroke-width="1.5"/>
+  <!-- Sanctuary Ridge Marker -->
+  <circle cx="435" cy="242" r="9" fill="#303C32"/>
+  <circle cx="435" cy="242" r="22" stroke="#697A64" stroke-dasharray="3 3" stroke-width="1.2"/>
+  <line x1="435" y1="242" x2="510" y2="178" stroke="#303C32" stroke-opacity="0.45"/>
+  <rect x="510" y="148" width="225" height="54" fill="#F8F6F0" stroke="#303C32" stroke-opacity="0.2"/>
+  <text x="526" y="171" fill="#697A64" font-family="sans-serif" font-size="10" letter-spacing="2">HIGHLAND RIDGE · 1,420M</text>
+  <text x="526" y="191" fill="#303C32" font-family="serif" font-size="16">Aether Sanctuary Grounds</text>
+  <text x="44" y="456" fill="#777970" font-family="sans-serif" font-size="11" letter-spacing="2.4">ILLUSTRATIVE TOPOGRAPHIC CONTOUR STUDY · NON-REAL PROPERTY</text>
+</svg>

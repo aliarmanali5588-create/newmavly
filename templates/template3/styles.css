@@ -1,0 +1,42 @@
+.template3-root {
+  --t3-canvas: #F4F1EA;
+  --t3-paper: #FBFAF7;
+  --t3-carbon: #111111;
+  --t3-charcoal: #20201F;
+  --t3-ink: #171717;
+  --t3-stone: #77746D;
+  --t3-concrete: #E7E3DA;
+  --t3-chartreuse: #C6E56B;
+  --t3-border: rgba(17, 17, 17, 0.14);
+
+  background-color: var(--t3-canvas);
+  color: var(--t3-ink);
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.template3-root .t3-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.template3-root .t3-sans {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.template3-root .t3-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.template3-root .t3-eyebrow {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.template3-root ::selection {
+  background-color: #C6E56B;
+  color: #111111;
+}

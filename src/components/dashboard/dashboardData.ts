@@ -1,5 +1,7 @@
 export type DashboardRoute =
   | '/dashboard'
+  | '/dashboard/templates'
+  | `/dashboard/templates/${string}`
   | '/dashboard/websites'
   | '/dashboard/chat'
   | '/dashboard/credits'

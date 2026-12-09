@@ -276,6 +276,7 @@ export default function App() {
 
   const DASHBOARD_ROUTES: DashboardRoute[] = [
     '/dashboard',
+    '/dashboard/templates',
     '/dashboard/websites',
     '/dashboard/chat',
     '/dashboard/credits',
@@ -296,9 +297,12 @@ export default function App() {
     const resolvedDashboardRoute: DashboardRoute =
       normalizedPath === '/dashboard/settings'
         ? '/dashboard/settings/account'
-        : (DASHBOARD_ROUTES as string[]).includes(normalizedPath)
+        : normalizedPath.startsWith('/dashboard/templates/') &&
+            normalizedPath.length > '/dashboard/templates/'.length
           ? (normalizedPath as DashboardRoute)
-          : '/dashboard';
+          : (DASHBOARD_ROUTES as string[]).includes(normalizedPath)
+            ? (normalizedPath as DashboardRoute)
+            : '/dashboard';
 
     return (
       <MotionConfig reducedMotion="user">

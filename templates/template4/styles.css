@@ -1,0 +1,66 @@
+.template4-root {
+  --t4-ivory: #F5F0E8;
+  --t4-paper: #FBF9F5;
+  --t4-porcelain: #FFFFFF;
+  --t4-limestone: #E5DED3;
+  --t4-taupe: #B9AA98;
+  --t4-stone: #928575;
+  --t4-espresso: #30251F;
+  --t4-charcoal: #211F1C;
+  --t4-sage: #A7AE9A;
+  --t4-champagne: #C8B69B;
+  --t4-body: #554B43;
+  --t4-muted: #8E857C;
+  --t4-border: rgba(48, 37, 31, 0.12);
+  --t4-border-strong: rgba(48, 37, 31, 0.24);
+
+  background-color: var(--t4-ivory);
+  color: var(--t4-body);
+  font-family: 'DM Sans', 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.template4-root h1,
+.template4-root h2,
+.template4-root h3,
+.template4-root .t4-serif {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  color: var(--t4-espresso);
+}
+
+.template4-root .t4-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.template4-root .t4-hairline {
+  border-color: var(--t4-border);
+}
+
+.template4-root .t4-surface-card {
+  background-color: var(--t4-paper);
+  border: 1px solid var(--t4-border);
+}
+
+.template4-root .t4-link-underline {
+  position: relative;
+  display: inline-block;
+}
+
+.template4-root .t4-link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.template4-root .t4-link-underline:hover::after,
+.template4-root .t4-link-underline[data-active='true']::after {
+  transform: scaleX(1);
+}

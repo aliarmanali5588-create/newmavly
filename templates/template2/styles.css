@@ -1,0 +1,45 @@
+.template2-root {
+  --t2-bg: #101114;
+  --t2-graphite: #17191F;
+  --t2-charcoal: #20232A;
+  --t2-slate: #262A32;
+  --t2-violet: #9A8CFF;
+  --t2-teal: #76D9C7;
+  --t2-highlight: #C4BAFF;
+  --t2-ink: #F5F5F3;
+  --t2-muted: #A2A5AE;
+  --t2-border: rgba(255, 255, 255, 0.10);
+
+  background-color: var(--t2-bg);
+  color: var(--t2-ink);
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+.template2-root h1,
+.template2-root h2,
+.template2-root h3,
+.template2-root .t2-display {
+  font-family: 'Manrope', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  text-wrap: balance;
+}
+
+.template2-root .t2-eyebrow {
+  font-family: 'Manrope', 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--t2-highlight);
+}
+
+.template2-root .t2-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.template2-root .t2-hairline {
+  border-color: var(--t2-border);
+}

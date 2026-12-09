@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, Check } from 'lucide-react';
 import { MavlyButton } from './MavlyButton';
@@ -603,7 +603,204 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
             );
           })}
         </div>
+
+        {/* Need Credits Section */}
+        <div className="mt-20 border-t border-[rgba(24,28,25,0.08)] pt-16">
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.5, ease: easeMinimal }}
+            className="mx-auto max-w-[580px] text-center"
+          >
+            <h3 className="text-[24px] font-semibold leading-[1.15] tracking-[-0.025em] text-[#181C19] sm:text-[28px]">
+              Need Credits
+            </h3>
+            <p className="mt-2.5 text-[15px] leading-[1.6] text-[#424A43]">
+              Need more credits for your next project? Choose the amount that works for you.
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, amount: 0.18 }}
+            transition={{ duration: 0.45, delay: 0.1, ease: easeMinimal }}
+            className="mx-auto mt-10 max-w-[640px] rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-6 shadow-[0_6px_22px_-18px_rgba(24,28,25,0.08)] sm:p-8"
+          >
+            <CreditPurchaseCard onCheckout={onNavigateToLogin} />
+          </motion.div>
+        </div>
       </div>
     </section>
+  );
+};
+
+interface CreditPack {
+  pack: number;
+  credits: number;
+  creditsFormatted: string;
+  price: number;
+  priceUsd: string;
+  label: string;
+}
+
+const CREDIT_PACKS: CreditPack[] = [
+  { pack: 2, credits: 225, creditsFormatted: '225', price: 12, priceUsd: '$12', label: '225 Credits — $12' },
+  { pack: 3, credits: 360, creditsFormatted: '360', price: 19, priceUsd: '$19', label: '360 Credits — $19' },
+  { pack: 4, credits: 450, creditsFormatted: '450', price: 24, priceUsd: '$24', label: '450 Credits — $24' },
+  { pack: 5, credits: 675, creditsFormatted: '675', price: 35, priceUsd: '$35', label: '675 Credits — $35' },
+  { pack: 6, credits: 900, creditsFormatted: '900', price: 45, priceUsd: '$45', label: '900 Credits — $45' },
+  { pack: 7, credits: 1125, creditsFormatted: '1,125', price: 55, priceUsd: '$55', label: '1,125 Credits — $55' },
+  { pack: 8, credits: 1350, creditsFormatted: '1,350', price: 65, priceUsd: '$65', label: '1,350 Credits — $65' },
+  { pack: 9, credits: 1800, creditsFormatted: '1,800', price: 85, priceUsd: '$85', label: '1,800 Credits — $85' },
+  { pack: 10, credits: 2250, creditsFormatted: '2,250', price: 99, priceUsd: '$99', label: '2,250 Credits — $99' },
+];
+
+interface CreditPurchaseCardProps {
+  onCheckout: () => void;
+}
+
+const CreditPurchaseCard: React.FC<CreditPurchaseCardProps> = ({ onCheckout }) => {
+  const [selectedPackIndex, setSelectedPackIndex] = useState<number>(0);
+  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const selectedPack = CREDIT_PACKS[selectedPackIndex] || CREDIT_PACKS[0];
+
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      setIsOpen(false);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!isOpen) {
+        setIsOpen(true);
+      } else {
+        setSelectedPackIndex((prev) => (prev < CREDIT_PACKS.length - 1 ? prev + 1 : prev));
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!isOpen) {
+        setIsOpen(true);
+      } else {
+        setSelectedPackIndex((prev) => (prev > 0 ? prev - 1 : prev));
+      }
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      if (isOpen) {
+        e.preventDefault();
+        setIsOpen(false);
+      }
+    }
+  };
+
+  return (
+    <div onKeyDown={handleKeyDown}>
+      {/* Dropdown Field */}
+      <div>
+        <label
+          id="select-credits-label"
+          className="block text-[13.5px] font-medium tracking-[-0.01em] text-[#181C19]"
+        >
+          Select Credits
+        </label>
+        <div ref={dropdownRef} className="relative mt-2">
+          <button
+            type="button"
+            role="combobox"
+            aria-expanded={isOpen}
+            aria-haspopup="listbox"
+            aria-labelledby="select-credits-label"
+            onClick={() => setIsOpen((prev) => !prev)}
+            className="flex h-[44px] w-full cursor-pointer items-center justify-between rounded-xl border border-[rgba(24,28,25,0.14)] bg-[#FFFFFF] px-4 text-[14px] font-medium text-[#181C19] shadow-sm transition-colors duration-150 hover:border-[#576A5A] focus:border-[#576A5A] focus:outline-none focus:ring-2 focus:ring-[#576A5A]/20"
+          >
+            <span>{selectedPack.label}</span>
+            <svg
+              className={`h-4 w-4 text-[#778078] transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          {isOpen && (
+            <div
+              role="listbox"
+              aria-labelledby="select-credits-label"
+              className="absolute left-0 right-0 z-30 mt-1.5 max-h-[260px] overflow-y-auto rounded-xl border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] p-1.5 shadow-[0_10px_25px_-10px_rgba(24,28,25,0.15)]"
+            >
+              {CREDIT_PACKS.map((pack, idx) => {
+                const isSelected = idx === selectedPackIndex;
+                return (
+                  <button
+                    key={pack.pack}
+                    role="option"
+                    aria-selected={isSelected}
+                    type="button"
+                    onClick={() => {
+                      setSelectedPackIndex(idx);
+                      setIsOpen(false);
+                    }}
+                    className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition-colors duration-100 ${
+                      isSelected
+                        ? 'bg-[#DEE5DD]/70 text-[#181C19]'
+                        : 'text-[#424A43] hover:bg-[#FAFAF8] hover:text-[#181C19]'
+                    }`}
+                  >
+                    <span>{pack.label}</span>
+                    {isSelected && (
+                      <span className="text-[12px] font-medium text-[#576A5A]">Selected</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Dynamic Subtotal Summary */}
+      <div className="mt-6 rounded-xl border border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-[14px]">
+          <div>
+            <span className="text-[#778078]">Credits:</span>{' '}
+            <span className="font-semibold text-[#181C19] tabular-nums">
+              {selectedPack.creditsFormatted}
+            </span>
+          </div>
+          <div>
+            <span className="text-[#778078]">Subtotal:</span>{' '}
+            <span className="font-semibold text-[#181C19] tabular-nums">
+              {selectedPack.priceUsd} USD
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Purchase CTA */}
+      <div className="mt-6">
+        <MavlyButton
+          variant="primary"
+          size="lg"
+          fullWidth
+          onClick={onCheckout}
+        >
+          <span>Continue to Checkout</span>
+          <ArrowRight className="h-4 w-4" />
+        </MavlyButton>
+      </div>
+    </div>
   );
 };

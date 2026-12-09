@@ -26,6 +26,8 @@ import {
   DashboardPricingPage,
 } from './DashboardSecondaryPages';
 import { DashboardChatPage } from './chat/DashboardChatPage';
+import { TemplatesGalleryPage } from './templates/TemplatesGalleryPage';
+import { TemplatePreviewPage } from './templates/TemplatePreviewPage';
 
 interface DashboardLayoutProps {
   activeRoute: DashboardRoute;
@@ -113,6 +115,33 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   };
 
   const isSettingsRoute = activeRoute.startsWith('/dashboard/settings/');
+  const isTemplatePreviewRoute =
+    activeRoute.startsWith('/dashboard/templates/') &&
+    activeRoute !== '/dashboard/templates';
+
+  if (isTemplatePreviewRoute) {
+    const rawRest = activeRoute
+      .slice('/dashboard/templates/'.length)
+      .replace(/^\/+|\/+$/g, '');
+    const [templateId, ...restSegments] = rawRest.split('/');
+    const subPage = restSegments.length > 0 ? restSegments.join('/') : 'home';
+
+    return (
+      <TemplatePreviewPage
+        templateId={templateId}
+        activeSubPage={subPage}
+        onSubPageChange={(nextPage) => {
+          const normalized = nextPage.trim().toLowerCase();
+          const targetRoute =
+            !normalized || normalized === 'home'
+              ? `/dashboard/templates/${templateId}`
+              : `/dashboard/templates/${templateId}/${normalized}`;
+          handleNavigateDashboard(targetRoute as DashboardRoute, null);
+        }}
+        onBack={() => handleNavigateDashboard('/dashboard/templates', null)}
+      />
+    );
+  }
 
   return (
     <div className="flex min-h-screen w-full bg-[#FAFAF8] text-[#181C19]">
@@ -151,6 +180,17 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           {activeRoute === '/dashboard' && (
             <DashboardHomePage
               onOpenWorkspace={() => onNavigate('/projectworkspace')}
+            />
+          )}
+
+          {activeRoute === '/dashboard/templates' && (
+            <TemplatesGalleryPage
+              onSelectTemplate={(id) =>
+                handleNavigateDashboard(
+                  `/dashboard/templates/${id}` as DashboardRoute,
+                  null
+                )
+              }
             />
           )}
 

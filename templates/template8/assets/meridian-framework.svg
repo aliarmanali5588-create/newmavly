@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#F7F7F3"/>
+  <rect x="36" y="36" width="728" height="428" stroke="#172B3A" stroke-opacity="0.14"/>
+  <path d="M36 108 H764 M36 392 H764 M280 108 V392 M520 108 V392" stroke="#172B3A" stroke-opacity="0.12"/>
+  <text x="64" y="80" fill="#5276D8" font-family="sans-serif" font-size="11" letter-spacing="2.4">MERIDIAN OPERATING MODEL · ILLUSTRATIVE FRAMEWORK</text>
+  <!-- Pillar 1 -->
+  <rect x="64" y="140" width="186" height="216" fill="#FFFFFF" stroke="#172B3A" stroke-opacity="0.16"/>
+  <rect x="64" y="140" width="186" height="4" fill="#172B3A"/>
+  <text x="84" y="182" fill="#747F89" font-family="sans-serif" font-size="10" letter-spacing="1.6">PHASE 01</text>
+  <text x="84" y="212" fill="#172B3A" font-family="sans-serif" font-size="18" font-weight="600">Diagnostic Clarity</text>
+  <line x1="84" y1="234" x2="224" y2="234" stroke="#E5E8EB"/>
+  <text x="84" y="264" fill="#747F89" font-family="sans-serif" font-size="12">Unit Economics Review</text>
+  <text x="84" y="290" fill="#747F89" font-family="sans-serif" font-size="12">Market Position Audit</text>
+  <text x="84" y="316" fill="#747F89" font-family="sans-serif" font-size="12">Governance Baseline</text>
+  <!-- Pillar 2 -->
+  <rect x="307" y="140" width="186" height="216" fill="#E8EEF9" stroke="#5276D8" stroke-opacity="0.35"/>
+  <rect x="307" y="140" width="186" height="4" fill="#5276D8"/>
+  <text x="327" y="182" fill="#5276D8" font-family="sans-serif" font-size="10" letter-spacing="1.6">PHASE 02</text>
+  <text x="327" y="212" fill="#172B3A" font-family="sans-serif" font-size="18" font-weight="600">Strategic Alignment</text>
+  <line x1="327" y1="234" x2="467" y2="234" stroke="#172B3A" stroke-opacity="0.12"/>
+  <text x="327" y="264" fill="#172B3A" font-family="sans-serif" font-size="12">Capital Allocation Plan</text>
+  <text x="327" y="290" fill="#172B3A" font-family="sans-serif" font-size="12">Operating Cadence</text>
+  <text x="327" y="316" fill="#172B3A" font-family="sans-serif" font-size="12">Leadership Ownership</text>
+  <!-- Pillar 3 -->
+  <rect x="550" y="140" width="186" height="216" fill="#172B3A"/>
+  <rect x="550" y="140" width="186" height="4" fill="#5276D8"/>
+  <text x="570" y="182" fill="#E8EEF9" font-family="sans-serif" font-size="10" letter-spacing="1.6">PHASE 03</text>
+  <text x="570" y="212" fill="#FFFFFF" font-family="sans-serif" font-size="18" font-weight="600">Execution Rigor</text>
+  <line x1="570" y1="234" x2="710" y2="234" stroke="#FFFFFF" stroke-opacity="0.18"/>
+  <text x="570" y="264" fill="#E5E8EB" font-family="sans-serif" font-size="12">Cross-Unit Rollout</text>
+  <text x="570" y="290" fill="#E5E8EB" font-family="sans-serif" font-size="12">KPI Telemetry Rhythm</text>
+  <text x="570" y="316" fill="#E5E8EB" font-family="sans-serif" font-size="12">Sustained Margin Lift</text>
+  <!-- Connectors -->
+  <line x1="250" y1="248" x2="307" y2="248" stroke="#5276D8" stroke-width="1.5"/>
+  <line x1="493" y1="248" x2="550" y2="248" stroke="#5276D8" stroke-width="1.5"/>
+  <text x="64" y="432" fill="#747F89" font-family="sans-serif" font-size="11" letter-spacing="1.4">DEMONSTRATION ADVISORY METHODOLOGY DIAGRAM</text>
+</svg>

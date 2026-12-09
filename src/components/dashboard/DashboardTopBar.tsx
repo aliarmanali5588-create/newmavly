@@ -5,6 +5,7 @@ import {
   type AccountProfileState,
   type DashboardRoute,
 } from './dashboardData';
+import { getTemplateMetadataById } from '../../../templates/registry';
 
 interface DashboardTopBarProps {
   activeRoute: DashboardRoute;
@@ -16,8 +17,9 @@ interface DashboardTopBarProps {
   onDismissPhaseNotice: () => void;
 }
 
-const ROUTE_TITLES: Record<DashboardRoute, string> = {
+const ROUTE_TITLES: Partial<Record<DashboardRoute, string>> = {
   '/dashboard': 'Home',
+  '/dashboard/templates': 'Templates',
   '/dashboard/websites': 'All Websites',
   '/dashboard/chat': 'Chat',
   '/dashboard/credits': 'Credits',
@@ -40,7 +42,18 @@ export const DashboardTopBar: React.FC<DashboardTopBarProps> = ({
   phaseNotice,
   onDismissPhaseNotice,
 }) => {
-  const pageTitle = ROUTE_TITLES[activeRoute];
+  const isTemplatesPreview =
+    activeRoute.startsWith('/dashboard/templates/') &&
+    activeRoute !== '/dashboard/templates';
+  const templateId = isTemplatesPreview
+    ? activeRoute.replace('/dashboard/templates/', '').split('/')[0]
+    : null;
+  const templateMeta = templateId ? getTemplateMetadataById(templateId) : null;
+  const pageTitle = templateMeta
+    ? templateMeta.name
+    : isTemplatesPreview
+      ? 'Template Preview'
+      : (ROUTE_TITLES[activeRoute] ?? 'Home');
   const isSettingsRoute = activeRoute.startsWith('/dashboard/settings/');
 
   return (
@@ -79,6 +92,20 @@ export const DashboardTopBar: React.FC<DashboardTopBarProps> = ({
                   className="cursor-pointer rounded text-[#778078] transition-colors duration-150 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] whitespace-nowrap"
                 >
                   Settings
+                </button>
+              </>
+            )}
+            {isTemplatesPreview && (
+              <>
+                <span aria-hidden="true" className="text-[#778078]/60">
+                  /
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onNavigateDashboard('/dashboard/templates')}
+                  className="cursor-pointer rounded text-[#778078] transition-colors duration-150 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] whitespace-nowrap"
+                >
+                  Templates
                 </button>
               </>
             )}

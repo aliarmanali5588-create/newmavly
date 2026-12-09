@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" fill="none">
+  <rect width="800" height="540" fill="#FAF8F5"/>
+  <rect x="0" y="0" width="800" height="54" fill="#FAF8F5" stroke="#1C241B" stroke-opacity="0.1"/>
+  <text x="48" y="33" fill="#1C241B" font-family="Georgia, serif" font-size="14" letter-spacing="2.5" font-weight="700">SAFFRON TABLE</text>
+  <rect x="664" y="16" width="88" height="22" rx="11" fill="#2C3529"/>
+
+  <text x="48" y="136" fill="#D97706" font-family="sans-serif" font-size="10" font-weight="700" letter-spacing="3">FINE DINING GASTRONOMY</text>
+  <text x="48" y="182" fill="#1C241B" font-family="Georgia, serif" font-size="36">Mediterranean</text>
+  <text x="48" y="224" fill="#1C241B" font-family="Georgia, serif" font-size="36">fire &amp; spice.</text>
+  <rect x="48" y="252" width="250" height="8" rx="4" fill="#1C241B" fill-opacity="0.22"/>
+  <rect x="48" y="292" width="136" height="38" rx="19" fill="#2C3529"/>
+
+  <rect x="444" y="88" width="308" height="312" rx="24" fill="#FFFFFF" stroke="#1C241B" stroke-opacity="0.1"/>
+  <ellipse cx="598" cy="276" rx="112" ry="48" fill="#EAE6DF" stroke="#1C241B" stroke-opacity="0.12"/>
+  <ellipse cx="598" cy="272" rx="84" ry="34" fill="#FFFFFF" stroke="#D97706" stroke-opacity="0.3"/>
+  <ellipse cx="598" cy="264" rx="44" ry="22" fill="#D97706" fill-opacity="0.88"/>
+  <circle cx="566" cy="252" r="10" fill="#2C3529"/>
+  <circle cx="628" cy="254" r="9" fill="#B45309"/>
+  <path d="M518 232 C518 176, 678 176, 678 232" stroke="#B45309" stroke-width="2" stroke-dasharray="4 4"/>
+
+  <rect x="48" y="424" width="340" height="86" rx="14" fill="#FFFFFF" stroke="#1C241B" stroke-opacity="0.08"/>
+  <rect x="412" y="424" width="340" height="86" rx="14" fill="#FFFFFF" stroke="#1C241B" stroke-opacity="0.08"/>
+</svg>

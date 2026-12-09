@@ -185,8 +185,14 @@ export const InputBar = memo(function InputBar({
             </div>
             <div className="flex shrink-0 items-center gap-2">
               {rightActions}
-              <button
-                type="button"
+              <SendButton
+                state={
+                  isStreaming
+                    ? "streaming"
+                    : canSend && !disabled
+                      ? "typing"
+                      : "idle"
+                }
                 onClick={() => {
                   if (isStreaming) {
                     onStop();
@@ -195,19 +201,7 @@ export const InputBar = memo(function InputBar({
                   }
                 }}
                 disabled={!isStreaming && (!canSend || Boolean(disabled))}
-                aria-label={isStreaming ? "Stop response" : "Send message"}
-                className="focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] rounded-lg cursor-pointer"
-              >
-                <SendButton
-                  state={
-                    isStreaming
-                      ? "streaming"
-                      : canSend && !disabled
-                        ? "typing"
-                        : "idle"
-                  }
-                />
-              </button>
+              />
             </div>
           </div>
         </div>

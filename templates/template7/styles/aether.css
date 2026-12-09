@@ -1,0 +1,52 @@
+.template7-root {
+  --t7-sand: #E9E1D3;
+  --t7-ivory: #F8F6F0;
+  --t7-misty: #D5D5CB;
+  --t7-green: #697A64;
+  --t7-forest: #303C32;
+  --t7-charcoal: #292C28;
+  --t7-muted: #777970;
+  --t7-border: rgba(48, 60, 50, 0.14);
+  --t7-border-strong: rgba(48, 60, 50, 0.28);
+
+  background-color: var(--t7-sand);
+  color: var(--t7-charcoal);
+  font-family: 'Manrope', 'Public Sans', 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.template7-root h1,
+.template7-root h2,
+.template7-root h3,
+.template7-root .t7-serif {
+  font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  color: var(--t7-forest);
+}
+
+.template7-root .t7-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.template7-root .t7-nav-link {
+  position: relative;
+  display: inline-block;
+}
+
+.template7-root .t7-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 100%;
+  height: 1px;
+  background-color: var(--t7-green);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.template7-root .t7-nav-link:hover::after,
+.template7-root .t7-nav-link[data-active='true']::after {
+  transform: scaleX(1);
+}
