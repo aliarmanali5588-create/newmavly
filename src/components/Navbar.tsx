@@ -11,14 +11,14 @@ export type HomepageSectionId =
   | 'faq';
 
 interface NavLinkItem {
-  label: 'Features' | 'Templates' | 'Pricing' | 'Resources';
+  label: 'Templates' | 'Features' | 'Pricing' | 'Resources';
   href: string;
   sectionId: HomepageSectionId;
 }
 
 const NAV_LINKS: NavLinkItem[] = [
-  { label: 'Features', href: '#features', sectionId: 'features' },
   { label: 'Templates', href: '#website-showcase', sectionId: 'website-showcase' },
+  { label: 'Features', href: '#features', sectionId: 'features' },
   { label: 'Pricing', href: '#pricing', sectionId: 'pricing' },
   { label: 'Resources', href: '#faq', sectionId: 'faq' },
 ];

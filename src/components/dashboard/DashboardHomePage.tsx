@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -18,20 +18,21 @@ import {
   BLUR_RESUME_DELAY_MS,
   TypewriterPlaceholder,
 } from '../IdeaComposer';
-import {
-  DASHBOARD_TEMPLATES,
-  type TemplateKind,
-} from './dashboardData';
-import { WebsiteMiniatureThumbnail } from './DashboardThumbnails';
+import { getAllTemplates } from '../../../templates/registry';
+import type { LazyTemplateEntry } from '../../../templates/types';
 
 const easeMinimal = [0.16, 1, 0.3, 1] as const;
 
 interface DashboardHomePageProps {
   onOpenWorkspace?: (prompt?: string) => void;
+  onNavigateToTemplates?: () => void;
+  onSelectTemplate?: (templateId: string) => void;
 }
 
 export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
   onOpenWorkspace,
+  onNavigateToTemplates,
+  onSelectTemplate,
 }) => {
   const shouldReduceMotion = useReducedMotion();
   const heroComposerRef = useRef<HTMLFormElement>(null);
@@ -44,7 +45,7 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
   const [isBlurCooldown, setIsBlurCooldown] = useState(false);
   const [is3DMode, setIs3DMode] = useState(false);
   const [selectedTemplateId, setSelectedTemplateId] =
-    useState<TemplateKind | null>(null);
+    useState<string | null>(null);
   const [submissionNotice, setSubmissionNotice] = useState<{
     message: string;
     is3DModeRequest?: boolean;
@@ -89,15 +90,19 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
     };
   }, []);
 
+  const homeTemplates = useMemo(() => {
+    return getAllTemplates().slice(0, 4);
+  }, []);
+
   const selectedTemplate =
-    DASHBOARD_TEMPLATES.find((t) => t.id === selectedTemplateId) ?? null;
+    homeTemplates.find((t) => t.id === selectedTemplateId) ?? null;
 
   const canSubmit =
     prompt.trim().length > 0 ||
     selectedTemplate !== null ||
     attachments.length > 0;
 
-  const handleToggleTemplate = (id: TemplateKind) => {
+  const handleToggleTemplate = (id: string) => {
     setSelectedTemplateId((prev) => (prev === id ? null : id));
     setSubmissionNotice(null);
   };
@@ -366,83 +371,129 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
 
         {/* C. Template Selection Gallery */}
         <section aria-labelledby="dashboard-templates-heading" className="mt-12 sm:mt-14">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2
-              id="dashboard-templates-heading"
-              className="text-[19px] font-semibold tracking-[-0.02em] text-[#181C19] sm:text-[21px]"
-            >
-              Pick a template to start from
-            </h2>
-            <p className="mt-1 text-[14px] text-[#778078]">
-              Choose a starting point for your next website.
-            </p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2
+                id="dashboard-templates-heading"
+                className="text-[19px] font-semibold tracking-[-0.02em] text-[#181C19] sm:text-[21px]"
+              >
+                Pick a template to start from
+              </h2>
+              <p className="mt-1 text-[14px] text-[#778078]">
+                Choose a starting point for your next website.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3">
+              {selectedTemplate && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedTemplateId(null)}
+                  className="cursor-pointer text-[13px] font-medium text-[#576A5A] transition-colors hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                >
+                  Clear selection
+                </button>
+              )}
+              {onNavigateToTemplates && (
+                <button
+                  type="button"
+                  onClick={onNavigateToTemplates}
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-[13.5px] font-medium text-[#576A5A] transition-colors hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                >
+                  <span>All Templates</span>
+                  <ArrowRight className="h-4 w-4" strokeWidth={1.85} />
+                </button>
+              )}
+            </div>
           </div>
 
-          {selectedTemplate && (
-            <button
-              type="button"
-              onClick={() => setSelectedTemplateId(null)}
-              className="cursor-pointer text-[13px] font-medium text-[#576A5A] transition-colors hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
-            >
-              Clear selection
-            </button>
-          )}
-        </div>
+          <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {homeTemplates.map((template: LazyTemplateEntry, index: number) => {
+              const isSelected = selectedTemplateId === template.id;
 
-        <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {DASHBOARD_TEMPLATES.map((template, index) => {
-            const isSelected = selectedTemplateId === template.id;
-
-            return (
-              <motion.button
-                key={template.id}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => handleToggleTemplate(template.id)}
-                initial={shouldReduceMotion ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{
-                  duration: 0.35,
-                  delay: 0.04 + index * 0.04,
-                  ease: easeMinimal,
-                }}
-                className={`group flex w-full cursor-pointer flex-col overflow-hidden rounded-xl border bg-[#FFFFFF] text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
-                  isSelected
-                    ? 'border-[#576A5A] shadow-[0_0_20px_rgba(87,106,90,0.10)]'
-                    : 'border-[rgba(24,28,25,0.10)] hover:border-[#576A5A]/55 hover:shadow-[0_0_18px_rgba(87,106,90,0.06)]'
-                }`}
-              >
-                {/* Distinct Website Miniature Thumbnail */}
-                <div className="h-[156px] w-full overflow-hidden border-b border-[rgba(24,28,25,0.08)] bg-[#FAFAF8]">
-                  <WebsiteMiniatureThumbnail kind={template.id} />
-                </div>
-
-                {/* Card Metadata Footer */}
-                <div className="flex flex-1 flex-col justify-between p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="text-[14.5px] font-semibold tracking-[-0.015em] text-[#181C19]">
-                        {template.name}
-                      </h3>
-                      <p className="mt-0.5 text-[12px] text-[#778078]">
+              return (
+                <motion.article
+                  key={template.id}
+                  tabIndex={0}
+                  role="button"
+                  aria-pressed={isSelected}
+                  aria-label={`Preview ${template.name} template`}
+                  onClick={() => {
+                    if (onSelectTemplate) {
+                      onSelectTemplate(template.id);
+                    } else {
+                      handleToggleTemplate(template.id);
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      if (onSelectTemplate) {
+                        onSelectTemplate(template.id);
+                      } else {
+                        handleToggleTemplate(template.id);
+                      }
+                    }
+                  }}
+                  initial={shouldReduceMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{
+                    duration: 0.35,
+                    delay: 0.04 + index * 0.04,
+                    ease: easeMinimal,
+                  }}
+                  className={`group flex w-full cursor-pointer flex-col justify-between overflow-hidden rounded-xl border bg-[#FFFFFF] text-left transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+                    isSelected
+                      ? 'border-[#576A5A] shadow-[0_0_20px_rgba(87,106,90,0.10)]'
+                      : 'border-[rgba(24,28,25,0.10)] hover:border-[#576A5A]/55 hover:shadow-[0_0_18px_rgba(87,106,90,0.06)]'
+                  }`}
+                >
+                  <div>
+                    {/* Unique Template Poster Thumbnail */}
+                    <div className="relative aspect-[16/10.5] w-full overflow-hidden border-b border-[rgba(24,28,25,0.08)] bg-[#FAFAF8]">
+                      <img
+                        src={template.previewPoster}
+                        alt={`${template.name} preview poster`}
+                        className="h-full w-full object-cover transition-opacity duration-200 md:group-hover:opacity-90"
+                        loading="lazy"
+                      />
+                      <span className="absolute left-2.5 top-2.5 rounded-full border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF]/95 px-2.5 py-0.5 text-[11px] font-medium text-[#181C19] shadow-sm">
                         {template.category}
-                      </p>
+                      </span>
                     </div>
 
-                    {isSelected && (
-                      <span className="inline-flex shrink-0 items-center gap-1 text-[11.5px] font-medium text-[#576A5A]">
-                        <Check className="h-3.5 w-3.5" strokeWidth={2.2} />
-                        <span>Selected</span>
-                      </span>
-                    )}
+                    {/* Card Metadata */}
+                    <div className="p-4">
+                      <div className="flex items-baseline justify-between gap-1.5">
+                        <h3 className="truncate text-[15px] font-semibold tracking-[-0.015em] text-[#181C19]">
+                          {template.name}
+                        </h3>
+                        <span className="shrink-0 text-[11px] font-medium text-[#778078]">
+                          {template.styleLabel}
+                        </span>
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-[12.5px] leading-[1.5] text-[#424A43]">
+                        {template.shortDescription}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </motion.button>
-            );
-          })}
-        </div>
-      </section>
+
+                  {/* Card Metadata Footer */}
+                  <div className="flex items-center justify-between border-t border-[rgba(24,28,25,0.08)] px-4 py-3 text-[12px]">
+                    <span className="text-[11.5px] font-medium text-[#778078]">
+                      {template.pagesList.length} pages · 3D
+                    </span>
+
+                    <span className="inline-flex items-center gap-1 font-medium text-[#576A5A] transition-colors group-hover:text-[#181C19]">
+                      <span>Preview</span>
+                      <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.85} />
+                    </span>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+        </section>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Eye, MessageSquare } from 'lucide-react';
 import { WorkspaceComposer } from './WorkspaceComposer';
@@ -12,7 +12,9 @@ import {
   FONT_PRESETS,
   INITIAL_SITE_SETTINGS,
   INITIAL_WORKSPACE_MESSAGES,
+  PROJECT_WORKSPACE_PREVIEW_ROUTE,
   THEME_PRESETS,
+  WORKSPACE_PREVIEW_STORAGE_KEY,
   type ColorPalettePreset,
   type FontPreset,
   type LeftPanelView,
@@ -82,11 +84,58 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     INITIAL_SITE_SETTINGS
   );
 
-  const handleOpenStylePanel = () => {
-    setLeftView('style');
-    setStyleSubScreen('overview');
-    setIsLeftCollapsed(false);
-    setMobilePane('assistant');
+  const persistPreviewSnapshot = useCallback(() => {
+    try {
+      const payload = {
+        themeId: selectedTheme.id,
+        paletteId: selectedPalette.id,
+        fontId: selectedFont.id,
+        siteSettings,
+      };
+      window.localStorage.setItem(
+        WORKSPACE_PREVIEW_STORAGE_KEY,
+        JSON.stringify(payload)
+      );
+    } catch {
+      try {
+        const compactPayload = {
+          themeId: selectedTheme.id,
+          paletteId: selectedPalette.id,
+          fontId: selectedFont.id,
+          siteSettings: {
+            ...siteSettings,
+            faviconDataUrl: '',
+            socialImageDataUrl: '',
+          },
+        };
+        window.localStorage.setItem(
+          WORKSPACE_PREVIEW_STORAGE_KEY,
+          JSON.stringify(compactPayload)
+        );
+      } catch {
+        // Ignore storage errors in restricted environments
+      }
+    }
+  }, [selectedTheme.id, selectedPalette.id, selectedFont.id, siteSettings]);
+
+  useEffect(() => {
+    persistPreviewSnapshot();
+  }, [persistPreviewSnapshot]);
+
+  const standalonePreviewHref = `${PROJECT_WORKSPACE_PREVIEW_ROUTE}?page=${encodeURIComponent(
+    activePreviewPage
+  )}`;
+
+  const handleToggleStylePanel = () => {
+    if (leftView === 'style') {
+      setLeftView('conversation');
+      setStyleSubScreen('overview');
+    } else {
+      setLeftView('style');
+      setStyleSubScreen('overview');
+      setIsLeftCollapsed(false);
+      setMobilePane('assistant');
+    }
   };
 
   const handleCloseStylePanel = () => {
@@ -157,9 +206,15 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     setMobilePane('workspace');
   };
 
+  const isLeftPanelVisible =
+    mode === 'preview' ? leftView === 'style' : !isLeftCollapsed;
+
+  const isStyleOpen =
+    leftView === 'style' && (mode === 'preview' || !isLeftCollapsed);
+
   return (
     <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#FAFAF8] text-[#181C19]">
-      {/* Global Workspace Header */}
+      {/* Global Workspace Header with Unified Preview Controls */}
       <WorkspaceHeader
         mode={mode}
         onChangeMode={(nextMode) => {
@@ -176,6 +231,16 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         projectTitle={siteSettings.siteTitle}
         onNavigateExternal={onNavigate}
         onResetWorkspace={handleResetWorkspace}
+        onOpenStylePanel={handleToggleStylePanel}
+        isStyleOpen={isStyleOpen}
+        onRefreshPreview={() => setRefreshCount((prev) => prev + 1)}
+        refreshCount={refreshCount}
+        activePage={activePreviewPage}
+        onSelectPage={setActivePreviewPage}
+        standalonePreviewHref={standalonePreviewHref}
+        onPersistSnapshot={persistPreviewSnapshot}
+        device={previewDevice}
+        onSelectDevice={setPreviewDevice}
       />
 
       {/* Responsive Mobile Pane Switcher (< lg) */}
@@ -218,15 +283,15 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
 
       {/* Main Split Workspace */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        {/* Left AI Conversation / Style Panel */}
+        {/* Left AI Conversation / Style Panel: Collapses in full-screen Preview mode, restores in Dashboard */}
         <motion.aside
           aria-label="Mavly AI assistant and style controls"
           initial={false}
           animate={
             isDesktopLg
-              ? isLeftCollapsed
-                ? { width: 0, opacity: 0 }
-                : { width: 428, opacity: 1 }
+              ? isLeftPanelVisible
+                ? { width: 428, opacity: 1 }
+                : { width: 0, opacity: 0 }
               : { width: '100%', opacity: 1 }
           }
           transition={
@@ -237,7 +302,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
           className={`${
             mobilePane === 'assistant' ? 'flex w-full' : 'hidden'
           } min-h-0 shrink-0 flex-col overflow-hidden bg-[#FFFFFF] lg:flex ${
-            isLeftCollapsed
+            !isLeftPanelVisible
               ? 'lg:pointer-events-none lg:border-r-0'
               : 'lg:border-r lg:border-[rgba(24,28,25,0.10)]'
           }`}
@@ -270,7 +335,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
           </div>
         </motion.aside>
 
-        {/* Right Workspace: Preview Mode <-> Dashboard Mode with preserved UI state and opacity crossfade */}
+        {/* Right Workspace: Preview Mode (Full-screen) <-> Dashboard Mode with preserved UI state and opacity crossfade */}
         <main
           className={`${
             mobilePane === 'workspace' ? 'flex' : 'hidden'
@@ -295,19 +360,14 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
             } flex min-h-0 flex-1 flex-col`}
           >
             <WorkspacePreviewPane
-              leftView={leftView}
-              isLeftCollapsed={isLeftCollapsed}
-              onOpenStylePanel={handleOpenStylePanel}
               activePage={activePreviewPage}
               onSelectPage={setActivePreviewPage}
               device={previewDevice}
-              onSelectDevice={setPreviewDevice}
               theme={selectedTheme}
               palette={selectedPalette}
               font={selectedFont}
               siteSettings={siteSettings}
               refreshCount={refreshCount}
-              onRefreshPreview={() => setRefreshCount((prev) => prev + 1)}
             />
           </motion.div>
 

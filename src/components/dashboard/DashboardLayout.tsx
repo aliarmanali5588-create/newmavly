@@ -180,6 +180,15 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           {activeRoute === '/dashboard' && (
             <DashboardHomePage
               onOpenWorkspace={() => onNavigate('/projectworkspace')}
+              onNavigateToTemplates={() =>
+                handleNavigateDashboard('/dashboard/templates', null)
+              }
+              onSelectTemplate={(id) =>
+                handleNavigateDashboard(
+                  `/dashboard/templates/${id}` as DashboardRoute,
+                  null
+                )
+              }
             />
           )}
 

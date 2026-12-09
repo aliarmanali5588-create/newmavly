@@ -12,7 +12,7 @@ export type WorkspaceDashboardTab =
   | 'settings';
 export type LeftPanelView = 'conversation' | 'style';
 export type StyleSubScreen = 'overview' | 'theme' | 'color' | 'fonts';
-export type PreviewDevice = 'desktop' | 'mobile';
+export type PreviewDevice = 'desktop' | 'tablet' | 'mobile';
 export type PreviewPageId = 'home' | 'about' | 'services' | 'contact';
 
 export interface WorkspaceMessage {
