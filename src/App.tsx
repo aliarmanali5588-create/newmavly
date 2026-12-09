@@ -29,6 +29,7 @@ import {
 import { AdminRouter } from './components/admin/AdminRouter';
 import { useAdaptiveFavicon } from './utils/adaptiveFavicon';
 import { ThemeProvider } from './context/ThemeContext';
+import { AuthProvider } from './context/AuthContext';
 
 const OBSERVED_SECTION_IDS: HomepageSectionId[] = [
   'website-showcase',
@@ -46,6 +47,9 @@ function AppRoutes() {
 
   const [pathname, setPathname] = useState(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
+  const [search, setSearch] = useState(() =>
+    typeof window !== 'undefined' ? window.location.search : ''
   );
   const [prompt, setPrompt] = useState('');
   const [focusTrigger, setFocusTrigger] = useState(0);
@@ -101,6 +105,7 @@ function AppRoutes() {
       }
 
       setPathname(nextPath);
+      setSearch(window.location.search);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -212,18 +217,24 @@ function AppRoutes() {
   }, [isHomePage]);
 
   const navigateTo = (targetPath: string) => {
-    if (window.location.pathname + window.location.hash !== targetPath) {
+    const currentFull =
+      window.location.pathname + window.location.search + window.location.hash;
+    if (currentFull !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
-    setPathname(targetPath);
+    setPathname(window.location.pathname);
+    setSearch(window.location.search);
     window.scrollTo({ top: 0 });
   };
 
   const replacePathTo = useCallback((targetPath: string) => {
-    if (window.location.pathname !== targetPath) {
+    const currentFull =
+      window.location.pathname + window.location.search + window.location.hash;
+    if (currentFull !== targetPath) {
       window.history.replaceState({}, '', targetPath);
     }
-    setPathname(targetPath);
+    setPathname(window.location.pathname);
+    setSearch(window.location.search);
   }, []);
 
   const navigateToSection = (sectionId: HomepageSectionId) => {
@@ -240,12 +251,16 @@ function AppRoutes() {
     pendingSectionRef.current = sectionId;
     window.history.pushState({}, '', targetUrl);
     setPathname('/');
+    setSearch('');
   };
 
   if (normalizedPath === '/login') {
     return (
       <MotionConfig reducedMotion="user">
-        <LoginPage onNavigateHome={() => navigateTo('/')} />
+        <LoginPage
+          onNavigateHome={() => navigateTo('/')}
+          onNavigateDashboard={() => navigateTo('/dashboard')}
+        />
       </MotionConfig>
     );
   }
@@ -324,9 +339,15 @@ function AppRoutes() {
   }
 
   if (normalizedPath === PROJECT_WORKSPACE_ROUTE) {
+    const workspaceSearchParams = new URLSearchParams(search);
+    const liveProjectId = workspaceSearchParams.get('project')?.trim() || null;
+
     return (
       <MotionConfig reducedMotion="user">
-        <ProjectWorkspacePage onNavigate={navigateTo} />
+        <ProjectWorkspacePage
+          onNavigate={navigateTo}
+          liveProjectId={liveProjectId}
+        />
       </MotionConfig>
     );
   }
@@ -419,7 +440,9 @@ function AppRoutes() {
 export default function App() {
   return (
     <ThemeProvider>
-      <AppRoutes />
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
     </ThemeProvider>
   );
 }

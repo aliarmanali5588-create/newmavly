@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { BookOpen, Bug, LogOut, Settings, UserPlus } from 'lucide-react';
 import { type AccountProfileState, type DashboardRoute } from './dashboardData';
+import { useAuth } from '../../context/AuthContext';
 
 const easeMinimal = [0.16, 1, 0.3, 1] as const;
 
@@ -28,6 +29,7 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
 }) => {
   const menuRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
+  const { signOut } = useAuth();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -109,7 +111,9 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
       isActive: false,
       action: () => {
         onClose();
-        onNavigateExternalRoute('/login');
+        void signOut().finally(() => {
+          onNavigateExternalRoute('/login');
+        });
       },
     },
   ] as const;

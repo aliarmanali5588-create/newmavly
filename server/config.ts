@@ -1,0 +1,199 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import dotenv from 'dotenv';
+
+export const VALID_AGENT_TIERS = [
+  'auto',
+  'cheap',
+  'normal',
+  'expensive',
+] as const;
+
+export type AgentTier = (typeof VALID_AGENT_TIERS)[number];
+
+export interface CreditLimits {
+  maxDevelopmentCreditsPerMonth: number;
+  maxInfrastructureCreditsPerMonth: number;
+}
+
+export const DEFAULT_CONSERVATIVE_CREDIT_LIMITS: CreditLimits = {
+  maxDevelopmentCreditsPerMonth: 250,
+  maxInfrastructureCreditsPerMonth: 50,
+};
+
+export const MIN_CREDIT_LIMITS: CreditLimits = {
+  maxDevelopmentCreditsPerMonth: 10,
+  maxInfrastructureCreditsPerMonth: 5,
+};
+
+export interface ServerConfig {
+  port: number;
+  isProd: boolean;
+  hmacSecret: string;
+  totalumApiKey: string;
+  totalumBaseUrl: string;
+  supabaseUrl: string;
+  supabaseServiceRoleKey: string;
+}
+
+let envLoaded = false;
+
+export function loadEnvFiles(): void {
+  if (envLoaded) return;
+  envLoaded = true;
+
+  const cwd = process.cwd();
+  const envLocalPath = path.resolve(cwd, '.env.local');
+  const envPath = path.resolve(cwd, '.env');
+
+  if (fs.existsSync(envLocalPath)) {
+    dotenv.config({ path: envLocalPath });
+  }
+  if (fs.existsSync(envPath)) {
+    dotenv.config({ path: envPath });
+  }
+}
+
+export function assertServerConfig(): ServerConfig {
+  loadEnvFiles();
+
+  const isProd = process.env.NODE_ENV === 'production';
+  let hmacSecret = process.env.HMAC_SECRET?.trim() ?? '';
+
+  if (!hmacSecret) {
+    if (isProd) {
+      console.error(
+        '[mavly-server] FATAL: Mandatory environment variable HMAC_SECRET is missing or empty in production. ' +
+          'Refusing to generate a random runtime fallback. Configure a stable HMAC_SECRET before starting the server.'
+      );
+      process.exit(1);
+    } else {
+      hmacSecret = 'mavly-local-development-stable-hmac-secret-32-chars-minimum';
+      console.warn(
+        '[mavly-server] NOTICE: HMAC_SECRET is not set in development. Using a stable development fallback secret. Set HMAC_SECRET in .env for production.'
+      );
+    }
+  }
+
+  if (hmacSecret.length < 32) {
+    console.warn(
+      '[mavly-server] WARNING: HMAC_SECRET is shorter than 32 characters. Use at least 32 random characters in production.'
+    );
+  }
+
+  const parsedPort = Number(process.env.PORT);
+  const port =
+    Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 3000;
+
+  const totalumBaseRaw =
+    process.env.TOTALUM_API_BASE_URL?.trim() ||
+    'https://builder-api.totalum.app/api/v1/vcaas';
+
+  return {
+    port,
+    isProd: process.env.NODE_ENV === 'production',
+    hmacSecret,
+    totalumApiKey: process.env.TOTALUM_API_KEY?.trim() ?? '',
+    totalumBaseUrl: totalumBaseRaw.replace(/\/+$/, ''),
+    supabaseUrl:
+      process.env.SUPABASE_URL?.trim() ||
+      process.env.VITE_SUPABASE_URL?.trim() ||
+      '',
+    supabaseServiceRoleKey:
+      process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? '',
+  };
+}
+
+export function normalizeAgentTier(input: unknown): AgentTier {
+  if (
+    typeof input === 'string' &&
+    (VALID_AGENT_TIERS as readonly string[]).includes(input)
+  ) {
+    return input as AgentTier;
+  }
+  return 'auto';
+}
+
+export function clampCreditLimits(input: unknown): CreditLimits {
+  const maxDev =
+    DEFAULT_CONSERVATIVE_CREDIT_LIMITS.maxDevelopmentCreditsPerMonth;
+  const maxInfra =
+    DEFAULT_CONSERVATIVE_CREDIT_LIMITS.maxInfrastructureCreditsPerMonth;
+
+  if (!input || typeof input !== 'object') {
+    return {
+      maxDevelopmentCreditsPerMonth: maxDev,
+      maxInfrastructureCreditsPerMonth: maxInfra,
+    };
+  }
+
+  const raw = input as Record<string, unknown>;
+  const reqDev =
+    typeof raw.maxDevelopmentCreditsPerMonth === 'number' &&
+    Number.isFinite(raw.maxDevelopmentCreditsPerMonth)
+      ? Math.round(raw.maxDevelopmentCreditsPerMonth)
+      : maxDev;
+  const reqInfra =
+    typeof raw.maxInfrastructureCreditsPerMonth === 'number' &&
+    Number.isFinite(raw.maxInfrastructureCreditsPerMonth)
+      ? Math.round(raw.maxInfrastructureCreditsPerMonth)
+      : maxInfra;
+
+  return {
+    maxDevelopmentCreditsPerMonth: Math.max(
+      MIN_CREDIT_LIMITS.maxDevelopmentCreditsPerMonth,
+      Math.min(maxDev, reqDev)
+    ),
+    maxInfrastructureCreditsPerMonth: Math.max(
+      MIN_CREDIT_LIMITS.maxInfrastructureCreditsPerMonth,
+      Math.min(maxInfra, reqInfra)
+    ),
+  };
+}
+
+const TOTALUM_PROJECT_ID_REGEX = /^[a-z][a-z0-9-]{2,33}[a-z0-9]$/;
+
+export function isValidTotalumProjectId(projectId: string): boolean {
+  if (!TOTALUM_PROJECT_ID_REGEX.test(projectId)) return false;
+  if (projectId.includes('-dev-')) return false;
+  return true;
+}
+
+export function sanitizeExternalHttpsUrl(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+export function computeOwnershipHmac(
+  projectId: string,
+  ownerId: string,
+  hmacSecret: string
+): string {
+  return crypto
+    .createHmac('sha256', hmacSecret)
+    .update(`${projectId}:${ownerId}`)
+    .digest('hex');
+}
+
+export function verifyOwnershipHmac(
+  projectId: string,
+  ownerId: string,
+  storedHmac: string,
+  hmacSecret: string
+): boolean {
+  if (!storedHmac || typeof storedHmac !== 'string') return false;
+  const expectedHex = computeOwnershipHmac(projectId, ownerId, hmacSecret);
+  const actualBuf = Buffer.from(storedHmac, 'utf8');
+  const expectedBuf = Buffer.from(expectedHex, 'utf8');
+  if (actualBuf.length !== expectedBuf.length) return false;
+  return crypto.timingSafeEqual(actualBuf, expectedBuf);
+}

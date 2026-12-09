@@ -5,7 +5,7 @@ import {
   useInView,
   useReducedMotion,
 } from 'motion/react';
-import { ArrowRight, Box, Check, Info, X } from 'lucide-react';
+import { ArrowRight, Box, Info, X } from 'lucide-react';
 import {
   ComposerBottomToolbar,
   ComposerStatusBars,
@@ -18,6 +18,12 @@ import {
   BLUR_RESUME_DELAY_MS,
   TypewriterPlaceholder,
 } from '../IdeaComposer';
+import { useAuth } from '../../context/AuthContext';
+import {
+  launchTotalumProject,
+  TotalumApiClientError,
+  type AgentTier,
+} from '../../services/totalumApi';
 import { getAllTemplates } from '../../../templates/registry';
 import type { LazyTemplateEntry } from '../../../templates/types';
 
@@ -25,15 +31,20 @@ const easeMinimal = [0.16, 1, 0.3, 1] as const;
 
 interface DashboardHomePageProps {
   onOpenWorkspace?: (prompt?: string) => void;
+  onProjectLaunched?: (projectId: string) => void;
+  onNavigateLogin?: () => void;
   onNavigateToTemplates?: () => void;
   onSelectTemplate?: (templateId: string) => void;
 }
 
 export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
   onOpenWorkspace,
+  onProjectLaunched,
+  onNavigateLogin,
   onNavigateToTemplates,
   onSelectTemplate,
 }) => {
+  const { accessToken } = useAuth();
   const shouldReduceMotion = useReducedMotion();
   const heroComposerRef = useRef<HTMLFormElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -44,10 +55,14 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
   const [isFocused, setIsFocused] = useState(false);
   const [isBlurCooldown, setIsBlurCooldown] = useState(false);
   const [is3DMode, setIs3DMode] = useState(false);
+  const [selectedTier, setSelectedTier] = useState<AgentTier>('auto');
+  const [isLaunching, setIsLaunching] = useState(false);
   const [selectedTemplateId, setSelectedTemplateId] =
     useState<string | null>(null);
   const [submissionNotice, setSubmissionNotice] = useState<{
     message: string;
+    isError?: boolean;
+    needsAuth?: boolean;
     is3DModeRequest?: boolean;
     attachmentNames?: string[];
   } | null>(null);
@@ -107,8 +122,10 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
     setSubmissionNotice(null);
   };
 
-  const handleBuildSubmit = (e?: React.FormEvent) => {
+  const handleBuildSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
+    if (isLaunching) return;
+
     if (!canSubmit) {
       setSubmissionNotice({
         message:
@@ -123,25 +140,71 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
     }
 
     const attachmentNames = attachments.map((a) => a.name);
-    const contextNote = selectedTemplate
-      ? ` with the ${selectedTemplate.name} starting point`
-      : '';
 
-    if (is3DMode) {
+    if (!accessToken) {
       setSubmissionNotice({
-        message: `3D Mode generation request captured${contextNote}. Live 3D website rendering is not connected yet — your prompt and attachments are preserved in frontend state.`,
-        is3DModeRequest: true,
+        message:
+          'Sign in with Google or GitHub to launch a live project on your account, or open the V1 sample workspace.',
+        needsAuth: true,
+        is3DModeRequest: is3DMode,
         attachmentNames,
       });
       return;
     }
 
+    const promptSegments: string[] = [];
+    if (prompt.trim()) {
+      promptSegments.push(prompt.trim());
+    }
+    if (selectedTemplate) {
+      promptSegments.push(
+        `Visual & structural inspiration template: ${selectedTemplate.name} (${selectedTemplate.category}).`
+      );
+    }
+    if (is3DMode) {
+      promptSegments.push(
+        'Include refined interactive 3D / spatial hero visuals where appropriate.'
+      );
+    }
+    if (attachmentNames.length > 0) {
+      promptSegments.push(
+        `User reference attachments noted: ${attachmentNames.join(', ')}.`
+      );
+    }
+
+    const combinedPrompt = promptSegments.join('\n\n');
+
+    setIsLaunching(true);
     setSubmissionNotice({
-      message: `Prompt preview recorded${contextNote}. Opening workspace...`,
+      message: 'Launching your workspace and starting the build agent...',
     });
 
-    if (onOpenWorkspace) {
-      onOpenWorkspace(prompt);
+    try {
+      const launched = await launchTotalumProject(accessToken, {
+        prompt: combinedPrompt,
+        tier: selectedTier,
+      });
+
+      if (onProjectLaunched) {
+        onProjectLaunched(launched.projectId);
+      } else if (onOpenWorkspace) {
+        onOpenWorkspace(prompt);
+      }
+    } catch (err) {
+      let msg =
+        err instanceof Error ? err.message : 'Unable to launch project.';
+      if (err instanceof TotalumApiClientError && err.retryAfterSeconds) {
+        msg = `${msg} Please retry in ${err.retryAfterSeconds}s.`;
+      }
+      setSubmissionNotice({
+        message: msg,
+        isError: true,
+        needsAuth:
+          err instanceof TotalumApiClientError &&
+          (err.status === 401 || err.status === 403),
+      });
+    } finally {
+      setIsLaunching(false);
     }
   };
 
@@ -285,24 +348,35 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
                 onToggle3DMode={() => setIs3DMode((prev) => !prev)}
                 canSubmit={canSubmit}
                 submitLabel="Build website"
+                tier={selectedTier}
+                onChangeTier={setSelectedTier}
+                isSubmitting={isLaunching}
               />
             </form>
 
-            {/* Restrained Informational / 3D Mode Request Notice */}
+            {/* Launch Status / Auth / Error Notice */}
             <AnimatePresence>
               {submissionNotice && (
                 <motion.div
-                  role="status"
+                  role={submissionNotice.isError ? 'alert' : 'status'}
                   initial={shouldReduceMotion ? false : { opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={shouldReduceMotion ? undefined : { opacity: 0 }}
                   transition={{ duration: 0.2, ease: easeMinimal }}
-                  className="mt-3 flex flex-col gap-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[13px] leading-[1.5] text-[var(--color-text-secondary)]"
+                  className={`mt-3 flex flex-col gap-2.5 rounded-xl border px-4 py-3 text-[13px] leading-[1.5] ${
+                    submissionNotice.isError
+                      ? 'border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] text-[var(--color-danger)]'
+                      : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)]'
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-2.5">
                       <Info
-                        className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-accent)]"
+                        className={`mt-0.5 h-4 w-4 shrink-0 ${
+                          submissionNotice.isError
+                            ? 'text-[var(--color-danger)]'
+                            : 'text-[var(--color-accent)]'
+                        }`}
                         strokeWidth={1.85}
                       />
                       <div>
@@ -333,16 +407,28 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
                     </button>
                   </div>
 
-                  {submissionNotice.is3DModeRequest && onOpenWorkspace && (
-                    <div className="flex justify-end border-t border-[var(--color-divider)] pt-2">
-                      <button
-                        type="button"
-                        onClick={() => onOpenWorkspace(prompt)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] font-medium text-[var(--color-accent)] transition-colors hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-                      >
-                        <span>Continue to Project Workspace</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </button>
+                  {(submissionNotice.needsAuth || onOpenWorkspace) && (
+                    <div className="flex flex-wrap items-center justify-end gap-4 border-t border-[var(--color-divider)] pt-2">
+                      {submissionNotice.needsAuth && onNavigateLogin && (
+                        <button
+                          type="button"
+                          onClick={onNavigateLogin}
+                          className="inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] font-medium text-[var(--color-accent)] transition-colors hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+                        >
+                          <span>Sign in to launch</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                      {onOpenWorkspace && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenWorkspace(prompt)}
+                          className="inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] font-medium text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+                        >
+                          <span>Open Sample Workspace</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                     </div>
                   )}
                 </motion.div>

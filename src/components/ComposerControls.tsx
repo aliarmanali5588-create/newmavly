@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowUp, Box, FileText, Image as ImageIcon, Mic, Paperclip, X } from 'lucide-react';
+import { ArrowUp, Box, FileText, Image as ImageIcon, Loader2, Mic, Paperclip, X } from 'lucide-react';
+import { AGENT_TIER_OPTIONS, type AgentTier } from '../services/totalumApi';
 
 export const COMPOSER_ACCEPTED_FILES =
   'image/*,.pdf,.txt,.md,.json,.csv,.html,.css,.tsx,.ts';
@@ -438,6 +439,9 @@ interface ComposerBottomToolbarProps {
   onToggle3DMode: () => void;
   canSubmit: boolean;
   submitLabel?: string;
+  tier?: AgentTier;
+  onChangeTier?: (tier: AgentTier) => void;
+  isSubmitting?: boolean;
 }
 
 export const ComposerBottomToolbar: React.FC<ComposerBottomToolbarProps> = ({
@@ -448,13 +452,16 @@ export const ComposerBottomToolbar: React.FC<ComposerBottomToolbarProps> = ({
   onToggle3DMode,
   canSubmit,
   submitLabel = 'Send prompt',
+  tier,
+  onChangeTier,
+  isSubmitting = false,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[var(--color-divider)] pt-2.5">
-      {/* LEFT SIDE: Paperclip, Microphone, 3D Mode */}
-      <div className="flex min-w-0 items-center gap-1">
+    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-divider)] pt-2.5">
+      {/* LEFT SIDE: Paperclip, Microphone, 3D Mode, Optional Tier Selector */}
+      <div className="flex min-w-0 flex-wrap items-center gap-1">
         <input
           ref={fileInputRef}
           type="file"
@@ -513,6 +520,29 @@ export const ComposerBottomToolbar: React.FC<ComposerBottomToolbarProps> = ({
           />
           <span>3D Mode</span>
         </button>
+
+        {tier && onChangeTier && (
+          <label className="inline-flex h-9 sm:h-8 items-center gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-2.5 text-[12px] font-medium text-[var(--color-text-primary)]">
+            <span className="text-[11px] text-[var(--color-text-muted)]">Model:</span>
+            <select
+              value={tier}
+              onChange={(e) => onChangeTier(e.target.value as AgentTier)}
+              aria-label="Select agent tier"
+              disabled={isSubmitting}
+              className="cursor-pointer bg-transparent text-[12px] font-medium text-[var(--color-text-primary)] focus:outline-none"
+            >
+              {AGENT_TIER_OPTIONS.map((opt) => (
+                <option
+                  key={opt.id}
+                  value={opt.id}
+                  className="bg-[var(--color-surface-elevated)] text-[var(--color-text-primary)]"
+                >
+                  {opt.shortLabel}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
 
       {/* RIGHT SIDE: Enter to send hint + Accent ArrowUp Submit Button */}
@@ -523,15 +553,19 @@ export const ComposerBottomToolbar: React.FC<ComposerBottomToolbarProps> = ({
 
         <button
           type="submit"
-          disabled={!canSubmit}
+          disabled={!canSubmit || isSubmitting}
           aria-label={submitLabel}
           className={`flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
-            canSubmit
+            canSubmit && !isSubmitting
               ? 'cursor-pointer bg-[var(--color-accent)] text-[var(--color-accent-contrast)] hover:bg-[var(--color-accent-hover)]'
               : 'cursor-not-allowed border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] opacity-55'
           }`}
         >
-          <ArrowUp className="h-4 w-4" strokeWidth={2} />
+          {isSubmitting ? (
+            <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2} />
+          ) : (
+            <ArrowUp className="h-4 w-4" strokeWidth={2} />
+          )}
         </button>
       </div>
     </div>

@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { MavlyLogo } from './MavlyLogo';
 import { MavlyButton } from './MavlyButton';
+import { useTheme } from '../context/ThemeContext';
 
 export type HomepageSectionId =
   | 'features'
@@ -38,6 +39,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavigateToLogin,
   onResetHome,
 }) => {
+  const { theme, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const shouldReduceMotion = useReducedMotion();
   const headerRef = useRef<HTMLElement>(null);
@@ -60,6 +62,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     setMobileOpen(false);
     onNavigateToSection(sectionId);
   };
+
+  const themeToggleLabel =
+    theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
 
   return (
     <header
@@ -116,13 +121,28 @@ export const Navbar: React.FC<NavbarProps> = ({
           })}
         </nav>
 
-        {/* Right: Log in and Sign up actions */}
+        {/* Right: Theme Toggle + Log in and Sign up actions */}
         <motion.div
           initial={shouldReduceMotion ? false : { opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.38, delay: 0.18, ease: easeMinimal }}
           className="hidden md:flex items-center gap-3 shrink-0"
         >
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={themeToggleLabel}
+            title={themeToggleLabel}
+            aria-pressed={theme === 'dark'}
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors duration-150 hover:border-[var(--color-accent)]/55 hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4 text-[var(--color-accent)]" strokeWidth={1.85} />
+            ) : (
+              <Moon className="h-4 w-4" strokeWidth={1.85} />
+            )}
+          </button>
+
           <MavlyButton
             variant="secondary"
             size="md"
@@ -140,14 +160,29 @@ export const Navbar: React.FC<NavbarProps> = ({
           </MavlyButton>
         </motion.div>
 
-        {/* Mobile Menu Trigger */}
-        <div className="flex md:hidden items-center shrink-0">
+        {/* Mobile Menu Trigger & Theme Toggle */}
+        <div className="flex md:hidden items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={themeToggleLabel}
+            title={themeToggleLabel}
+            aria-pressed={theme === 'dark'}
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors duration-150 hover:border-[var(--color-accent)]/55 hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4 text-[var(--color-accent)]" strokeWidth={1.85} />
+            ) : (
+              <Moon className="h-4 w-4" strokeWidth={1.85} />
+            )}
+          </button>
+
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] transition-colors duration-150 hover:border-[var(--color-accent)]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] transition-colors duration-150 hover:border-[var(--color-accent)]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
           >
             {mobileOpen ? (
               <X className="h-4.5 w-4.5" />

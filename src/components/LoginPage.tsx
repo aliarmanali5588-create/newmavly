@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { Check } from 'lucide-react';
+import { AlertCircle, ArrowRight, Check } from 'lucide-react';
 import homeBannerUrl from '../../HomeBanner.avif';
+import { useAuth, type OAuthProviderOption } from '../context/AuthContext';
 import { MavlyButton } from './MavlyButton';
 import { MavlyLogo } from './MavlyLogo';
 
@@ -56,13 +57,33 @@ const GitHubIcon: React.FC<{ muted?: boolean }> = ({ muted }) => (
 
 interface LoginPageProps {
   onNavigateHome?: () => void;
+  onNavigateDashboard?: () => void;
 }
 
-export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateHome }) => {
+export const LoginPage: React.FC<LoginPageProps> = ({
+  onNavigateHome,
+  onNavigateDashboard,
+}) => {
+  const { user, signInWithOAuth, signOut } = useAuth();
   const [isAgeConfirmed, setIsAgeConfirmed] = useState(false);
   const [isTermsAccepted, setIsTermsAccepted] = useState(false);
+  const [pendingProvider, setPendingProvider] =
+    useState<OAuthProviderOption | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
 
-  const canAuthenticate = isAgeConfirmed && isTermsAccepted;
+  const canAuthenticate =
+    isAgeConfirmed && isTermsAccepted && pendingProvider === null;
+
+  const handleOAuthLogin = async (provider: OAuthProviderOption) => {
+    if (!isAgeConfirmed || !isTermsAccepted) return;
+    setAuthError(null);
+    setPendingProvider(provider);
+    const { error } = await signInWithOAuth(provider);
+    if (error) {
+      setAuthError(error);
+      setPendingProvider(null);
+    }
+  };
 
   return (
     <main className="grid min-h-[100dvh] w-full grid-cols-1 bg-[var(--color-background)] md:grid-cols-2">
@@ -101,6 +122,43 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateHome }) => {
             <MavlyLogo size="auth" onClick={onNavigateHome} />
           </div>
 
+          {user && (
+            <div className="mb-5 rounded-xl border border-[var(--color-accent)]/30 bg-[var(--color-accent-tint-soft)] p-3.5 text-[13px]">
+              <p className="font-medium text-[var(--color-text-primary)]">
+                Signed in as {user.email ?? 'Authenticated user'}
+              </p>
+              <div className="mt-2.5 flex items-center justify-between gap-2">
+                {onNavigateDashboard && (
+                  <button
+                    type="button"
+                    onClick={onNavigateDashboard}
+                    className="inline-flex cursor-pointer items-center gap-1 font-medium text-[var(--color-accent)] hover:text-[var(--color-text-primary)]"
+                  >
+                    <span>Go to Dashboard</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void signOut()}
+                  className="cursor-pointer text-[12px] text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
+                >
+                  Sign out
+                </button>
+              </div>
+            </div>
+          )}
+
+          {authError && (
+            <div
+              role="alert"
+              className="mb-4 flex items-start gap-2 rounded-xl border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-3 py-2.5 text-[12.5px] text-[var(--color-danger)]"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{authError}</span>
+            </div>
+          )}
+
           {/* Two Authentication Buttons */}
           <div className="flex flex-col gap-3">
             <MavlyButton
@@ -108,10 +166,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateHome }) => {
               size="lg"
               fullWidth
               disabled={!canAuthenticate}
-              onClick={() => {}}
+              onClick={() => void handleOAuthLogin('google')}
             >
               <GoogleIcon muted={!canAuthenticate} />
-              <span>Continue with Google</span>
+              <span>
+                {pendingProvider === 'google'
+                  ? 'Redirecting to Google...'
+                  : 'Continue with Google'}
+              </span>
             </MavlyButton>
 
             <MavlyButton
@@ -119,10 +181,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateHome }) => {
               size="lg"
               fullWidth
               disabled={!canAuthenticate}
-              onClick={() => {}}
+              onClick={() => void handleOAuthLogin('github')}
             >
               <GitHubIcon muted={!canAuthenticate} />
-              <span>Continue with GitHub</span>
+              <span>
+                {pendingProvider === 'github'
+                  ? 'Redirecting to GitHub...'
+                  : 'Continue with GitHub'}
+              </span>
             </MavlyButton>
           </div>
 

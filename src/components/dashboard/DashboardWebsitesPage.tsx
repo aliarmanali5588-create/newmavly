@@ -4,20 +4,33 @@ import {
   Archive,
   Check,
   Copy,
+  ExternalLink,
   FolderOpen,
+  Globe,
+  Loader2,
   MoreHorizontal,
   Pencil,
+  RefreshCw,
   Search,
   X,
 } from 'lucide-react';
 import { MavlyButton } from '../MavlyButton';
 import type { DemoWebsiteProject } from './dashboardData';
+import type { TotalumProjectSummary } from '../../services/totalumApi';
 import { WebsiteMiniatureThumbnail } from './DashboardThumbnails';
 
 const easeMinimal = [0.16, 1, 0.3, 1] as const;
 
 interface DashboardWebsitesPageProps {
   websites: DemoWebsiteProject[];
+  liveProjects?: TotalumProjectSummary[];
+  liveProjectsLoading?: boolean;
+  liveProjectsError?: string | null;
+  isSignedIn?: boolean;
+  onRefreshLiveProjects?: () => void;
+  onRenameLiveProject?: (projectId: string, nextName: string) => Promise<void>;
+  onOpenLiveProject?: (projectId: string) => void;
+  onNavigateLogin?: () => void;
   highlightedWebsiteId: string | null;
   onClearHighlight: () => void;
   onRenameWebsite: (id: string, nextName: string) => void;
@@ -30,6 +43,14 @@ interface DashboardWebsitesPageProps {
 
 export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
   websites,
+  liveProjects = [],
+  liveProjectsLoading = false,
+  liveProjectsError = null,
+  isSignedIn = false,
+  onRefreshLiveProjects,
+  onRenameLiveProject,
+  onOpenLiveProject,
+  onNavigateLogin,
   highlightedWebsiteId,
   onClearHighlight,
   onRenameWebsite,
@@ -71,6 +92,14 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
   }, [openMenuId]);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredLiveProjects = normalizedQuery
+    ? liveProjects.filter(
+        (p) =>
+          p.label.toLowerCase().includes(normalizedQuery) ||
+          p.projectId.toLowerCase().includes(normalizedQuery)
+      )
+    : liveProjects;
+
   const filteredWebsites = normalizedQuery
     ? websites.filter((project) =>
         project.name.toLowerCase().includes(normalizedQuery)
@@ -80,6 +109,9 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
   const highlightedProject = highlightedWebsiteId
     ? websites.find((p) => p.id === highlightedWebsiteId) ?? null
     : null;
+
+  const [renamingLiveId, setRenamingLiveId] = useState<string | null>(null);
+  const [renameLiveDraft, setRenameLiveDraft] = useState('');
 
   const startRename = (project: DemoWebsiteProject) => {
     setOpenMenuId(null);
@@ -93,6 +125,18 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
     }
     setRenamingId(null);
     setRenameDraft('');
+  };
+
+  const commitLiveRename = async (projectId: string) => {
+    if (renameLiveDraft.trim() && onRenameLiveProject) {
+      try {
+        await onRenameLiveProject(projectId, renameLiveDraft);
+      } catch {
+        // Keep current label cleanly on rename error
+      }
+    }
+    setRenamingLiveId(null);
+    setRenameLiveDraft('');
   };
 
   return (
@@ -154,6 +198,197 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
           </button>
         </div>
       )}
+
+      {/* Live Totalum Projects Section (User-Owned via Supabase) */}
+      <section aria-labelledby="live-websites-heading" className="mt-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2
+              id="live-websites-heading"
+              className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--color-text-primary)]"
+            >
+              Your Live Websites
+            </h2>
+            <p className="mt-0.5 text-[13px] text-[var(--color-text-muted)]">
+              {isSignedIn
+                ? 'Private cloud websites owned by your signed-in account.'
+                : 'Sign in with Google or GitHub to create and manage live websites.'}
+            </p>
+          </div>
+
+          {isSignedIn ? (
+            onRefreshLiveProjects && (
+              <button
+                type="button"
+                onClick={onRefreshLiveProjects}
+                disabled={liveProjectsLoading}
+                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[12.5px] font-medium text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent)]/45 hover:text-[var(--color-text-primary)] disabled:opacity-50"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${liveProjectsLoading ? 'animate-spin' : ''}`}
+                />
+                <span>Refresh</span>
+              </button>
+            )
+          ) : (
+            onNavigateLogin && (
+              <MavlyButton variant="secondary" size="sm" onClick={onNavigateLogin}>
+                Sign in
+              </MavlyButton>
+            )
+          )}
+        </div>
+
+        {liveProjectsError && (
+          <div
+            role="alert"
+            className="mt-3 rounded-xl border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-4 py-3 text-[13px] text-[var(--color-danger)]"
+          >
+            {liveProjectsError}
+          </div>
+        )}
+
+        {isSignedIn && liveProjectsLoading && liveProjects.length === 0 && (
+          <div className="mt-4 flex items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-6 text-[13.5px] text-[var(--color-text-muted)]">
+            <Loader2 className="h-4 w-4 animate-spin text-[var(--color-accent)]" />
+            <span>Loading your live websites...</span>
+          </div>
+        )}
+
+        {isSignedIn &&
+          !liveProjectsLoading &&
+          !liveProjectsError &&
+          filteredLiveProjects.length === 0 && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-5 py-5">
+              <p className="text-[13.5px] text-[var(--color-text-muted)]">
+                {normalizedQuery
+                  ? `No live websites match "${searchQuery}".`
+                  : 'No live websites created yet. Start from Dashboard Home to launch your first app.'}
+              </p>
+              {!normalizedQuery && (
+                <MavlyButton variant="primary" size="sm" onClick={onNavigateHome}>
+                  Create website
+                </MavlyButton>
+              )}
+            </div>
+          )}
+
+        {filteredLiveProjects.length > 0 && (
+          <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredLiveProjects.map((project) => {
+              const liveUrl =
+                project.productionProjectUrl ||
+                project.productionUrl ||
+                project.temporalDevelopmentProjectUrl ||
+                project.previewUrl;
+              const isRenamingLive = renamingLiveId === project.projectId;
+
+              return (
+                <article
+                  key={project.projectId}
+                  className="flex flex-col justify-between rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-colors duration-200 hover:border-[var(--color-accent)]/55 hover:shadow-[var(--color-shadow-card)]"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        {isRenamingLive ? (
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              void commitLiveRename(project.projectId);
+                            }}
+                            className="flex items-center gap-1.5"
+                          >
+                            <input
+                              type="text"
+                              autoFocus
+                              value={renameLiveDraft}
+                              onChange={(e) => setRenameLiveDraft(e.target.value)}
+                              className="h-7 min-w-0 flex-1 rounded-md border border-[var(--color-accent)] bg-[var(--color-background)] px-2 text-[13.5px] font-medium text-[var(--color-text-primary)] focus:outline-none"
+                            />
+                            <button
+                              type="submit"
+                              aria-label="Save project name"
+                              className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md bg-[var(--color-accent)] text-[var(--color-accent-contrast)]"
+                            >
+                              <Check className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setRenamingLiveId(null)}
+                              aria-label="Cancel rename"
+                              className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-text-muted)]"
+                            >
+                              <X className="h-3.5 w-3.5" />
+                            </button>
+                          </form>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => onOpenLiveProject?.(project.projectId)}
+                            className="block max-w-full cursor-pointer truncate text-left text-[15px] font-semibold tracking-[-0.015em] text-[var(--color-text-primary)] hover:text-[var(--color-accent)]"
+                          >
+                            {project.label}
+                          </button>
+                        )}
+                        <p className="mt-1 truncate text-[12px] text-[var(--color-text-muted)]">
+                          Live · {project.agentStatus}
+                          {project.productionUrl ? ' · Published' : ''}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        aria-label={`Rename ${project.label}`}
+                        onClick={() => {
+                          setRenamingLiveId(project.projectId);
+                          setRenameLiveDraft(project.label);
+                        }}
+                        className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--color-text-muted)] hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)]"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--color-divider)] pt-3">
+                    <button
+                      type="button"
+                      onClick={() => onOpenLiveProject?.(project.projectId)}
+                      className="inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] font-medium text-[var(--color-accent)] hover:text-[var(--color-text-primary)]"
+                    >
+                      <FolderOpen className="h-3.5 w-3.5" />
+                      <span>Open Workspace</span>
+                    </button>
+
+                    {liveUrl && (
+                      <a
+                        href={liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[12px] text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
+                      >
+                        <Globe className="h-3.5 w-3.5" />
+                        <span>{project.productionUrl ? 'Live' : 'Preview'}</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <div className="mt-9 border-t border-[var(--color-divider)] pt-7">
+        <h2 className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--color-text-primary)]">
+          Sample Showcase Projects (V1)
+        </h2>
+        <p className="mt-0.5 text-[13px] text-[var(--color-text-muted)]">
+          Preserved frontend sample previews you can inspect anytime.
+        </p>
+      </div>
 
       {/* Empty State: No Websites Exist */}
       {websites.length === 0 ? (

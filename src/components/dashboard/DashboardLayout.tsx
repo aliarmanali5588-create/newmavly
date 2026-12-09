@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   DEMO_USER_PROFILE,
   INITIAL_DEMO_WEBSITES,
@@ -6,6 +6,12 @@ import {
   type DashboardRoute,
   type DemoWebsiteProject,
 } from './dashboardData';
+import { useAuth } from '../../context/AuthContext';
+import {
+  listTotalumProjects,
+  renameTotalumProject,
+  type TotalumProjectSummary,
+} from '../../services/totalumApi';
 import { DashboardSidebar } from './DashboardSidebar';
 import { DashboardTopBar } from './DashboardTopBar';
 import { DashboardHomePage } from './DashboardHomePage';
@@ -34,21 +40,83 @@ interface DashboardLayoutProps {
   onNavigate: (path: string) => void;
 }
 
+function computeInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'M';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   activeRoute,
   onNavigate,
 }) => {
+  const { user, accessToken } = useAuth();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [userProfile, setUserProfile] =
-    useState<AccountProfileState>(DEMO_USER_PROFILE);
+  const [profileOverride, setProfileOverride] = useState<
+    Partial<AccountProfileState>
+  >({});
   const [websites, setWebsites] = useState<DemoWebsiteProject[]>(
     INITIAL_DEMO_WEBSITES
+  );
+  const [liveProjects, setLiveProjects] = useState<TotalumProjectSummary[]>([]);
+  const [liveProjectsLoading, setLiveProjectsLoading] = useState(false);
+  const [liveProjectsError, setLiveProjectsError] = useState<string | null>(
+    null
   );
   const [highlightedWebsiteId, setHighlightedWebsiteId] = useState<
     string | null
   >(null);
   const [phaseNotice, setPhaseNotice] = useState<string | null>(null);
+
+  const userProfile = useMemo<AccountProfileState>(() => {
+    if (!user) {
+      return { ...DEMO_USER_PROFILE, ...profileOverride };
+    }
+    const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
+    const fullName =
+      (typeof meta.full_name === 'string' && meta.full_name.trim()) ||
+      (typeof meta.name === 'string' && meta.name.trim()) ||
+      user.email?.split('@')[0] ||
+      'Mavly Builder';
+    const avatarUrl =
+      (typeof meta.avatar_url === 'string' && meta.avatar_url.trim()) || null;
+    const baseProfile: AccountProfileState = {
+      initials: computeInitials(fullName),
+      name: fullName,
+      email: user.email ?? '',
+      roleLabel: 'Signed in',
+      avatarDataUrl: avatarUrl,
+    };
+    return { ...baseProfile, ...profileOverride };
+  }, [user, profileOverride]);
+
+  const refreshLiveProjects = useCallback(async () => {
+    if (!accessToken) {
+      setLiveProjects([]);
+      setLiveProjectsError(null);
+      setLiveProjectsLoading(false);
+      return;
+    }
+
+    setLiveProjectsLoading(true);
+    setLiveProjectsError(null);
+    try {
+      const items = await listTotalumProjects(accessToken);
+      setLiveProjects(items);
+    } catch (err) {
+      setLiveProjectsError(
+        err instanceof Error ? err.message : 'Unable to load your websites.'
+      );
+    } finally {
+      setLiveProjectsLoading(false);
+    }
+  }, [accessToken]);
+
+  useEffect(() => {
+    void refreshLiveProjects();
+  }, [refreshLiveProjects]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -70,7 +138,19 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   };
 
   const handleUpdateProfile = (next: Partial<AccountProfileState>) => {
-    setUserProfile((prev) => ({ ...prev, ...next }));
+    setProfileOverride((prev) => ({ ...prev, ...next }));
+  };
+
+  const handleRenameLiveProject = async (projectId: string, nextName: string) => {
+    if (!accessToken) return;
+    const trimmed = nextName.trim();
+    if (!trimmed) return;
+    const updated = await renameTotalumProject(accessToken, projectId, trimmed);
+    setLiveProjects((prev) =>
+      prev.map((item) =>
+        item.projectId === projectId ? { ...item, label: updated.label } : item
+      )
+    );
   };
 
   const handleRenameWebsite = (id: string, nextName: string) => {
@@ -180,6 +260,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           {activeRoute === '/dashboard' && (
             <DashboardHomePage
               onOpenWorkspace={() => onNavigate('/projectworkspace')}
+              onProjectLaunched={(projectId) => {
+                void refreshLiveProjects();
+                onNavigate(`/projectworkspace?project=${encodeURIComponent(projectId)}`);
+              }}
+              onNavigateLogin={() => onNavigate('/login')}
               onNavigateToTemplates={() =>
                 handleNavigateDashboard('/dashboard/templates', null)
               }
@@ -206,6 +291,16 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           {activeRoute === '/dashboard/websites' && (
             <DashboardWebsitesPage
               websites={websites}
+              liveProjects={liveProjects}
+              liveProjectsLoading={liveProjectsLoading}
+              liveProjectsError={liveProjectsError}
+              isSignedIn={Boolean(accessToken)}
+              onRefreshLiveProjects={() => void refreshLiveProjects()}
+              onRenameLiveProject={handleRenameLiveProject}
+              onOpenLiveProject={(projectId) =>
+                onNavigate(`/projectworkspace?project=${encodeURIComponent(projectId)}`)
+              }
+              onNavigateLogin={() => onNavigate('/login')}
               highlightedWebsiteId={highlightedWebsiteId}
               onClearHighlight={() => setHighlightedWebsiteId(null)}
               onRenameWebsite={handleRenameWebsite}

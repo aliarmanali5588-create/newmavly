@@ -1,12 +1,32 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Eye, MessageSquare } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import {
+  deployTotalumProject,
+  getTotalumAgentProgress,
+  getTotalumAgentStatus,
+  getTotalumDeploymentStatus,
+  getTotalumPreviewStatus,
+  getTotalumProject,
+  startTotalumAgent,
+  TotalumApiClientError,
+  type AgentTier,
+  type TotalumProjectSummary,
+} from '../../services/totalumApi';
 import { WorkspaceComposer } from './WorkspaceComposer';
 import { WorkspaceConversation } from './WorkspaceConversation';
 import { WorkspaceDashboardPane } from './WorkspaceDashboardPane';
-import { WorkspaceHeader } from './WorkspaceHeader';
-import { WorkspacePreviewPane } from './WorkspacePreviewPane';
+import {
+  WorkspaceHeader,
+  type WorkspaceDeployState,
+} from './WorkspaceHeader';
+import {
+  WorkspacePreviewPane,
+  type LivePreviewWorkerState,
+} from './WorkspacePreviewPane';
 import { WorkspaceStylePanel } from './WorkspaceStylePanel';
+import type { LiveBuildTimelineState } from './TotalumBuildTimelineCard';
 import {
   COLOR_PALETTE_PRESETS,
   FONT_PRESETS,
@@ -29,17 +49,50 @@ import {
   type WorkspaceSiteSettings,
 } from './workspaceData';
 
-const easeMinimal = [0.16, 1, 0.3, 1] as const;
 const easeCrossfade = [0.4, 0, 0.2, 1] as const;
+const MAX_POLLING_DURATION_MS = 45 * 60 * 1000;
+const AGENT_POLL_INTERVAL_MS = 11000;
+const DEPLOY_POLL_INTERVAL_MS = 10000;
+
+function isAgentStatusActive(status: string): boolean {
+  const norm = status.trim().toLowerCase();
+  return (
+    norm === 'queued' ||
+    norm === 'running' ||
+    norm === 'thinking' ||
+    norm === 'working' ||
+    norm === 'build' ||
+    norm === 'deploy' ||
+    norm === 'fixing'
+  );
+}
+
+function isDeployStatusActive(status: string): boolean {
+  const norm = status.trim().toLowerCase();
+  return (
+    norm === 'queued' ||
+    norm === 'running' ||
+    norm === 'build' ||
+    norm === 'migration' ||
+    norm === 'upload' ||
+    norm === 'probe' ||
+    norm === 'fixing'
+  );
+}
 
 interface ProjectWorkspacePageProps {
   onNavigate: (path: string) => void;
+  liveProjectId?: string | null;
 }
 
 export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   onNavigate,
+  liveProjectId = null,
 }) => {
   const shouldReduceMotion = useReducedMotion();
+  const { accessToken, isLoading: isAuthLoading } = useAuth();
+  const isLiveProject = Boolean(liveProjectId);
+
   const [mode, setMode] = useState<WorkspaceMode>('preview');
   const [dashboardTab, setDashboardTab] =
     useState<WorkspaceDashboardTab>('database');
@@ -69,7 +122,359 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     INITIAL_SITE_SETTINGS
   );
 
+  // Live Totalum project state (isolated from frozen V1 sample state)
+  const [liveProject, setLiveProject] = useState<TotalumProjectSummary | null>(
+    null
+  );
+  const [selectedTier, setSelectedTier] = useState<AgentTier>('auto');
+  const [activeRunId, setActiveRunId] = useState<string | null>(null);
+  const [isSendingPrompt, setIsSendingPrompt] = useState(false);
+  const [composerError, setComposerError] = useState<string | null>(null);
+  const [livePreviewState, setLivePreviewState] =
+    useState<LivePreviewWorkerState>('idle');
+  const [livePreviewError, setLivePreviewError] = useState<string | null>(null);
+
+  const [timelineState, setTimelineState] = useState<LiveBuildTimelineState>({
+    status: 'queued',
+    stage: 'queued',
+    message: null,
+    steps: [],
+    changedFiles: [],
+    secretsNeeded: [],
+    buildError: null,
+    creditsSpent: null,
+    isPolling: false,
+    pollingTimedOut: false,
+    retryInSeconds: null,
+    pollError: null,
+  });
+
+  const [deployState, setDeployState] = useState<WorkspaceDeployState>({
+    status: 'not_deployed',
+    step: null,
+    isDeploying: false,
+    needsDestructiveConfirm: false,
+    errorMessage: null,
+  });
+
+  const pollingStartRef = useRef<number>(Date.now());
+  const retryDelayTimerRef = useRef<number | null>(null);
+  const agentPollTimerRef = useRef<number | null>(null);
+  const deployPollTimerRef = useRef<number | null>(null);
+  const previewProbeTimerRef = useRef<number | null>(null);
+
+  const probeLivePreview = useCallback(
+    async (projectIdToCheck: string, attempt = 0) => {
+      if (!accessToken) return;
+      if (previewProbeTimerRef.current !== null) {
+        window.clearTimeout(previewProbeTimerRef.current);
+        previewProbeTimerRef.current = null;
+      }
+
+      try {
+        const probe = await getTotalumPreviewStatus(
+          accessToken,
+          projectIdToCheck
+        );
+        if (probe.status === 'ready') {
+          setLivePreviewState('ready');
+          setLivePreviewError(null);
+          setRefreshCount((prev) => prev + 1);
+          return;
+        }
+        if (probe.status === 'updating') {
+          setLivePreviewState('updating');
+          setLivePreviewError(null);
+          if (attempt < 6) {
+            previewProbeTimerRef.current = window.setTimeout(() => {
+              void probeLivePreview(projectIdToCheck, attempt + 1);
+            }, 4000);
+          } else {
+            setLivePreviewState('ready');
+            setRefreshCount((prev) => prev + 1);
+          }
+          return;
+        }
+        setLivePreviewState('updating');
+      } catch {
+        setLivePreviewState('ready');
+      }
+    },
+    [accessToken]
+  );
+
+  const syncLiveProjectData = useCallback(
+    async (opts: { probePreview?: boolean } = {}) => {
+      if (!isLiveProject || !liveProjectId || !accessToken) return;
+
+      try {
+        const [projectData, statusData, progressData] = await Promise.all([
+          getTotalumProject(accessToken, liveProjectId),
+          getTotalumAgentStatus(accessToken, liveProjectId, activeRunId),
+          getTotalumAgentProgress(accessToken, liveProjectId, activeRunId).catch(
+            () => null
+          ),
+        ]);
+
+        setLiveProject(projectData);
+        setSelectedTier(projectData.defaultTier ?? 'auto');
+
+        const nextStatus =
+          progressData?.status ||
+          statusData.status ||
+          projectData.agentStatus ||
+          'done';
+        const nextStage = progressData?.stage || nextStatus;
+        const buildErr =
+          statusData.buildResult?.error ||
+          progressData?.buildResult?.error ||
+          statusData.errorMessage ||
+          null;
+
+        const nextSecrets =
+          progressData?.secretsNeeded ?? statusData.secretsNeeded ?? [];
+
+        const active = isAgentStatusActive(nextStatus);
+
+        setTimelineState((prev) => ({
+          ...prev,
+          status: nextStatus,
+          stage: nextStage,
+          message: progressData?.message ?? prev.message,
+          steps: progressData?.steps ?? prev.steps,
+          changedFiles: progressData?.changedFiles ?? prev.changedFiles,
+          secretsNeeded: nextSecrets,
+          buildError: buildErr,
+          creditsSpent:
+            typeof progressData?.creditsSpent === 'number'
+              ? progressData.creditsSpent
+              : typeof statusData.creditsSpent === 'number'
+                ? statusData.creditsSpent
+                : prev.creditsSpent,
+          isPolling: active,
+          retryInSeconds: null,
+          pollError: null,
+        }));
+
+        const previewUrl =
+          projectData.temporalDevelopmentProjectUrl ?? projectData.previewUrl;
+
+        if (previewUrl) {
+          if (opts.probePreview || !active) {
+            void probeLivePreview(liveProjectId, 0);
+          } else if (livePreviewState === 'idle') {
+            setLivePreviewState('loading');
+          }
+        } else {
+          setLivePreviewState(active ? 'loading' : 'idle');
+        }
+      } catch (err) {
+        if (err instanceof TotalumApiClientError && err.retryAfterSeconds) {
+          const waitSec = err.retryAfterSeconds;
+          setTimelineState((prev) => ({
+            ...prev,
+            retryInSeconds: waitSec,
+            pollError: null,
+          }));
+          return waitSec;
+        }
+        setTimelineState((prev) => ({
+          ...prev,
+          pollError:
+            err instanceof Error
+              ? err.message
+              : 'Unable to sync build status.',
+        }));
+      }
+      return null;
+    },
+    [
+      isLiveProject,
+      liveProjectId,
+      accessToken,
+      activeRunId,
+      livePreviewState,
+      probeLivePreview,
+    ]
+  );
+
+  // Initialize live project messages and data when liveProjectId changes
+  useEffect(() => {
+    if (!isLiveProject || !liveProjectId) {
+      setLiveProject(null);
+      setMessages(INITIAL_WORKSPACE_MESSAGES);
+      setLivePreviewState('idle');
+      return;
+    }
+
+    pollingStartRef.current = Date.now();
+    setMessages([
+      {
+        id: `live-init-${liveProjectId}`,
+        role: 'assistant',
+        content: `Connected workspace to live project (${liveProjectId}). Build progress and live preview updates stream automatically below.`,
+        timestamp: 'Live workspace',
+      },
+    ]);
+
+    if (isAuthLoading) return;
+
+    if (!accessToken) {
+      setTimelineState((prev) => ({
+        ...prev,
+        isPolling: false,
+        pollError:
+          'Sign in with Google or GitHub on Mavly to inspect and edit this live project.',
+      }));
+      return;
+    }
+
+    void syncLiveProjectData({ probePreview: true });
+    void getTotalumDeploymentStatus(accessToken, liveProjectId)
+      .then((dep) => {
+        const st = dep.status || 'not_deployed';
+        setDeployState({
+          status: st,
+          step: dep.step ?? dep.stage ?? null,
+          isDeploying: isDeployStatusActive(st),
+          needsDestructiveConfirm: false,
+          errorMessage: dep.errorMessage ?? null,
+        });
+      })
+      .catch(() => {
+        // Project may not have any deployments yet
+      });
+  }, [
+    isLiveProject,
+    liveProjectId,
+    isAuthLoading,
+    accessToken,
+    syncLiveProjectData,
+  ]);
+
+  // Active agent status polling loop (11s interval, 45m deadline, Retry-After backoff)
+  useEffect(() => {
+    if (!isLiveProject || !liveProjectId || !accessToken) return;
+    if (timelineState.pollingTimedOut) return;
+    if (!isAgentStatusActive(timelineState.status)) return;
+
+    const scheduleNext = (delayMs: number) => {
+      if (agentPollTimerRef.current !== null) {
+        window.clearTimeout(agentPollTimerRef.current);
+      }
+      agentPollTimerRef.current = window.setTimeout(async () => {
+        if (Date.now() - pollingStartRef.current > MAX_POLLING_DURATION_MS) {
+          setTimelineState((prev) => ({
+            ...prev,
+            isPolling: false,
+            pollingTimedOut: true,
+          }));
+          return;
+        }
+
+        const retrySec = await syncLiveProjectData({ probePreview: true });
+        if (typeof retrySec === 'number' && retrySec > 0) {
+          scheduleNext(retrySec * 1000);
+        }
+      }, delayMs);
+    };
+
+    scheduleNext(
+      timelineState.retryInSeconds
+        ? timelineState.retryInSeconds * 1000
+        : AGENT_POLL_INTERVAL_MS
+    );
+
+    return () => {
+      if (agentPollTimerRef.current !== null) {
+        window.clearTimeout(agentPollTimerRef.current);
+        agentPollTimerRef.current = null;
+      }
+    };
+  }, [
+    isLiveProject,
+    liveProjectId,
+    accessToken,
+    timelineState.status,
+    timelineState.pollingTimedOut,
+    timelineState.retryInSeconds,
+    syncLiveProjectData,
+  ]);
+
+  // Active deployment status polling loop
+  useEffect(() => {
+    if (!isLiveProject || !liveProjectId || !accessToken) return;
+    if (!deployState.isDeploying) return;
+
+    if (deployPollTimerRef.current !== null) {
+      window.clearTimeout(deployPollTimerRef.current);
+    }
+
+    deployPollTimerRef.current = window.setTimeout(async () => {
+      try {
+        const dep = await getTotalumDeploymentStatus(
+          accessToken,
+          liveProjectId
+        );
+        const st = dep.status || 'queued';
+        const stillDeploying = isDeployStatusActive(st);
+        setDeployState({
+          status: st,
+          step: dep.step ?? dep.stage ?? null,
+          isDeploying: stillDeploying,
+          needsDestructiveConfirm: false,
+          errorMessage: dep.errorMessage ?? null,
+        });
+        if (dep.productionProjectUrl) {
+          setLiveProject((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  productionUrl: dep.productionProjectUrl ?? prev.productionUrl,
+                  productionProjectUrl:
+                    dep.productionProjectUrl ?? prev.productionProjectUrl,
+                }
+              : prev
+          );
+        }
+      } catch (err) {
+        setDeployState((prev) => ({
+          ...prev,
+          isDeploying: false,
+          errorMessage:
+            err instanceof Error
+              ? err.message
+              : 'Failed to check deployment status.',
+        }));
+      }
+    }, DEPLOY_POLL_INTERVAL_MS);
+
+    return () => {
+      if (deployPollTimerRef.current !== null) {
+        window.clearTimeout(deployPollTimerRef.current);
+        deployPollTimerRef.current = null;
+      }
+    };
+  }, [isLiveProject, liveProjectId, accessToken, deployState.isDeploying]);
+
+  // Cleanup timers on unmount
+  useEffect(() => {
+    const retryTimer = retryDelayTimerRef.current;
+    const previewTimer = previewProbeTimerRef.current;
+    return () => {
+      if (retryTimer !== null) window.clearTimeout(retryTimer);
+      if (previewTimer !== null) window.clearTimeout(previewTimer);
+      if (agentPollTimerRef.current !== null) {
+        window.clearTimeout(agentPollTimerRef.current);
+      }
+      if (deployPollTimerRef.current !== null) {
+        window.clearTimeout(deployPollTimerRef.current);
+      }
+    };
+  }, []);
+
   const persistPreviewSnapshot = useCallback(() => {
+    if (isLiveProject) return;
     try {
       const payload = {
         themeId: selectedTheme.id,
@@ -101,7 +506,13 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         // Ignore storage errors in restricted environments
       }
     }
-  }, [selectedTheme.id, selectedPalette.id, selectedFont.id, siteSettings]);
+  }, [
+    isLiveProject,
+    selectedTheme.id,
+    selectedPalette.id,
+    selectedFont.id,
+    siteSettings,
+  ]);
 
   useEffect(() => {
     persistPreviewSnapshot();
@@ -127,7 +538,44 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     setStyleSubScreen('overview');
   };
 
-  const handleSendMessage = (content: string, attachmentName?: string) => {
+  const handleSendMessage = async (
+    content: string,
+    attachmentName?: string
+  ) => {
+    if (!isLiveProject || !liveProjectId) {
+      const userMsg: WorkspaceMessage = {
+        id: `user-${Date.now()}`,
+        role: 'user',
+        content,
+        attachmentName,
+        timestamp: 'Just now',
+      };
+
+      const assistantMsg: WorkspaceMessage = {
+        id: `assistant-${Date.now() + 1}`,
+        role: 'assistant',
+        content: `Noted "${content}". You can refine colors, typography, and theme framing in the Style panel while inspecting changes in the illustrative preview.`,
+        timestamp: 'Preview note',
+        isDemoResponse: true,
+      };
+
+      setMessages((prev) => [...prev, userMsg, assistantMsg]);
+      setLeftView('conversation');
+      return;
+    }
+
+    if (!accessToken) {
+      setComposerError('Please sign in first to send follow-up prompts.');
+      return;
+    }
+
+    const promptText = attachmentName
+      ? `${content}\n\nReference file noted: ${attachmentName}`
+      : content;
+
+    setComposerError(null);
+    setIsSendingPrompt(true);
+
     const userMsg: WorkspaceMessage = {
       id: `user-${Date.now()}`,
       role: 'user',
@@ -135,20 +583,111 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
       attachmentName,
       timestamp: 'Just now',
     };
-
-    const assistantMsg: WorkspaceMessage = {
-      id: `assistant-${Date.now() + 1}`,
-      role: 'assistant',
-      content: `Noted "${content}". You can refine colors, typography, and theme framing in the Style panel while inspecting changes in the illustrative preview.`,
-      timestamp: 'Preview note',
-      isDemoResponse: true,
-    };
-
-    setMessages((prev) => [...prev, userMsg, assistantMsg]);
+    setMessages((prev) => [...prev, userMsg]);
     setLeftView('conversation');
+
+    try {
+      const started = await startTotalumAgent(accessToken, liveProjectId, {
+        prompt: promptText,
+        tier: selectedTier,
+      });
+
+      const nextRunId = started.runId ?? started.agentRunId ?? null;
+      setActiveRunId(nextRunId);
+      pollingStartRef.current = Date.now();
+      setTimelineState((prev) => ({
+        ...prev,
+        status: started.status || 'queued',
+        stage: 'queued',
+        message: 'Applying your requested changes...',
+        buildError: null,
+        isPolling: true,
+        pollingTimedOut: false,
+        pollError: null,
+      }));
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : 'Unable to send prompt to agent.';
+      setComposerError(msg);
+    } finally {
+      setIsSendingPrompt(false);
+    }
+  };
+
+  const handleTriggerDeploy = async (confirmDestructiveMigration = false) => {
+    if (!isLiveProject || !liveProjectId || !accessToken) return;
+
+    setDeployState((prev) => ({
+      ...prev,
+      isDeploying: true,
+      needsDestructiveConfirm: false,
+      errorMessage: null,
+    }));
+
+    try {
+      const started = await deployTotalumProject(
+        accessToken,
+        liveProjectId,
+        confirmDestructiveMigration
+      );
+      setDeployState({
+        status: started.status || 'queued',
+        step: null,
+        isDeploying: true,
+        needsDestructiveConfirm: false,
+        errorMessage: null,
+      });
+    } catch (err) {
+      if (
+        err instanceof TotalumApiClientError &&
+        err.errorCode === 'DESTRUCTIVE_MIGRATION_NEEDS_CONFIRMATION'
+      ) {
+        setDeployState({
+          status: 'confirmation_required',
+          step: null,
+          isDeploying: false,
+          needsDestructiveConfirm: true,
+          errorMessage: err.message,
+        });
+        return;
+      }
+
+      setDeployState((prev) => ({
+        ...prev,
+        isDeploying: false,
+        needsDestructiveConfirm: false,
+        errorMessage:
+          err instanceof Error ? err.message : 'Unable to start deployment.',
+      }));
+    }
+  };
+
+  const handleRefreshDeployStatus = async () => {
+    if (!isLiveProject || !liveProjectId || !accessToken) return;
+    try {
+      const dep = await getTotalumDeploymentStatus(accessToken, liveProjectId);
+      const st = dep.status || 'not_deployed';
+      setDeployState({
+        status: st,
+        step: dep.step ?? dep.stage ?? null,
+        isDeploying: isDeployStatusActive(st),
+        needsDestructiveConfirm: false,
+        errorMessage: dep.errorMessage ?? null,
+      });
+    } catch (err) {
+      setDeployState((prev) => ({
+        ...prev,
+        errorMessage:
+          err instanceof Error ? err.message : 'Unable to check deploy status.',
+      }));
+    }
   };
 
   const handleResetWorkspace = () => {
+    if (isLiveProject) {
+      void syncLiveProjectData({ probePreview: true });
+      return;
+    }
     setMode('preview');
     setDashboardTab('database');
     setLeftView('conversation');
@@ -190,6 +729,13 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   };
 
   const isStyleOpen = leftView === 'style';
+  const livePreviewUrl =
+    liveProject?.temporalDevelopmentProjectUrl ?? liveProject?.previewUrl ?? null;
+  const liveProductionUrl =
+    liveProject?.productionProjectUrl ?? liveProject?.productionUrl ?? null;
+  const resolvedProjectTitle = isLiveProject
+    ? liveProject?.label || liveProjectId || 'Live Workspace'
+    : siteSettings.siteTitle;
 
   return (
     <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--color-background)] text-[var(--color-text-primary)]">
@@ -205,12 +751,18 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
           setMode('dashboard');
           setMobilePane('workspace');
         }}
-        projectTitle={siteSettings.siteTitle}
+        projectTitle={resolvedProjectTitle}
         onNavigateExternal={onNavigate}
         onResetWorkspace={handleResetWorkspace}
         onOpenStylePanel={handleToggleStylePanel}
         isStyleOpen={isStyleOpen}
-        onRefreshPreview={() => setRefreshCount((prev) => prev + 1)}
+        onRefreshPreview={() => {
+          if (isLiveProject && liveProjectId) {
+            void probeLivePreview(liveProjectId, 0);
+          } else {
+            setRefreshCount((prev) => prev + 1);
+          }
+        }}
         refreshCount={refreshCount}
         activePage={activePreviewPage}
         onSelectPage={setActivePreviewPage}
@@ -218,6 +770,14 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         onPersistSnapshot={persistPreviewSnapshot}
         device={previewDevice}
         onSelectDevice={setPreviewDevice}
+        isLiveProject={isLiveProject}
+        livePreviewUrl={livePreviewUrl}
+        productionUrl={liveProductionUrl}
+        deployState={isLiveProject ? deployState : undefined}
+        onTriggerDeploy={isLiveProject ? handleTriggerDeploy : undefined}
+        onRefreshDeployStatus={
+          isLiveProject ? () => void handleRefreshDeployStatus() : undefined
+        }
       />
 
       {/* Responsive Mobile Pane Switcher (< lg) */}
@@ -275,6 +835,19 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                 onSelectPalette={setSelectedPalette}
                 activePreviewPage={activePreviewPage}
                 onSelectPreviewPage={handleSelectPreviewPageFromConversation}
+                liveTimelineState={isLiveProject ? timelineState : null}
+                onRefreshLiveStatus={() =>
+                  void syncLiveProjectData({ probePreview: true })
+                }
+                onResumeLivePolling={() => {
+                  pollingStartRef.current = Date.now();
+                  setTimelineState((prev) => ({
+                    ...prev,
+                    pollingTimedOut: false,
+                    isPolling: true,
+                  }));
+                  void syncLiveProjectData({ probePreview: true });
+                }}
               />
             ) : (
               <WorkspaceStylePanel
@@ -291,7 +864,14 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
             )}
 
             {/* Persistent Bottom AI Composer */}
-            <WorkspaceComposer onSendMessage={handleSendMessage} />
+            <WorkspaceComposer
+              onSendMessage={handleSendMessage}
+              tier={isLiveProject ? selectedTier : undefined}
+              onChangeTier={isLiveProject ? setSelectedTier : undefined}
+              isSending={isLiveProject ? isSendingPrompt : false}
+              submitError={isLiveProject ? composerError : null}
+              onDismissError={() => setComposerError(null)}
+            />
           </div>
         </aside>
 
@@ -328,6 +908,16 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
               font={selectedFont}
               siteSettings={siteSettings}
               refreshCount={refreshCount}
+              isLiveProject={isLiveProject}
+              livePreviewUrl={livePreviewUrl}
+              livePreviewState={livePreviewState}
+              livePreviewError={livePreviewError}
+              projectLabel={resolvedProjectTitle}
+              onRetryLivePreview={() => {
+                if (liveProjectId) {
+                  void probeLivePreview(liveProjectId, 0);
+                }
+              }}
             />
           </motion.div>
 

@@ -1,13 +1,24 @@
 import React, { useRef, useState } from 'react';
-import { ArrowUp, Mic, Paperclip, X } from 'lucide-react';
+import { ArrowUp, Loader2, Mic, Paperclip, X } from 'lucide-react';
 import { FixedComposerTextarea } from '../ComposerControls';
+import { AGENT_TIER_OPTIONS, type AgentTier } from '../../services/totalumApi';
 
 interface WorkspaceComposerProps {
   onSendMessage: (content: string, attachmentName?: string) => void;
+  tier?: AgentTier;
+  onChangeTier?: (tier: AgentTier) => void;
+  isSending?: boolean;
+  submitError?: string | null;
+  onDismissError?: () => void;
 }
 
 export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
   onSendMessage,
+  tier,
+  onChangeTier,
+  isSending = false,
+  submitError = null,
+  onDismissError,
 }) => {
   const [text, setText] = useState('');
   const [attachmentName, setAttachmentName] = useState<string | null>(null);
@@ -15,9 +26,11 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const canSubmit = text.trim().length > 0 || attachmentName !== null;
+  const canSubmit =
+    !isSending && (text.trim().length > 0 || attachmentName !== null);
 
   const submitMessage = () => {
+    if (isSending) return;
     const trimmed = text.trim();
     if (!trimmed && !attachmentName) return;
 
@@ -92,6 +105,25 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
           </div>
         )}
 
+        {submitError && (
+          <div
+            role="alert"
+            className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-2.5 py-1.5 text-[11.5px] text-[var(--color-danger)]"
+          >
+            <span>{submitError}</span>
+            {onDismissError && (
+              <button
+                type="button"
+                onClick={onDismissError}
+                aria-label="Dismiss error"
+                className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+        )}
+
         <label htmlFor="workspace-ai-composer" className="sr-only">
           Ask Mavly
         </label>
@@ -139,6 +171,31 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
             >
               <Mic className="h-4 w-4" strokeWidth={1.8} />
             </button>
+
+            {tier && onChangeTier && (
+              <label className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-2 text-[11.5px] font-medium text-[var(--color-text-primary)]">
+                <span className="text-[10.5px] text-[var(--color-text-muted)]">
+                  Tier:
+                </span>
+                <select
+                  value={tier}
+                  onChange={(e) => onChangeTier(e.target.value as AgentTier)}
+                  aria-label="Select agent tier"
+                  disabled={isSending}
+                  className="cursor-pointer bg-transparent text-[11.5px] font-medium text-[var(--color-text-primary)] focus:outline-none"
+                >
+                  {AGENT_TIER_OPTIONS.map((opt) => (
+                    <option
+                      key={opt.id}
+                      value={opt.id}
+                      className="bg-[var(--color-surface-elevated)] text-[var(--color-text-primary)]"
+                    >
+                      {opt.shortLabel}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
           </div>
 
           <div className="flex items-center gap-2">
@@ -155,7 +212,11 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
                   : 'cursor-not-allowed border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)] opacity-55'
               }`}
             >
-              <ArrowUp className="h-4 w-4" strokeWidth={2} />
+              {isSending ? (
+                <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2} />
+              ) : (
+                <ArrowUp className="h-4 w-4" strokeWidth={2} />
+              )}
             </button>
           </div>
         </div>

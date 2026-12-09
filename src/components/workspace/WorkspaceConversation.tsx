@@ -15,6 +15,10 @@ import {
   type PreviewPageId,
   type WorkspaceMessage,
 } from './workspaceData';
+import {
+  TotalumBuildTimelineCard,
+  type LiveBuildTimelineState,
+} from './TotalumBuildTimelineCard';
 
 const easeMinimal = [0.16, 1, 0.3, 1] as const;
 
@@ -24,6 +28,9 @@ interface WorkspaceConversationProps {
   onSelectPalette: (palette: ColorPalettePreset) => void;
   activePreviewPage: PreviewPageId;
   onSelectPreviewPage: (page: PreviewPageId) => void;
+  liveTimelineState?: LiveBuildTimelineState | null;
+  onRefreshLiveStatus?: () => void;
+  onResumeLivePolling?: () => void;
 }
 
 export const WorkspaceConversation: React.FC<WorkspaceConversationProps> = ({
@@ -32,6 +39,9 @@ export const WorkspaceConversation: React.FC<WorkspaceConversationProps> = ({
   onSelectPalette,
   activePreviewPage,
   onSelectPreviewPage,
+  liveTimelineState = null,
+  onRefreshLiveStatus,
+  onResumeLivePolling,
 }) => {
   const shouldReduceMotion = useReducedMotion();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -314,6 +324,14 @@ export const WorkspaceConversation: React.FC<WorkspaceConversationProps> = ({
           </motion.div>
         );
       })}
+
+      {liveTimelineState && (
+        <TotalumBuildTimelineCard
+          state={liveTimelineState}
+          onRefreshStatus={() => onRefreshLiveStatus?.()}
+          onResumePolling={() => onResumeLivePolling?.()}
+        />
+      )}
     </div>
   );
 };

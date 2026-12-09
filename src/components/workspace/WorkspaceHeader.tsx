@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
+  AlertTriangle,
   Check,
   ChevronDown,
   Copy,
@@ -8,6 +9,7 @@ import {
   Eye,
   Globe,
   LayoutGrid,
+  Loader2,
   Monitor,
   Moon,
   MoreHorizontal,
@@ -39,6 +41,14 @@ import {
 const easeMinimal = [0.16, 1, 0.3, 1] as const;
 const easeSegmented = [0.4, 0, 0.2, 1] as const;
 
+export interface WorkspaceDeployState {
+  status: string;
+  step: string | null;
+  isDeploying: boolean;
+  needsDestructiveConfirm: boolean;
+  errorMessage: string | null;
+}
+
 export interface WorkspaceHeaderProps {
   mode: WorkspaceMode;
   onChangeMode: (next: WorkspaceMode) => void;
@@ -58,6 +68,14 @@ export interface WorkspaceHeaderProps {
   onPersistSnapshot?: () => void;
   device: PreviewDevice;
   onSelectDevice: (device: PreviewDevice) => void;
+
+  // Live Totalum Project Controls (Optional — defaults preserve V1 behavior)
+  isLiveProject?: boolean;
+  livePreviewUrl?: string | null;
+  productionUrl?: string | null;
+  deployState?: WorkspaceDeployState;
+  onTriggerDeploy?: (confirmDestructiveMigration?: boolean) => void;
+  onRefreshDeployStatus?: () => void;
 }
 
 export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
@@ -75,6 +93,12 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
   onPersistSnapshot,
   device,
   onSelectDevice,
+  isLiveProject = false,
+  livePreviewUrl = null,
+  productionUrl = null,
+  deployState,
+  onTriggerDeploy,
+  onRefreshDeployStatus,
 }) => {
   const shouldReduceMotion = useReducedMotion();
   const { theme, toggleTheme } = useTheme();
@@ -147,10 +171,19 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
     };
   }, []);
 
+  const effectiveShareUrl = isLiveProject
+    ? productionUrl || livePreviewUrl || ILLUSTRATIVE_PREVIEW_URL
+    : ILLUSTRATIVE_PREVIEW_URL;
+
+  const effectiveExternalHref =
+    isLiveProject && (livePreviewUrl || productionUrl)
+      ? (livePreviewUrl || productionUrl)!
+      : standalonePreviewHref;
+
   const handleCopyPreviewLink = async () => {
     try {
       if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(ILLUSTRATIVE_PREVIEW_URL);
+        await navigator.clipboard.writeText(effectiveShareUrl);
       }
     } catch {
       // Clipboard fallback
@@ -415,7 +448,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
 
       {/* 4. Open in New Tab Button */}
       <a
-        href={standalonePreviewHref}
+        href={effectiveExternalHref}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Open preview in new tab"
@@ -623,8 +656,11 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
                         Share Project
                       </h2>
                       <p className="mt-0.5 text-[12px] leading-[1.45] text-[var(--color-text-muted)]">
-                        Illustrative preview URL. Live publishing and sharing
-                        permissions are not connected yet.
+                        {isLiveProject
+                          ? productionUrl
+                            ? 'Live published production link ready to share.'
+                            : 'Development preview link for testing your build.'
+                          : 'Illustrative preview URL. Live publishing and sharing permissions are not connected yet.'}
                       </p>
                     </div>
                     <button
@@ -639,14 +675,14 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
 
                   <div className="mt-3.5">
                     <label htmlFor="workspace-share-url" className="sr-only">
-                      Illustrative preview link
+                      Project preview link
                     </label>
                     <div className="flex items-center gap-2">
                       <input
                         id="workspace-share-url"
                         type="text"
                         readOnly
-                        value={ILLUSTRATIVE_PREVIEW_URL}
+                        value={effectiveShareUrl}
                         onFocus={(e) => e.currentTarget.select()}
                         className="h-9 min-w-0 flex-1 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] px-2.5 text-[12.5px] text-[var(--color-text-primary)] focus:border-[var(--color-accent)] focus:outline-none"
                       />
@@ -674,7 +710,9 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
                         role="status"
                         className="mt-2 text-[11.5px] font-medium text-[var(--color-accent)]"
                       >
-                        Illustrative preview link copied to clipboard.
+                        {isLiveProject
+                          ? 'Project URL copied to clipboard.'
+                          : 'Illustrative preview link copied to clipboard.'}
                       </p>
                     )}
                   </div>
@@ -718,7 +756,7 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
                         <Globe className="h-3.5 w-3.5" strokeWidth={1.85} />
                       </span>
                       <h2 className="text-[14.5px] font-semibold text-[var(--color-text-primary)]">
-                        Publishing Preview
+                        {isLiveProject ? 'Publish to Production' : 'Publishing Preview'}
                       </h2>
                     </div>
                     <button
@@ -731,45 +769,173 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
                     </button>
                   </div>
 
-                  <p className="mt-3 text-[12.5px] leading-[1.55] text-[var(--color-text-secondary)]">
-                    Website publishing integration will be connected in a later
-                    implementation. No live deployment or DNS routing has been
-                    triggered.
-                  </p>
+                  {isLiveProject ? (
+                    <>
+                      <p className="mt-3 text-[12.5px] leading-[1.55] text-[var(--color-text-secondary)]">
+                        Deploy your latest built application and apply database migrations to your live production site.
+                      </p>
 
-                  <div className="mt-3 rounded-xl border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-3 py-2.5 text-[12px]">
-                    <span className="block text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--color-text-muted)]">
-                      Target Address (Preview)
-                    </span>
-                    <span className="mt-0.5 block truncate font-medium text-[var(--color-text-primary)]">
-                      {ILLUSTRATIVE_PREVIEW_URL}
-                    </span>
-                  </div>
+                      {deployState && (
+                        <div className="mt-3 rounded-xl border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-3 py-2.5 text-[12px]">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--color-text-muted)]">
+                              Deployment Status
+                            </span>
+                            {onRefreshDeployStatus && (
+                              <button
+                                type="button"
+                                onClick={onRefreshDeployStatus}
+                                className="cursor-pointer text-[11px] font-medium text-[var(--color-accent)] hover:underline"
+                              >
+                                Sync
+                              </button>
+                            )}
+                          </div>
+                          <p className="mt-1 flex items-center gap-1.5 font-medium text-[var(--color-text-primary)]">
+                            {deployState.isDeploying && (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--color-accent)]" />
+                            )}
+                            <span>
+                              {deployState.step
+                                ? `${deployState.status} · ${deployState.step}`
+                                : deployState.status || 'Not deployed'}
+                            </span>
+                          </p>
+                        </div>
+                      )}
 
-                  <div className="mt-3.5 flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setPublishOpen(false);
-                        if (onOpenDomains) {
-                          onOpenDomains();
-                        } else {
-                          onChangeMode('dashboard');
-                        }
-                      }}
-                      className="cursor-pointer text-[12px] font-medium text-[var(--color-accent)] transition-colors hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-                    >
-                      Open Domains →
-                    </button>
-                    <MavlyButton
-                      type="button"
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => setPublishOpen(false)}
-                    >
-                      Close
-                    </MavlyButton>
-                  </div>
+                      {productionUrl && (
+                        <div className="mt-2.5 rounded-xl border border-[var(--color-accent)]/30 bg-[var(--color-accent-tint-soft)] px-3 py-2 text-[12px]">
+                          <span className="block text-[10.5px] font-medium uppercase tracking-[0.05em] text-[var(--color-text-muted)]">
+                            Production URL
+                          </span>
+                          <a
+                            href={productionUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-0.5 flex items-center justify-between gap-2 font-medium text-[var(--color-accent)] hover:underline"
+                          >
+                            <span className="truncate">{productionUrl}</span>
+                            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                          </a>
+                        </div>
+                      )}
+
+                      {deployState?.needsDestructiveConfirm && (
+                        <div
+                          role="alert"
+                          className="mt-2.5 rounded-xl border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] p-2.5 text-[12px] text-[var(--color-danger)]"
+                        >
+                          <div className="flex items-start gap-2">
+                            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                            <div>
+                              <p className="font-medium">
+                                Destructive schema migration detected
+                              </p>
+                              <p className="mt-0.5 opacity-90">
+                                {deployState.errorMessage ||
+                                  'Confirming will drop or alter existing columns in your live database.'}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => onTriggerDeploy?.(true)}
+                                disabled={deployState.isDeploying}
+                                className="mt-2 inline-flex cursor-pointer items-center rounded-md bg-[var(--color-danger)] px-2.5 py-1 text-[11.5px] font-medium text-white"
+                              >
+                                Confirm &amp; Deploy Anyway
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {deployState?.errorMessage && !deployState.needsDestructiveConfirm && (
+                        <p
+                          role="alert"
+                          className="mt-2.5 rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-2.5 py-2 text-[12px] text-[var(--color-danger)]"
+                        >
+                          {deployState.errorMessage}
+                        </p>
+                      )}
+
+                      <div className="mt-3.5 flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPublishOpen(false);
+                            if (onOpenDomains) {
+                              onOpenDomains();
+                            } else {
+                              onChangeMode('dashboard');
+                            }
+                          }}
+                          className="cursor-pointer text-[12px] font-medium text-[var(--color-accent)] transition-colors hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+                        >
+                          Open Domains →
+                        </button>
+                        <MavlyButton
+                          type="button"
+                          variant="primary"
+                          size="sm"
+                          disabled={Boolean(deployState?.isDeploying)}
+                          onClick={() => onTriggerDeploy?.(false)}
+                        >
+                          {deployState?.isDeploying ? (
+                            <>
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              <span>Deploying...</span>
+                            </>
+                          ) : (
+                            <span>
+                              {productionUrl ? 'Republish' : 'Publish to Live'}
+                            </span>
+                          )}
+                        </MavlyButton>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <p className="mt-3 text-[12.5px] leading-[1.55] text-[var(--color-text-secondary)]">
+                        Website publishing integration will be connected in a later
+                        implementation. No live deployment or DNS routing has been
+                        triggered.
+                      </p>
+
+                      <div className="mt-3 rounded-xl border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-3 py-2.5 text-[12px]">
+                        <span className="block text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--color-text-muted)]">
+                          Target Address (Preview)
+                        </span>
+                        <span className="mt-0.5 block truncate font-medium text-[var(--color-text-primary)]">
+                          {ILLUSTRATIVE_PREVIEW_URL}
+                        </span>
+                      </div>
+
+                      <div className="mt-3.5 flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPublishOpen(false);
+                            if (onOpenDomains) {
+                              onOpenDomains();
+                            } else {
+                              onChangeMode('dashboard');
+                            }
+                          }}
+                          className="cursor-pointer text-[12px] font-medium text-[var(--color-accent)] transition-colors hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+                        >
+                          Open Domains →
+                        </button>
+                        <MavlyButton
+                          type="button"
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => setPublishOpen(false)}
+                        >
+                          Close
+                        </MavlyButton>
+                      </div>
+                    </>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>
