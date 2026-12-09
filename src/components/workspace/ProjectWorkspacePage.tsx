@@ -40,20 +40,6 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   onNavigate,
 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const [isDesktopLg, setIsDesktopLg] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(min-width: 1024px)').matches
-      : true
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const update = () => setIsDesktopLg(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
-
   const [mode, setMode] = useState<WorkspaceMode>('preview');
   const [dashboardTab, setDashboardTab] =
     useState<WorkspaceDashboardTab>('database');
@@ -206,11 +192,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     setMobilePane('workspace');
   };
 
-  const isLeftPanelVisible =
-    mode === 'preview' ? leftView === 'style' : !isLeftCollapsed;
-
-  const isStyleOpen =
-    leftView === 'style' && (mode === 'preview' || !isLeftCollapsed);
+  const isStyleOpen = leftView === 'style';
 
   return (
     <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#FAFAF8] text-[#181C19]">
@@ -281,33 +263,16 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         </div>
       </div>
 
-      {/* Main Split Workspace */}
+      {/* Main Split Workspace: Fixed 30% AI Chat panel on left, 70% Preview / Dashboard workspace on right */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        {/* Left AI Conversation / Style Panel: Collapses in full-screen Preview mode, restores in Dashboard */}
-        <motion.aside
+        {/* Left AI Conversation / Style Panel: Permanently visible and fixed at ~30% width */}
+        <aside
           aria-label="Mavly AI assistant and style controls"
-          initial={false}
-          animate={
-            isDesktopLg
-              ? isLeftPanelVisible
-                ? { width: 428, opacity: 1 }
-                : { width: 0, opacity: 0 }
-              : { width: '100%', opacity: 1 }
-          }
-          transition={
-            shouldReduceMotion
-              ? { duration: 0 }
-              : { duration: 0.24, ease: easeMinimal }
-          }
           className={`${
             mobilePane === 'assistant' ? 'flex w-full' : 'hidden'
-          } min-h-0 shrink-0 flex-col overflow-hidden bg-[#FFFFFF] lg:flex ${
-            !isLeftPanelVisible
-              ? 'lg:pointer-events-none lg:border-r-0'
-              : 'lg:border-r lg:border-[rgba(24,28,25,0.10)]'
-          }`}
+          } min-h-0 shrink-0 flex-col overflow-hidden bg-[#FFFFFF] lg:flex lg:w-[30%] lg:min-w-[320px] lg:max-w-[460px] lg:border-r lg:border-[rgba(24,28,25,0.10)]`}
         >
-          <div className="flex min-h-0 w-full flex-1 flex-col lg:w-[428px]">
+          <div className="flex min-h-0 w-full flex-1 flex-col">
             {leftView === 'conversation' ? (
               <WorkspaceConversation
                 messages={messages}
@@ -333,13 +298,13 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
             {/* Persistent Bottom AI Composer */}
             <WorkspaceComposer onSendMessage={handleSendMessage} />
           </div>
-        </motion.aside>
+        </aside>
 
-        {/* Right Workspace: Preview Mode (Full-screen) <-> Dashboard Mode with preserved UI state and opacity crossfade */}
+        {/* Right Workspace: Occupies remaining 70% width, showing Preview or Dashboard */}
         <main
           className={`${
             mobilePane === 'workspace' ? 'flex' : 'hidden'
-          } relative min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#FAFAF8] lg:flex`}
+          } relative min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#FAFAF8] lg:flex lg:w-[70%]`}
         >
           <motion.div
             initial={false}

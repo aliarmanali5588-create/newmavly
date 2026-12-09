@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import './styles.css';
 import { TemplateLayout } from '../shared/TemplateLayout';
 import type { TemplateComponentProps, TemplateDefinition } from '../types';
 import type {

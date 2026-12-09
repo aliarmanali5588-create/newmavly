@@ -159,5 +159,15 @@
   max-height: 68px;
 }
 
+/* Template styles loaded globally to avoid Vite dynamic CSS import evaluation errors */
+@import "../templates/template1/styles.css";
+@import "../templates/template2/styles.css";
+@import "../templates/template3/styles.css";
+@import "../templates/template4/styles.css";
+@import "../templates/template5/styles.css";
+@import "../templates/template6/styles.css";
+@import "../templates/template7/styles.css";
+@import "../templates/template8/styles.css";
+
 
 
