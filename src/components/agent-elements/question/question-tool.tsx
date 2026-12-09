@@ -121,10 +121,10 @@ export function QuestionTool({ part }: QuestionToolProps) {
   };
 
   return (
-    <div className="rounded-xl border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] overflow-hidden">
-      <div className="h-7 border-b border-[rgba(24,28,25,0.08)] px-3 flex items-center justify-between text-xs text-[#778078]">
-        <div className="inline-flex items-center gap-1.5 font-medium text-[#181C19]">
-          <IconMessageCircleQuestion className="w-3.5 h-3.5 text-[#576A5A]" />
+    <div className="rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] overflow-hidden">
+      <div className="h-7 border-b border-[var(--color-divider)] px-3 flex items-center justify-between text-xs text-[var(--color-text-muted)]">
+        <div className="inline-flex items-center gap-1.5 font-medium text-[var(--color-text-primary)]">
+          <IconMessageCircleQuestion className="w-3.5 h-3.5 text-[var(--color-accent)]" />
           Question
         </div>
         {showNavigation && (
@@ -133,7 +133,7 @@ export function QuestionTool({ part }: QuestionToolProps) {
               type="button"
               onClick={goPrev}
               disabled={!canGoPrev}
-              className="size-5 inline-flex items-center justify-center rounded-[4px] hover:bg-[#DEE5DD]/40 disabled:opacity-40 cursor-pointer"
+              className="size-5 inline-flex items-center justify-center rounded-[4px] hover:bg-[var(--color-accent-tint-soft)] disabled:opacity-40 cursor-pointer"
               aria-label="Previous question"
             >
               <IconChevronUp className="w-3.5 h-3.5" />
@@ -145,7 +145,7 @@ export function QuestionTool({ part }: QuestionToolProps) {
               type="button"
               onClick={goNext}
               disabled={!canGoNext}
-              className="size-5 inline-flex items-center justify-center rounded-[4px] hover:bg-[#DEE5DD]/40 disabled:opacity-40 cursor-pointer"
+              className="size-5 inline-flex items-center justify-center rounded-[4px] hover:bg-[var(--color-accent-tint-soft)] disabled:opacity-40 cursor-pointer"
               aria-label="Next question"
             >
               <IconChevronDown className="w-3.5 h-3.5" />
@@ -155,7 +155,7 @@ export function QuestionTool({ part }: QuestionToolProps) {
       </div>
 
       {isComplete ? (
-        <div className="px-3 py-2 text-xs text-[#424A43] bg-[#FAFAF8]">
+        <div className="px-3 py-2 text-xs text-[var(--color-text-secondary)] bg-[var(--color-surface-subtle)]">
           {summaryText}
         </div>
       ) : (

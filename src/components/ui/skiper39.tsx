@@ -471,7 +471,7 @@ export const CrowdCanvas: React.FC<CrowdCanvasProps> = ({
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="pointer-events-none block h-full w-full select-none"
+        className="mavly-crowd-canvas pointer-events-none block h-full w-full select-none"
       />
     </div>
   );
@@ -487,10 +487,10 @@ export const Skiper39: React.FC<Skiper39Props> = ({
     <section
       id="final-cta"
       aria-labelledby="final-cta-heading"
-      className="relative flex min-h-[580px] w-full flex-col overflow-hidden border-t border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] sm:min-h-[660px] lg:min-h-[750px]"
+      className="relative flex min-h-[480px] w-full flex-col overflow-hidden border-t border-[var(--color-border)] bg-[var(--color-background)] sm:min-h-[620px] lg:min-h-[750px]"
     >
       {/* Unified Animated Crowd Canvas Background */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 bottom-6 z-0 border-b border-[rgba(24,28,25,0.08)] sm:bottom-8 lg:bottom-10">
+      <div className="pointer-events-none absolute inset-x-0 top-0 bottom-6 z-0 border-b border-[var(--color-divider)] sm:bottom-8 lg:bottom-10">
         <CrowdCanvas
           src={DEFAULT_SPRITE_SRC}
           rows={DEFAULT_ROWS}
@@ -498,21 +498,25 @@ export const Skiper39: React.FC<Skiper39Props> = ({
         />
       </div>
 
-      {/* Subtle porcelain top veil guaranteeing crisp legibility behind heading & CTAs */}
+      {/* Subtle top veil guaranteeing crisp legibility behind heading & CTAs */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[320px] bg-gradient-to-b from-[#FAFAF8] via-[#FAFAF8]/92 to-transparent sm:h-[340px]"
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[280px] sm:h-[340px]"
+        style={{
+          background:
+            'linear-gradient(to bottom, var(--color-background) 0%, var(--color-background) 38%, transparent 100%)',
+        }}
       />
 
       {/* Centered Hero Heading & Existing CTA Buttons */}
-      <div className="relative z-20 mx-auto w-full max-w-[840px] px-6 pt-20 pb-12 text-center sm:px-10 sm:pt-24 lg:pt-28">
+      <div className="relative z-20 mx-auto w-full max-w-[840px] px-4 pt-16 pb-10 text-center sm:px-10 sm:pt-24 sm:pb-12 lg:pt-28">
         <motion.h2
           id="final-cta-heading"
           initial={shouldReduceMotion ? false : { opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true, amount: 0.35 }}
           transition={{ duration: 0.5, ease: easeMinimal }}
-          className="mx-auto max-w-[18ch] text-[clamp(2.35rem,4.8vw,3.75rem)] font-semibold leading-[1.06] tracking-[-0.032em] text-[#181C19]"
+          className="mx-auto max-w-[18ch] text-[clamp(1.85rem,4.8vw,3.75rem)] font-semibold leading-[1.08] tracking-[-0.032em] text-[var(--color-text-primary)]"
         >
           Build What People Actually Want.
         </motion.h2>

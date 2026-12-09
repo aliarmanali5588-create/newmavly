@@ -49,15 +49,15 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header className="sticky top-0 z-40 border-b border-[#30251F]/12 bg-[#F5F0E8]/95 backdrop-blur-md">
       <AnnouncementBar onExploreRitual={() => onNavigateRoute('collections')} />
 
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3.5 sm:gap-4 sm:px-8 sm:py-4">
         {/* Left Navigation (Desktop) or Menu Trigger (Mobile) */}
-        <div className="flex items-center gap-7">
+        <div className="flex items-center gap-3 sm:gap-7">
           {compact ? (
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
-              className="p-1 text-[#30251F]"
+              className="inline-flex h-9 w-9 items-center justify-center text-[#30251F]"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -89,7 +89,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
-              className="p-1 text-[#30251F] md:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center text-[#30251F] md:hidden"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -103,18 +103,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             onNavigateRoute('home');
             setMobileMenuOpen(false);
           }}
-          className="t4-serif text-xl tracking-[0.18em] uppercase text-[#30251F] transition-opacity hover:opacity-75 sm:text-2xl"
+          className="t4-serif shrink-0 whitespace-nowrap text-[15px] tracking-[0.12em] uppercase text-[#30251F] transition-opacity hover:opacity-75 min-[390px]:text-lg sm:text-2xl sm:tracking-[0.18em]"
         >
           MAISON ÉLAN
         </button>
 
         {/* Right Actions: Search + Bag */}
-        <div className="flex items-center gap-4 sm:gap-5">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-5">
           <button
             type="button"
             onClick={() => setSearchOpen((prev) => !prev)}
             aria-label="Search formulations"
-            className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-[#554B43] transition-colors hover:text-[#30251F]"
+            className="inline-flex h-9 w-9 items-center justify-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-[#554B43] transition-colors hover:text-[#30251F] sm:h-auto sm:w-auto"
           >
             <Search className="h-4 w-4" />
             {!compact && <span className="hidden sm:inline">Search</span>}
@@ -124,7 +124,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={onOpenBag}
             aria-label="Open shopping bag"
-            className="inline-flex items-center gap-2 border border-[#30251F]/22 bg-[#FBF9F5] px-3 py-1.5 text-[11px] uppercase tracking-[0.16em] text-[#30251F] transition-colors hover:border-[#30251F]"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#30251F]/22 bg-[#FBF9F5] px-2.5 py-1.5 text-[11px] uppercase tracking-[0.14em] text-[#30251F] transition-colors hover:border-[#30251F] sm:gap-2 sm:px-3 sm:tracking-[0.16em]"
           >
             <ShoppingBag className="h-3.5 w-3.5" />
             <span className="t4-tabular">Bag ({bagCount})</span>

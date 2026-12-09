@@ -26,9 +26,9 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({ items }) => {
             className="h-full w-full object-cover"
           />
         </motion.div>
-        <div className="flex items-center justify-between border-t border-white/12 px-5 py-3 text-[11px] uppercase tracking-[0.16em] text-[#969A9E]">
-          <span>{current.caption}</span>
-          <span className="t5-tabular">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/12 px-4 py-3 text-[11px] uppercase tracking-[0.16em] text-[#969A9E] sm:px-5">
+          <span className="min-w-0 break-words">{current.caption}</span>
+          <span className="t5-tabular shrink-0">
             0{activeIndex + 1} / 0{items.length}
           </span>
         </div>

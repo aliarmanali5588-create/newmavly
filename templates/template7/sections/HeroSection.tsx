@@ -74,8 +74,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </Button>
             </div>
 
-            <div className="mt-10 grid grid-cols-3 gap-4 border-t border-[#303C32]/14 pt-6 text-xs">
-              <div>
+            <div className="mt-10 grid grid-cols-1 gap-4 border-t border-[#303C32]/14 pt-6 text-xs min-[400px]:grid-cols-3">
+              <div className="min-w-0">
                 <span className="t7-tabular block text-lg font-medium text-[#303C32]">
                   14
                 </span>
@@ -83,7 +83,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   Private Suites
                 </span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="t7-tabular block text-lg font-medium text-[#303C32]">
                   1,420m
                 </span>
@@ -91,7 +91,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   Ridge Altitude
                 </span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="t7-tabular block text-lg font-medium text-[#303C32]">
                   36°C
                 </span>

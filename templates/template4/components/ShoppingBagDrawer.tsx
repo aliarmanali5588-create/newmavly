@@ -59,16 +59,16 @@ export const ShoppingBagDrawer: React.FC<ShoppingBagDrawerProps> = ({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed top-0 right-0 z-50 flex h-full w-full max-w-md flex-col border-l border-[#30251F]/16 bg-[#FBF9F5] text-[#30251F] shadow-2xl"
+            className="fixed top-0 right-0 z-50 flex h-[100dvh] w-full max-w-md flex-col border-l border-[#30251F]/16 bg-[#FBF9F5] text-[#30251F] shadow-2xl"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#30251F]/12 px-6 py-5">
-              <div className="flex items-center gap-2.5">
-                <ShoppingBag className="h-4 w-4 text-[#30251F]" />
-                <h2 className="t4-serif text-2xl font-normal text-[#30251F]">
+            <div className="flex items-center justify-between gap-3 border-b border-[#30251F]/12 px-5 py-4 sm:px-6 sm:py-5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <ShoppingBag className="h-4 w-4 shrink-0 text-[#30251F]" />
+                <h2 className="t4-serif truncate text-2xl font-normal text-[#30251F]">
                   Your Bag
                 </h2>
-                <span className="t4-tabular text-xs uppercase tracking-[0.16em] text-[#8E857C]">
+                <span className="t4-tabular shrink-0 text-xs uppercase tracking-[0.16em] text-[#8E857C]">
                   ({totalCount})
                 </span>
               </div>
@@ -76,7 +76,7 @@ export const ShoppingBagDrawer: React.FC<ShoppingBagDrawerProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close shopping bag"
-                className="p-1.5 text-[#554B43] transition-colors hover:text-[#30251F]"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center text-[#554B43] transition-colors hover:text-[#30251F]"
               >
                 <X className="h-4 w-4" />
               </button>

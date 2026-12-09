@@ -86,15 +86,15 @@ export const WorkspaceConversation: React.FC<WorkspaceConversationProps> = ({
               transition={{ duration: 0.24, ease: easeMinimal }}
               className="flex flex-col items-end"
             >
-              <div className="max-w-[92%] rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] px-4 py-3 text-[13.5px] leading-[1.55] text-[#181C19]">
+              <div className="max-w-[92%] rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-4 py-3 text-[13.5px] leading-[1.55] text-[var(--color-text-primary)]">
                 <p>{msg.content}</p>
                 {msg.attachmentName && (
-                  <span className="mt-2 inline-block rounded-md border border-[rgba(24,28,25,0.08)] bg-[#FFFFFF] px-2 py-0.5 text-[11.5px] text-[#576A5A]">
+                  <span className="mt-2 inline-block rounded-md border border-[var(--color-divider)] bg-[var(--color-surface-elevated)] px-2 py-0.5 text-[11.5px] text-[var(--color-accent)]">
                     Attached: {msg.attachmentName}
                   </span>
                 )}
               </div>
-              <span className="mt-1 px-1 text-[11px] text-[#778078]">
+              <span className="mt-1 px-1 text-[11px] text-[var(--color-text-muted)]">
                 {msg.timestamp}
               </span>
             </motion.div>
@@ -111,23 +111,23 @@ export const WorkspaceConversation: React.FC<WorkspaceConversationProps> = ({
           >
             {/* Mavly Assistant Identity + Response */}
             <div className="flex items-start gap-2.5">
-              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#DEE5DD]/65 text-[#576A5A]">
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-accent-tint)] text-[var(--color-accent)]">
                 <Sparkles className="h-3.5 w-3.5" strokeWidth={1.85} />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-[12.5px] font-semibold text-[#181C19]">
+                  <span className="text-[12.5px] font-semibold text-[var(--color-text-primary)]">
                     Mavly Assistant
                   </span>
-                  <span className="rounded bg-[#FAFAF8] px-1.5 py-0.5 text-[10.5px] font-medium text-[#778078] border border-[rgba(24,28,25,0.08)]">
+                  <span className="rounded border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-1.5 py-0.5 text-[10.5px] font-medium text-[var(--color-text-muted)]">
                     {msg.timestamp}
                   </span>
                 </div>
-                <p className="mt-1.5 text-[13.5px] leading-[1.6] text-[#424A43]">
+                <p className="mt-1.5 text-[13.5px] leading-[1.6] text-[var(--color-text-secondary)]">
                   {msg.content}
                 </p>
                 {msg.isDemoResponse && (
-                  <p className="mt-1.5 text-[11.5px] text-[#778078]">
+                  <p className="mt-1.5 text-[11.5px] text-[var(--color-text-muted)]">
                     Demo assistant reply · Live AI generation is not connected
                     in this frontend prototype.
                   </p>
@@ -137,18 +137,18 @@ export const WorkspaceConversation: React.FC<WorkspaceConversationProps> = ({
 
             {/* Embedded Visual Direction Cards (Initial Assistant Response) */}
             {msg.includesVisualDirection && (
-              <div className="space-y-3.5 pl-9">
+              <div className="space-y-3.5 pl-0 sm:pl-9">
                 {/* C. Color Palette Visualization */}
                 <section
                   aria-label="Color palette visualization"
-                  className="rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-3.5"
+                  className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-3.5"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div>
-                      <h3 className="text-[12.5px] font-semibold text-[#181C19]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="text-[12.5px] font-semibold text-[var(--color-text-primary)]">
                         Color Palette
                       </h3>
-                      <p className="text-[11.5px] text-[#778078]">
+                      <p className="text-[11.5px] text-[var(--color-text-muted)]">
                         {selectedPalette.name} · {currentPaletteIndex + 1} of{' '}
                         {COLOR_PALETTE_PRESETS.length}
                       </p>
@@ -159,7 +159,7 @@ export const WorkspaceConversation: React.FC<WorkspaceConversationProps> = ({
                         type="button"
                         onClick={() => handleCyclePalette(-1)}
                         aria-label="Previous color palette"
-                        className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] text-[#424A43] transition-colors duration-150 hover:border-[#576A5A]/50 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                        className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)] transition-colors duration-150 hover:border-[var(--color-accent)]/50 hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                       >
                         <ChevronLeft className="h-3.5 w-3.5" />
                       </button>
@@ -167,7 +167,7 @@ export const WorkspaceConversation: React.FC<WorkspaceConversationProps> = ({
                         type="button"
                         onClick={() => handleCyclePalette(1)}
                         aria-label="Next color palette"
-                        className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] text-[#424A43] transition-colors duration-150 hover:border-[#576A5A]/50 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                        className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)] transition-colors duration-150 hover:border-[var(--color-accent)]/50 hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                       >
                         <ChevronRight className="h-3.5 w-3.5" />
                       </button>
@@ -184,7 +184,7 @@ export const WorkspaceConversation: React.FC<WorkspaceConversationProps> = ({
                       transition={{ duration: 0.18, ease: easeMinimal }}
                       className="mt-3"
                     >
-                      <div className="flex h-10 w-full overflow-hidden rounded-lg border border-[rgba(24,28,25,0.10)]">
+                      <div className="flex h-10 w-full overflow-hidden rounded-lg border border-[var(--color-border)]">
                         {selectedPalette.swatches.map((swatch) => (
                           <div
                             key={`${selectedPalette.id}-bar-${swatch.label}`}
@@ -203,13 +203,13 @@ export const WorkspaceConversation: React.FC<WorkspaceConversationProps> = ({
                             className="min-w-0 text-center"
                           >
                             <div
-                              className="mx-auto h-6 w-full rounded-md border border-[rgba(24,28,25,0.12)]"
+                              className="mx-auto h-6 w-full rounded-md border border-[var(--color-border-strong)]"
                               style={{ backgroundColor: swatch.hex }}
                             />
-                            <p className="mt-1 truncate text-[10px] font-medium text-[#424A43]">
+                            <p className="mt-1 truncate text-[10px] font-medium text-[var(--color-text-secondary)]">
                               {swatch.label}
                             </p>
-                            <p className="truncate font-mono text-[9.5px] text-[#778078]">
+                            <p className="truncate font-mono text-[9.5px] text-[var(--color-text-muted)]">
                               {swatch.hex}
                             </p>
                           </div>
@@ -222,18 +222,18 @@ export const WorkspaceConversation: React.FC<WorkspaceConversationProps> = ({
                 {/* D. Site Structure Hierarchy */}
                 <section
                   aria-label="Site structure"
-                  className="rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-3.5"
+                  className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-3.5"
                 >
-                  <div className="flex items-center justify-between border-b border-[rgba(24,28,25,0.08)] pb-2.5">
-                    <h3 className="text-[12.5px] font-semibold text-[#181C19]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-divider)] pb-2.5">
+                    <h3 className="text-[12.5px] font-semibold text-[var(--color-text-primary)]">
                       Site Structure
                     </h3>
-                    <span className="text-[11px] text-[#778078]">
+                    <span className="text-[11px] text-[var(--color-text-muted)]">
                       4 pages · Preview
                     </span>
                   </div>
 
-                  <div className="mt-2 divide-y divide-[rgba(24,28,25,0.06)]">
+                  <div className="mt-2 divide-y divide-[var(--color-divider)]">
                     {SITE_STRUCTURE_NODES.map((node) => {
                       const isExpanded = Boolean(expandedPages[node.id]);
                       const isCurrentPage = activePreviewPage === node.id;
@@ -245,27 +245,27 @@ export const WorkspaceConversation: React.FC<WorkspaceConversationProps> = ({
                               type="button"
                               aria-expanded={isExpanded}
                               onClick={() => toggleNode(node.id)}
-                              className="flex flex-1 cursor-pointer items-center gap-2 rounded-md py-1 text-left text-[12.5px] font-medium text-[#181C19] transition-colors hover:text-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                              className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md py-1 text-left text-[12.5px] font-medium text-[var(--color-text-primary)] transition-colors hover:text-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                             >
                               {isExpanded ? (
-                                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#778078]" />
+                                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)]" />
                               ) : (
-                                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#778078]" />
+                                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)]" />
                               )}
                               <Folder
-                                className="h-3.5 w-3.5 shrink-0 text-[#576A5A]"
+                                className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent)]"
                                 strokeWidth={1.8}
                               />
-                              <span>{node.title}</span>
+                              <span className="truncate">{node.title}</span>
                             </button>
 
                             <button
                               type="button"
                               onClick={() => onSelectPreviewPage(node.id)}
-                              className={`cursor-pointer rounded px-2 py-0.5 text-[11px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+                              className={`cursor-pointer rounded px-2 py-0.5 text-[11px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                                 isCurrentPage
-                                  ? 'bg-[#DEE5DD] text-[#576A5A]'
-                                  : 'text-[#778078] hover:bg-[#FAFAF8] hover:text-[#181C19]'
+                                  ? 'bg-[var(--color-accent-tint)] text-[var(--color-accent)]'
+                                  : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)]'
                               }`}
                             >
                               {isCurrentPage ? 'Viewing' : 'Preview'}
@@ -292,10 +292,10 @@ export const WorkspaceConversation: React.FC<WorkspaceConversationProps> = ({
                                 {node.sections.map((sectionName) => (
                                   <li
                                     key={sectionName}
-                                    className="flex items-center gap-2 py-0.5 text-[12px] text-[#424A43]"
+                                    className="flex items-center gap-2 py-0.5 text-[12px] text-[var(--color-text-secondary)]"
                                   >
                                     <FileText
-                                      className="h-3 w-3 shrink-0 text-[#778078]"
+                                      className="h-3 w-3 shrink-0 text-[var(--color-text-muted)]"
                                       strokeWidth={1.75}
                                     />
                                     <span>{sectionName}</span>

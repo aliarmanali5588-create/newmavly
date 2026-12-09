@@ -98,15 +98,15 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
   return (
     <div
       ref={menuContainerRef}
-      className="mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
+      className="mx-auto w-full max-w-[1120px] px-4 pb-14 pt-6 sm:px-8 sm:pb-16 sm:pt-10"
     >
       {/* Page Header + Search Bar */}
-      <div className="flex flex-col justify-between gap-5 border-b border-[rgba(24,28,25,0.08)] pb-6 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-5 border-b border-[var(--color-divider)] pb-6 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-[24px] font-semibold leading-[1.15] tracking-[-0.025em] text-[#181C19] sm:text-[28px]">
+          <h1 className="text-[24px] font-semibold leading-[1.15] tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[28px]">
             All Websites
           </h1>
-          <p className="mt-1.5 text-[14.5px] text-[#424A43]">
+          <p className="mt-1.5 text-[14.5px] text-[var(--color-text-secondary)]">
             Manage and access your websites in one place.
           </p>
         </div>
@@ -114,7 +114,7 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
         {/* Local Search Input */}
         <div className="relative w-full sm:w-[290px]">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#778078]"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-muted)]"
             strokeWidth={1.8}
           />
           <input
@@ -123,14 +123,14 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search websites..."
             aria-label="Search websites"
-            className="h-10 w-full rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] pl-9 pr-9 text-[13.5px] text-[#181C19] placeholder:text-[#778078] transition-colors duration-150 focus:border-[#576A5A] focus:outline-none"
+            className="h-10 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] pl-9 pr-9 text-[13.5px] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] transition-colors duration-150 focus:border-[var(--color-accent)] focus:outline-none"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-[#778078] transition-colors hover:bg-[#DEE5DD]/50 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+              className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -140,7 +140,7 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
 
       {/* Highlight Indicator when opened from Sidebar Recent Websites */}
       {highlightedProject && (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#576A5A]/30 bg-[#DEE5DD]/35 px-4 py-2.5 text-[13px] text-[#181C19]">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--color-accent)]/30 bg-[var(--color-accent-tint-soft)] px-4 py-2.5 text-[13px] text-[var(--color-text-primary)]">
           <span>
             Highlighted from Recent Websites:{' '}
             <strong className="font-semibold">{highlightedProject.name}</strong>
@@ -148,7 +148,7 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
           <button
             type="button"
             onClick={onClearHighlight}
-            className="cursor-pointer font-medium text-[#576A5A] transition-colors hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+            className="cursor-pointer font-medium text-[var(--color-accent)] transition-colors hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
           >
             Clear highlight
           </button>
@@ -161,15 +161,15 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
           initial={shouldReduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.3, ease: easeMinimal }}
-          className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-6 py-16 text-center"
+          className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-16 text-center"
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] text-[#576A5A]">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-accent)]">
             <FolderOpen className="h-5 w-5" strokeWidth={1.75} />
           </span>
-          <h2 className="mt-4 text-[18px] font-semibold tracking-[-0.02em] text-[#181C19]">
+          <h2 className="mt-4 text-[18px] font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]">
             No websites yet.
           </h2>
-          <p className="mt-1.5 max-w-[38ch] text-[14px] leading-[1.55] text-[#778078]">
+          <p className="mt-1.5 max-w-[38ch] text-[14px] leading-[1.55] text-[var(--color-text-muted)]">
             Start with an idea or choose a template to create your first
             website.
           </p>
@@ -192,12 +192,12 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
           initial={shouldReduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.25, ease: easeMinimal }}
-          className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-6 py-14 text-center"
+          className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-14 text-center"
         >
-          <h2 className="text-[16px] font-semibold text-[#181C19]">
+          <h2 className="text-[16px] font-semibold text-[var(--color-text-primary)]">
             No websites match &ldquo;{searchQuery}&rdquo;.
           </h2>
-          <p className="mt-1 text-[13.5px] text-[#778078]">
+          <p className="mt-1 text-[13.5px] text-[var(--color-text-muted)]">
             Try a different project name or clear your search filter.
           </p>
           <div className="mt-5">
@@ -231,10 +231,10 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
                     delay: Math.min(index * 0.03, 0.15),
                     ease: easeMinimal,
                   }}
-                  className={`relative flex flex-col rounded-xl border bg-[#FFFFFF] transition-colors duration-200 ${
+                  className={`relative flex flex-col rounded-xl border bg-[var(--color-surface)] transition-colors duration-200 ${
                     isHighlighted
-                      ? 'border-[#576A5A] shadow-[0_0_22px_rgba(87,106,90,0.12)]'
-                      : 'border-[rgba(24,28,25,0.10)] hover:border-[#576A5A]/50 hover:shadow-[0_0_18px_rgba(87,106,90,0.06)]'
+                      ? 'border-[var(--color-accent)] shadow-[0_0_22px_rgba(87,106,90,0.14)]'
+                      : 'border-[var(--color-border)] hover:border-[var(--color-accent)]/50 hover:shadow-[var(--color-shadow-card)]'
                   }`}
                 >
                   {/* Website Thumbnail */}
@@ -242,14 +242,14 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
                     type="button"
                     onClick={() => onOpenWebsite?.(project.id)}
                     aria-label={`Open ${project.name} in workspace`}
-                    className="group/thumb relative h-[164px] w-full cursor-pointer overflow-hidden rounded-t-[11px] border-b border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                    className="group/thumb relative h-[164px] w-full cursor-pointer overflow-hidden rounded-t-[11px] border-b border-[var(--color-divider)] bg-[var(--color-background)] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                   >
                     <WebsiteMiniatureThumbnail
                       kind={project.templateKind}
                       title={project.name}
                     />
-                    <div className="absolute inset-0 flex items-center justify-center bg-[#181C19]/0 transition-colors group-hover/thumb:bg-[#181C19]/10">
-                      <span className="rounded-lg border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF]/90 px-3 py-1.5 text-[12px] font-medium text-[#181C19] opacity-0 shadow-sm transition-opacity group-hover/thumb:opacity-100">
+                    <div className="hidden md:flex absolute inset-0 items-center justify-center bg-[#181C19]/0 transition-colors group-hover/thumb:bg-[#181C19]/15 [@media(hover:none)]:hidden">
+                      <span className="rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)]/95 px-3 py-1.5 text-[12px] font-medium text-[var(--color-text-primary)] opacity-0 shadow-sm transition-opacity group-hover/thumb:opacity-100">
                         Open Workspace →
                       </span>
                     </div>
@@ -277,12 +277,12 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
                               }
                             }}
                             aria-label="Rename project"
-                            className="h-7 min-w-0 flex-1 rounded-md border border-[#576A5A] bg-[#FAFAF8] px-2 text-[13.5px] font-medium text-[#181C19] focus:outline-none"
+                            className="h-7 min-w-0 flex-1 rounded-md border border-[var(--color-accent)] bg-[var(--color-background)] px-2 text-[13.5px] font-medium text-[var(--color-text-primary)] focus:outline-none"
                           />
                           <button
                             type="submit"
                             aria-label="Save name"
-                            className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md bg-[#576A5A] text-[#FFFFFF] transition-colors hover:bg-[#4C5E4F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                            className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md bg-[var(--color-accent)] text-[var(--color-accent-contrast)] transition-colors hover:bg-[var(--color-accent-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                           >
                             <Check className="h-3.5 w-3.5" />
                           </button>
@@ -290,7 +290,7 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
                             type="button"
                             onClick={() => setRenamingId(null)}
                             aria-label="Cancel rename"
-                            className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] text-[#778078] transition-colors hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                            className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                           >
                             <X className="h-3.5 w-3.5" />
                           </button>
@@ -299,13 +299,13 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
                         <button
                           type="button"
                           onClick={() => onOpenWebsite?.(project.id)}
-                          className="block max-w-full cursor-pointer truncate text-left text-[15px] font-semibold tracking-[-0.015em] text-[#181C19] hover:text-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                          className="block max-w-full cursor-pointer truncate text-left text-[15px] font-semibold tracking-[-0.015em] text-[var(--color-text-primary)] hover:text-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                         >
                           {project.name}
                         </button>
                       )}
 
-                      <p className="mt-1 truncate text-[12px] text-[#778078]">
+                      <p className="mt-1 truncate text-[12px] text-[var(--color-text-muted)]">
                         {project.category} · {project.updatedLabel}
                       </p>
                     </div>
@@ -325,7 +325,7 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
                             prev === project.id ? null : project.id
                           )
                         }
-                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#778078] transition-colors duration-150 hover:bg-[#DEE5DD]/45 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--color-text-muted)] transition-colors duration-150 hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                       >
                         <MoreHorizontal className="h-4 w-4" />
                       </button>
@@ -341,7 +341,7 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
                               shouldReduceMotion ? undefined : { opacity: 0 }
                             }
                             transition={{ duration: 0.14, ease: easeMinimal }}
-                            className="absolute right-0 top-full z-30 mt-1.5 w-44 rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-1 shadow-[0_12px_28px_-14px_rgba(24,28,25,0.16)]"
+                            className="absolute right-0 top-full z-30 mt-1.5 w-44 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-1 shadow-[var(--color-shadow-popover)]"
                           >
                             <button
                               type="button"
@@ -350,19 +350,19 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
                                 setOpenMenuId(null);
                                 onOpenWebsite?.(project.id);
                               }}
-                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-medium text-[#181C19] transition-colors hover:bg-[#DEE5DD]/45 focus:outline-none focus-visible:bg-[#DEE5DD]/55"
+                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-medium text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-accent-tint-soft)] focus:outline-none focus-visible:bg-[var(--color-accent-tint)]"
                             >
-                              <FolderOpen className="h-3.5 w-3.5 text-[#576A5A]" />
+                              <FolderOpen className="h-3.5 w-3.5 text-[var(--color-accent)]" />
                               <span>Open Workspace</span>
                             </button>
-                            <div className="my-1 border-t border-[rgba(24,28,25,0.08)]" />
+                            <div className="my-1 border-t border-[var(--color-divider)]" />
                             <button
                               type="button"
                               role="menuitem"
                               onClick={() => startRename(project)}
-                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-medium text-[#424A43] transition-colors hover:bg-[#DEE5DD]/45 hover:text-[#181C19] focus:outline-none focus-visible:bg-[#DEE5DD]/55"
+                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-medium text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:bg-[var(--color-accent-tint)]"
                             >
-                              <Pencil className="h-3.5 w-3.5 text-[#778078]" />
+                              <Pencil className="h-3.5 w-3.5 text-[var(--color-text-muted)]" />
                               <span>Rename</span>
                             </button>
                             <button
@@ -372,12 +372,12 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
                                 setOpenMenuId(null);
                                 onDuplicateWebsite(project.id);
                               }}
-                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-medium text-[#424A43] transition-colors hover:bg-[#DEE5DD]/45 hover:text-[#181C19] focus:outline-none focus-visible:bg-[#DEE5DD]/55"
+                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-medium text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:bg-[var(--color-accent-tint)]"
                             >
-                              <Copy className="h-3.5 w-3.5 text-[#778078]" />
+                              <Copy className="h-3.5 w-3.5 text-[var(--color-text-muted)]" />
                               <span>Duplicate</span>
                             </button>
-                            <div className="my-1 border-t border-[rgba(24,28,25,0.08)]" />
+                            <div className="my-1 border-t border-[var(--color-divider)]" />
                             <button
                               type="button"
                               role="menuitem"
@@ -385,9 +385,9 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
                                 setOpenMenuId(null);
                                 onArchiveWebsite(project.id);
                               }}
-                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-medium text-[#424A43] transition-colors hover:bg-[#DEE5DD]/45 hover:text-[#181C19] focus:outline-none focus-visible:bg-[#DEE5DD]/55"
+                              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-medium text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:bg-[var(--color-accent-tint)]"
                             >
-                              <Archive className="h-3.5 w-3.5 text-[#778078]" />
+                              <Archive className="h-3.5 w-3.5 text-[var(--color-text-muted)]" />
                               <span>Archive</span>
                             </button>
                           </motion.div>

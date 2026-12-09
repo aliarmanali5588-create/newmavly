@@ -31,7 +31,7 @@ export const MavlyLogo: React.FC<MavlyLogoProps> = ({
       }}
       draggable={false}
       onDragStart={(e) => e.preventDefault()}
-      className={`group inline-flex select-none items-center whitespace-nowrap shrink-0 rounded-md transition-opacity duration-150 hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] focus-visible:ring-offset-4 focus-visible:ring-offset-[#FAFAF8] ${className}`}
+      className={`group inline-flex select-none items-center whitespace-nowrap shrink-0 rounded-md transition-opacity duration-150 hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--color-background)] ${className}`}
       aria-label="Mavly homepage"
     >
       <img

@@ -335,8 +335,8 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
       aria-labelledby="pricing-section-heading"
       className={
         isDashboard
-          ? 'w-full bg-transparent px-5 py-12 sm:px-8 sm:py-16'
-          : 'w-full scroll-mt-[76px] border-t border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] px-6 py-24 sm:px-10 sm:py-32'
+          ? 'w-full bg-transparent px-4 py-10 sm:px-8 sm:py-16'
+          : 'w-full scroll-mt-[68px] sm:scroll-mt-[76px] border-t border-[var(--color-border)] bg-[var(--color-background)] px-4 py-16 sm:px-10 sm:py-32'
       }
     >
       <div className="mx-auto max-w-[1220px]">
@@ -348,16 +348,16 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
           transition={{ duration: 0.5, ease: easeMinimal }}
           className="mx-auto max-w-[580px] text-center"
         >
-          <p className="text-[12px] font-medium tracking-[0.08em] uppercase text-[#576A5A]">
+          <p className="text-[12px] font-medium tracking-[0.08em] uppercase text-[var(--color-accent)]">
             SIMPLE, TRANSPARENT PRICING
           </p>
           <h2
             id="pricing-section-heading"
-            className="mt-3 text-[clamp(1.85rem,3.4vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.028em] text-[#181C19]"
+            className="mt-3 text-[clamp(1.68rem,3.4vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.028em] text-[var(--color-text-primary)]"
           >
             Plans that grow with your ideas.
           </h2>
-          <p className="mt-4 text-[16px] leading-[1.6] text-[#424A43] sm:text-[17px]">
+          <p className="mt-4 text-[16px] leading-[1.6] text-[var(--color-text-secondary)] sm:text-[17px]">
             Start small, build bigger, and choose the plan that fits your
             ambitions.
           </p>
@@ -374,14 +374,16 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
           <div
             role="group"
             aria-label="Billing cycle"
-            className="inline-flex items-center rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#DEE5DD]/55 p-1"
+            className="inline-flex max-w-full flex-wrap items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-accent-tint)] p-1"
           >
             <button
               type="button"
               aria-pressed={!isYearly}
               onClick={() => setBilling('monthly')}
-              className={`relative cursor-pointer rounded-lg px-5 py-2 text-[13.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/30 ${
-                !isYearly ? 'text-[#576A5A]' : 'text-[#181C19]'
+              className={`relative cursor-pointer rounded-lg px-3.5 py-2 text-[13.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/30 sm:px-5 ${
+                !isYearly
+                  ? 'text-[var(--color-accent)]'
+                  : 'text-[var(--color-text-primary)]'
               }`}
             >
               {!isYearly && (
@@ -392,7 +394,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                       ? { duration: 0 }
                       : { duration: 0.24, ease: easeMinimal }
                   }
-                  className="absolute inset-0 z-0 rounded-lg border border-[rgba(24,28,25,0.08)] bg-[#FFFFFF]"
+                  className="absolute inset-0 z-0 rounded-lg border border-[var(--color-divider)] bg-[var(--color-surface-elevated)]"
                 />
               )}
               <span className="relative z-10">Monthly</span>
@@ -402,8 +404,10 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
               type="button"
               aria-pressed={isYearly}
               onClick={() => setBilling('yearly')}
-              className={`relative inline-flex cursor-pointer items-center gap-2 rounded-lg px-5 py-2 text-[13.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/30 ${
-                isYearly ? 'text-[#576A5A]' : 'text-[#181C19]'
+              className={`relative inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-[13.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/30 sm:gap-2 sm:px-5 ${
+                isYearly
+                  ? 'text-[var(--color-accent)]'
+                  : 'text-[var(--color-text-primary)]'
               }`}
             >
               {isYearly && (
@@ -414,11 +418,11 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                       ? { duration: 0 }
                       : { duration: 0.24, ease: easeMinimal }
                   }
-                  className="absolute inset-0 z-0 rounded-lg border border-[rgba(24,28,25,0.08)] bg-[#FFFFFF]"
+                  className="absolute inset-0 z-0 rounded-lg border border-[var(--color-divider)] bg-[var(--color-surface-elevated)]"
                 />
               )}
               <span className="relative z-10">Yearly</span>
-              <span className="relative z-10 rounded-md bg-[#DEE5DD] px-2 py-0.5 text-[11px] font-medium text-[#576A5A]">
+              <span className="relative z-10 rounded-md bg-[var(--color-accent-tint)] px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-[var(--color-accent)]">
                 Save 20%
               </span>
             </button>
@@ -441,41 +445,31 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                   delay: 0.06 + index * 0.06,
                   ease: easeMinimal,
                 }}
-                whileHover={
-                  shouldReduceMotion
-                    ? undefined
-                    : {
-                        borderColor: plan.highlighted
-                          ? '#576A5A'
-                          : 'rgba(87, 106, 90, 0.45)',
-                        boxShadow: '0 0 22px rgba(87, 106, 90, 0.07)',
-                      }
-                }
-                className={`flex flex-col justify-between rounded-2xl border bg-[#FFFFFF] p-6 transition-colors duration-200 sm:p-7 ${
+                className={`flex flex-col justify-between rounded-2xl border bg-[var(--color-surface)] p-6 transition-colors duration-200 shadow-[var(--color-shadow-card)] sm:p-7 ${
                   plan.highlighted
-                    ? 'border-[#576A5A]/65 shadow-[0_12px_30px_-20px_rgba(87,106,90,0.22)]'
-                    : 'border-[rgba(24,28,25,0.10)] shadow-[0_6px_22px_-18px_rgba(24,28,25,0.08)]'
+                    ? 'border-[var(--color-accent)]/65 hover:border-[var(--color-accent)]'
+                    : 'border-[var(--color-border)] hover:border-[var(--color-accent)]/55'
                 }`}
               >
                 <div>
                   {/* Plan Header */}
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#181C19]">
+                    <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]">
                       {plan.name}
                     </h3>
                     {plan.highlighted && (
-                      <span className="text-[12px] font-medium text-[#576A5A]">
+                      <span className="text-[12px] font-medium text-[var(--color-accent)]">
                         Recommended
                       </span>
                     )}
                   </div>
 
-                  <p className="mt-2 min-h-[42px] text-[13.5px] leading-[1.55] text-[#778078]">
+                  <p className="mt-2 min-h-[42px] text-[13.5px] leading-[1.55] text-[var(--color-text-muted)]">
                     {plan.tagline}
                   </p>
 
                   {/* Fixed-Height Price Block (Prevents Layout Shift) */}
-                  <div className="mt-6 min-h-[86px] border-b border-[rgba(24,28,25,0.08)] pb-6">
+                  <div className="mt-6 min-h-[86px] border-b border-[var(--color-divider)] pb-6">
                     {isCustom ? (
                       <AnimatePresence mode="wait">
                         <motion.div
@@ -485,12 +479,12 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                           exit={shouldReduceMotion ? undefined : { opacity: 0 }}
                           transition={{ duration: 0.18, ease: easeMinimal }}
                         >
-                          <div className="text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-[#181C19]">
+                          <div className="text-[28px] font-semibold leading-[1.15] tracking-[-0.025em] text-[var(--color-text-primary)]">
                             {isYearly
                               ? plan.customYearlyLabel
                               : plan.customMonthlyLabel}
                           </div>
-                          <p className="mt-2 text-[12.5px] text-[#778078]">
+                          <p className="mt-2 text-[12.5px] text-[var(--color-text-muted)]">
                             Discuss custom requirements
                           </p>
                         </motion.div>
@@ -498,7 +492,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                     ) : (
                       <div>
                         <div className="flex items-baseline gap-2 tabular-nums">
-                          <span className="text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] text-[#181C19]">
+                          <span className="text-[32px] font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--color-text-primary)]">
                             <OdometerPrice
                               price={
                                 isYearly
@@ -509,7 +503,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                               reducedMotion={Boolean(shouldReduceMotion)}
                             />
                           </span>
-                          <span className="text-[14px] text-[#778078]">
+                          <span className="text-[14px] text-[var(--color-text-muted)]">
                             / month
                           </span>
                           <AnimatePresence initial={false}>
@@ -529,7 +523,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                                   duration: 0.2,
                                   ease: easeMinimal,
                                 }}
-                                className="ml-1 text-[13px] text-[#778078] line-through"
+                                className="ml-1 text-[13px] text-[var(--color-text-muted)] line-through"
                               >
                                 {plan.monthlyPrice}
                               </motion.span>
@@ -548,19 +542,19 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                               shouldReduceMotion ? undefined : { opacity: 0 }
                             }
                             transition={{ duration: 0.18, ease: easeMinimal }}
-                            className="mt-2 flex items-center justify-between gap-2 text-[12.5px] tabular-nums"
+                            className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12.5px] tabular-nums"
                           >
                             {isYearly ? (
                               <>
-                                <span className="text-[#424A43]">
+                                <span className="text-[var(--color-text-secondary)]">
                                   Billed {plan.yearlyAnnualTotal} annually
                                 </span>
-                                <span className="font-medium text-[#576A5A]">
+                                <span className="font-medium text-[var(--color-accent)]">
                                   Save 20%
                                 </span>
                               </>
                             ) : (
-                              <span className="text-[#778078]">
+                              <span className="text-[var(--color-text-muted)]">
                                 Billed monthly in USD
                               </span>
                             )}
@@ -575,10 +569,10 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                     {plan.features.map((feature) => (
                       <li
                         key={feature}
-                        className="flex items-start gap-2.5 text-[13.5px] leading-[1.5] text-[#424A43]"
+                        className="flex items-start gap-2.5 text-[13.5px] leading-[1.5] text-[var(--color-text-secondary)]"
                       >
                         <Check
-                          className="mt-0.5 h-4 w-4 shrink-0 text-[#576A5A]"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-accent)]"
                           strokeWidth={2}
                         />
                         <span>{feature}</span>

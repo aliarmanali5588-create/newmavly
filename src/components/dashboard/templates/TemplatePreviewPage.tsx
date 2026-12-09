@@ -40,15 +40,15 @@ export const TemplatePreviewPage: React.FC<TemplatePreviewPageProps> = ({
 
   if (!template || !LazyTemplateComponent) {
     return (
-      <div className="flex h-dvh flex-col items-center justify-center bg-[#FAFAF8] p-8 text-center">
-        <h2 className="text-2xl font-bold text-[#181C19]">Template not found</h2>
-        <p className="mt-2 text-sm text-[#778078]">
+      <div className="flex h-dvh flex-col items-center justify-center bg-[var(--color-background)] p-8 text-center">
+        <h2 className="text-2xl font-bold text-[var(--color-text-primary)]">Template not found</h2>
+        <p className="mt-2 text-sm text-[var(--color-text-muted)]">
           The requested template ID does not exist in the registry.
         </p>
         <button
           type="button"
           onClick={onBack}
-          className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#576A5A] px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#4C5E4F]"
+          className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[var(--color-accent)] px-5 py-2.5 text-xs font-medium text-[var(--color-accent-contrast)] transition-colors hover:bg-[var(--color-accent-hover)]"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Back to Templates</span>
@@ -58,42 +58,43 @@ export const TemplatePreviewPage: React.FC<TemplatePreviewPageProps> = ({
   }
 
   return (
-    <div className="flex h-dvh min-h-0 w-full flex-col bg-[#FAFAF8]">
+    <div className="flex h-dvh min-h-0 w-full flex-col bg-[var(--color-background)]">
       {/* Minimal Compact Mavly Preview Toolbar */}
-      <header className="z-30 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
+      <header className="z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-[var(--color-border)] bg-[var(--color-surface)] px-3 sm:gap-3 sm:px-6">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[rgba(24,28,25,0.12)] bg-[#FAFAF8] px-3 text-[12.5px] font-medium text-[#181C19] transition-colors duration-150 hover:border-[#576A5A]/50 hover:bg-[#DEE5DD]/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+            className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-background)] px-2.5 text-[12.5px] font-medium text-[var(--color-text-primary)] transition-colors duration-150 hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-accent-tint-soft)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] sm:px-3"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Templates</span>
+            <span className="hidden md:inline">Back to Templates</span>
+            <span className="md:hidden">Back</span>
           </button>
 
-          <div className="h-4 w-[1px] shrink-0 bg-[rgba(24,28,25,0.12)]" />
+          <div className="hidden h-4 w-[1px] shrink-0 bg-[var(--color-border-strong)] min-[360px]:block" />
 
-          <div className="flex min-w-0 items-center gap-2.5">
-            <h1 className="truncate text-[14px] font-semibold text-[#181C19]">
+          <div className="flex min-w-0 items-center gap-2">
+            <h1 className="truncate text-[13px] font-semibold text-[var(--color-text-primary)] sm:text-[14px]">
               {template.name}
             </h1>
-            <span className="hidden text-[12px] text-[#778078] sm:inline">
+            <span className="hidden shrink-0 text-[12px] text-[var(--color-text-muted)] sm:inline">
               · {template.category}
             </span>
           </div>
         </div>
 
         {/* Desktop / Mobile Switcher + Use Template */}
-        <div className="flex shrink-0 items-center gap-2.5">
-          <div className="flex items-center gap-1 rounded-lg border border-[rgba(24,28,25,0.12)] bg-[#FAFAF8] p-0.5">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+          <div className="flex items-center gap-0.5 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-background)] p-0.5 sm:gap-1">
             <button
               type="button"
               onClick={() => setDeviceMode('desktop')}
               aria-pressed={deviceMode === 'desktop'}
-              className={`flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[12px] font-medium transition-colors duration-150 ${
+              className={`flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[12px] font-medium transition-colors duration-150 sm:px-2.5 ${
                 deviceMode === 'desktop'
-                  ? 'bg-[#576A5A] text-white'
-                  : 'text-[#778078] hover:text-[#181C19]'
+                  ? 'bg-[var(--color-accent)] text-[var(--color-accent-contrast)]'
+                  : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
               }`}
             >
               <Monitor className="h-3.5 w-3.5" />
@@ -103,10 +104,10 @@ export const TemplatePreviewPage: React.FC<TemplatePreviewPageProps> = ({
               type="button"
               onClick={() => setDeviceMode('mobile')}
               aria-pressed={deviceMode === 'mobile'}
-              className={`flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[12px] font-medium transition-colors duration-150 ${
+              className={`flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2 text-[12px] font-medium transition-colors duration-150 sm:px-2.5 ${
                 deviceMode === 'mobile'
-                  ? 'bg-[#576A5A] text-white'
-                  : 'text-[#778078] hover:text-[#181C19]'
+                  ? 'bg-[var(--color-accent)] text-[var(--color-accent-contrast)]'
+                  : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
               }`}
             >
               <Smartphone className="h-3.5 w-3.5" />
@@ -117,7 +118,7 @@ export const TemplatePreviewPage: React.FC<TemplatePreviewPageProps> = ({
           <button
             type="button"
             onClick={() => setUseNoticeOpen((prev) => !prev)}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-[#576A5A] px-3 text-[12px] font-medium text-white transition-colors duration-150 hover:bg-[#4C5E4F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--color-accent)] px-3 text-[12px] font-medium text-[var(--color-accent-contrast)] transition-colors duration-150 hover:bg-[var(--color-accent-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Use Template</span>
@@ -130,11 +131,11 @@ export const TemplatePreviewPage: React.FC<TemplatePreviewPageProps> = ({
       {useNoticeOpen && (
         <div
           role="status"
-          className="border-b border-[#576A5A]/25 bg-[#DEE5DD]/55 px-4 py-2 sm:px-6"
+          className="border-b border-[var(--color-accent)]/25 bg-[var(--color-accent-tint)] px-4 py-2 sm:px-6"
         >
-          <div className="flex items-center justify-between gap-4 text-[12.5px] text-[#181C19]">
+          <div className="flex items-center justify-between gap-4 text-[12.5px] text-[var(--color-text-primary)]">
             <div className="flex items-center gap-2">
-              <Check className="h-4 w-4 shrink-0 text-[#576A5A]" />
+              <Check className="h-4 w-4 shrink-0 text-[var(--color-accent)]" />
               <span>
                 <strong>{template.name}</strong> ({template.category}) is ready in the template registry. Project generation integration will be enabled in the next phase.
               </span>
@@ -143,7 +144,7 @@ export const TemplatePreviewPage: React.FC<TemplatePreviewPageProps> = ({
               type="button"
               onClick={() => setUseNoticeOpen(false)}
               aria-label="Dismiss notice"
-              className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-[#424A43] hover:text-[#181C19]"
+              className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -151,18 +152,18 @@ export const TemplatePreviewPage: React.FC<TemplatePreviewPageProps> = ({
         </div>
       )}
 
-      {/* Full-Viewport Live Website Preview (Desktop edge-to-edge, Mobile centered frame) */}
+      {/* Full-Viewport Live Website Preview (Desktop edge-to-edge, Mobile edge-to-edge on small screens, centered frame on sm+) */}
       <div
         className={`flex flex-1 min-h-0 justify-center overflow-hidden ${
           deviceMode === 'mobile'
-            ? 'items-center bg-[#181C19]/[0.06] p-4 sm:p-6'
+            ? 'items-center bg-[var(--color-surface-muted)] p-0 sm:p-6'
             : 'items-stretch bg-white p-0'
         }`}
       >
         <div
-          className={`w-full overflow-hidden bg-white transition-[max-width,border-radius] duration-300 ${
+          className={`w-full overflow-hidden bg-white text-[#181C19] transition-[max-width,border-radius] duration-300 ${
             deviceMode === 'mobile'
-              ? 'mx-auto h-[780px] max-h-full max-w-[390px] rounded-[34px] border-[10px] border-[#181C19] shadow-xl'
+              ? 'mx-auto h-full max-w-[390px] sm:h-[780px] sm:max-h-full sm:rounded-[34px] sm:border-[10px] sm:border-[#181C19] sm:ring-1 sm:ring-[var(--color-border-strong)] sm:shadow-xl'
               : 'h-full max-w-full'
           }`}
         >

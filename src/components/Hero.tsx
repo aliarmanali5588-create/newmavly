@@ -86,8 +86,8 @@ const TypewriterPhrase: React.FC = () => {
           {LONGEST_PHRASE}
         </span>
         <span className="col-start-1 row-start-1 whitespace-nowrap">
-          <span className="text-[#576A5A]">{HEADLINE_KEYWORDS[0]}</span>
-          <span className="text-[#181C19]">{SUFFIX_TEXT}</span>
+          <span className="text-[var(--color-accent)]">{HEADLINE_KEYWORDS[0]}</span>
+          <span className="text-[var(--color-text-primary)]">{SUFFIX_TEXT}</span>
         </span>
       </span>
     );
@@ -106,8 +106,8 @@ const TypewriterPhrase: React.FC = () => {
         {LONGEST_PHRASE}
       </span>
       <span className="col-start-1 row-start-1 whitespace-nowrap">
-        <span className="text-[#576A5A]">{keywordPart}</span>
-        <span className="text-[#181C19]">{suffixPart}</span>
+        <span className="text-[var(--color-accent)]">{keywordPart}</span>
+        <span className="text-[var(--color-text-primary)]">{suffixPart}</span>
         <motion.span
           animate={{ opacity: [1, 1, 0, 0] }}
           transition={{
@@ -116,7 +116,7 @@ const TypewriterPhrase: React.FC = () => {
             times: [0, 0.49, 0.5, 1],
             ease: 'linear',
           }}
-          className="ml-[2px] inline-block h-[0.82em] w-[2px] translate-y-[0.06em] rounded-[1px] bg-[#576A5A]"
+          className="ml-[2px] inline-block h-[0.82em] w-[2px] translate-y-[0.06em] rounded-[1px] bg-[var(--color-accent)]"
         />
       </span>
     </span>
@@ -132,14 +132,17 @@ export const HomeBannerBackground: React.FC = () => (
       src={homeBannerUrl}
       alt=""
       decoding="async"
-      className="h-full w-full scale-[1.01] object-cover object-center blur-[0.5px]"
+      className="mavly-banner-img h-full w-full scale-[1.01] object-cover object-center blur-[0.5px]"
     />
-    <div className="absolute inset-0 bg-[#FAFAF8]/70" />
+    <div
+      className="absolute inset-0"
+      style={{ backgroundColor: 'var(--color-banner-overlay)' }}
+    />
     <div
       className="absolute inset-x-0 bottom-0 h-28"
       style={{
         background:
-          'linear-gradient(to bottom, rgba(250, 250, 248, 0) 0%, #FAFAF8 100%)',
+          'linear-gradient(to bottom, transparent 0%, var(--color-background) 100%)',
       }}
     />
   </div>
@@ -152,7 +155,7 @@ export const Hero: React.FC<HeroProps> = ({
   onNavigateToLogin,
 }) => {
   return (
-    <main className="relative flex min-h-[calc(100vh-76px)] w-full flex-col items-center justify-center overflow-hidden px-6 pt-16 pb-24 sm:px-10 sm:pt-20 sm:pb-28">
+    <main className="relative flex min-h-[calc(100dvh-68px)] sm:min-h-[calc(100dvh-76px)] w-full flex-col items-center justify-center overflow-hidden px-4 pt-12 pb-16 sm:px-10 sm:pt-20 sm:pb-28">
       {/* Subtle Atmospheric Hero Banner */}
       <HomeBannerBackground />
 
@@ -163,7 +166,7 @@ export const Hero: React.FC<HeroProps> = ({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.48, delay: 0.06, ease: easeMinimal }}
           aria-label="Build Beautiful Websites."
-          className="text-[clamp(1.75rem,4.3vw,3.75rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-[#181C19]"
+          className="max-w-full text-[clamp(1.42rem,4.3vw,3.75rem)] font-semibold leading-[1.12] tracking-[-0.03em] text-[var(--color-text-primary)]"
         >
           <span className="block sm:inline">Build </span>
           <TypewriterPhrase />

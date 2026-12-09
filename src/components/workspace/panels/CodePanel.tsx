@@ -22,13 +22,13 @@ function renderHighlightedLine(line: string, language: 'tsx' | 'css') {
       return (
         <>
           <span>{propMatch[1]}</span>
-          <span className="text-[#576A5A]">{propMatch[2]}</span>
-          <span className="text-[#778078]">{propMatch[3]}</span>
-          <span className="text-[#181C19]">{propMatch[4]}</span>
+          <span className="text-[var(--color-accent)]">{propMatch[2]}</span>
+          <span className="text-[var(--color-text-muted)]">{propMatch[3]}</span>
+          <span className="text-[var(--color-text-primary)]">{propMatch[4]}</span>
         </>
       );
     }
-    return <span className="text-[#424A43]">{line}</span>;
+    return <span className="text-[var(--color-text-secondary)]">{line}</span>;
   }
 
   // Lightweight deterministic JSX/TS token styling without HTML injection
@@ -44,27 +44,27 @@ function renderHighlightedLine(line: string, language: 'tsx' | 'css') {
       )
     ) {
       return (
-        <span key={idx} className="font-medium text-[#576A5A]">
+        <span key={idx} className="font-medium text-[var(--color-accent)]">
           {token}
         </span>
       );
     }
     if (/^(['"]).*\1$/.test(token)) {
       return (
-        <span key={idx} className="text-[#3C5240]">
+        <span key={idx} className="text-[var(--color-accent-hover)]">
           {token}
         </span>
       );
     }
     if (/^(<\/?[A-Za-z0-9.]+|\/>|>)$/.test(token)) {
       return (
-        <span key={idx} className="text-[#181C19] font-medium">
+        <span key={idx} className="font-medium text-[var(--color-text-primary)]">
           {token}
         </span>
       );
     }
     return (
-      <span key={idx} className="text-[#424A43]">
+      <span key={idx} className="text-[var(--color-text-secondary)]">
         {token}
       </span>
     );
@@ -125,27 +125,27 @@ export const CodePanel: React.FC = () => {
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[#181C19]">
+          <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]">
             Code
           </h1>
-          <p className="mt-1 text-[14px] text-[#778078]">
+          <p className="mt-1 text-[14px] text-[var(--color-text-muted)]">
             Explore your website&apos;s project structure.
           </p>
         </div>
 
-        <span className="rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-2.5 py-1 text-[11.5px] font-medium text-[#778078]">
+        <span className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--color-text-muted)]">
           Illustrative sample files · Read-only preview
         </span>
       </div>
 
       {/* Code Editor Shell */}
-      <div className="grid min-h-[470px] grid-cols-1 overflow-hidden rounded-2xl border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] lg:grid-cols-[240px_1fr]">
+      <div className="grid min-h-[380px] sm:min-h-[470px] grid-cols-1 overflow-hidden rounded-2xl border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] lg:grid-cols-[240px_1fr]">
         {/* LEFT: File Explorer */}
         <aside
           aria-label="Project file explorer"
-          className="border-b border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] p-3 lg:border-b-0 lg:border-r"
+          className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-3 lg:border-b-0 lg:border-r"
         >
-          <p className="px-2 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.07em] text-[#778078]">
+          <p className="px-2 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.07em] text-[var(--color-text-muted)]">
             Explorer
           </p>
 
@@ -153,17 +153,17 @@ export const CodePanel: React.FC = () => {
             <button
               type="button"
               onClick={() => toggleFolder('src')}
-              className="flex w-full cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-[12.5px] font-medium text-[#181C19] transition-colors hover:bg-[#DEE5DD]/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+              className="flex w-full cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-[12.5px] font-medium text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-accent-tint-soft)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
             >
               {expandedFolders.src ? (
-                <ChevronDown className="h-3.5 w-3.5 text-[#778078]" />
+                <ChevronDown className="h-3.5 w-3.5 text-[var(--color-text-muted)]" />
               ) : (
-                <ChevronRight className="h-3.5 w-3.5 text-[#778078]" />
+                <ChevronRight className="h-3.5 w-3.5 text-[var(--color-text-muted)]" />
               )}
               {expandedFolders.src ? (
-                <FolderOpen className="h-3.5 w-3.5 text-[#576A5A]" />
+                <FolderOpen className="h-3.5 w-3.5 text-[var(--color-accent)]" />
               ) : (
-                <Folder className="h-3.5 w-3.5 text-[#576A5A]" />
+                <Folder className="h-3.5 w-3.5 text-[var(--color-accent)]" />
               )}
               <span>src</span>
             </button>
@@ -182,17 +182,17 @@ export const CodePanel: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => toggleFolder(folderKey)}
-                        className="flex w-full cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-left text-[12.5px] font-medium text-[#424A43] transition-colors hover:bg-[#DEE5DD]/35 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                        className="flex w-full cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-left text-[12.5px] font-medium text-[var(--color-text-secondary)] transition-colors hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                       >
                         {isOpen ? (
-                          <ChevronDown className="h-3 w-3 text-[#778078]" />
+                          <ChevronDown className="h-3 w-3 text-[var(--color-text-muted)]" />
                         ) : (
-                          <ChevronRight className="h-3 w-3 text-[#778078]" />
+                          <ChevronRight className="h-3 w-3 text-[var(--color-text-muted)]" />
                         )}
                         {isOpen ? (
-                          <FolderOpen className="h-3.5 w-3.5 text-[#576A5A]" />
+                          <FolderOpen className="h-3.5 w-3.5 text-[var(--color-accent)]" />
                         ) : (
-                          <Folder className="h-3.5 w-3.5 text-[#778078]" />
+                          <Folder className="h-3.5 w-3.5 text-[var(--color-text-muted)]" />
                         )}
                         <span>{folderName}</span>
                       </button>
@@ -206,17 +206,17 @@ export const CodePanel: React.FC = () => {
                                 key={file.path}
                                 type="button"
                                 onClick={() => setSelectedPath(file.path)}
-                                className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+                                className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                                   selected
-                                    ? 'bg-[#DEE5DD]/65 font-medium text-[#181C19]'
-                                    : 'text-[#424A43] hover:bg-[#FFFFFF] hover:text-[#181C19]'
+                                    ? 'bg-[var(--color-accent-tint)] font-medium text-[var(--color-text-primary)]'
+                                    : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)]'
                                 }`}
                               >
                                 <FileCode2
                                   className={`h-3.5 w-3.5 shrink-0 ${
                                     selected
-                                      ? 'text-[#576A5A]'
-                                      : 'text-[#778078]'
+                                      ? 'text-[var(--color-accent)]'
+                                      : 'text-[var(--color-text-muted)]'
                                   }`}
                                   strokeWidth={1.8}
                                 />
@@ -237,15 +237,15 @@ export const CodePanel: React.FC = () => {
                       key={file.path}
                       type="button"
                       onClick={() => setSelectedPath(file.path)}
-                      className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+                      className={`flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                         selected
-                          ? 'bg-[#DEE5DD]/65 font-medium text-[#181C19]'
-                          : 'text-[#424A43] hover:bg-[#FFFFFF] hover:text-[#181C19]'
+                          ? 'bg-[var(--color-accent-tint)] font-medium text-[var(--color-text-primary)]'
+                          : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)]'
                       }`}
                     >
                       <FileCode2
                         className={`h-3.5 w-3.5 shrink-0 ${
-                          selected ? 'text-[#576A5A]' : 'text-[#778078]'
+                          selected ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]'
                         }`}
                         strokeWidth={1.8}
                       />
@@ -259,18 +259,18 @@ export const CodePanel: React.FC = () => {
         </aside>
 
         {/* RIGHT: Editor Tab + Code View */}
-        <div className="flex min-w-0 flex-col bg-[#FFFFFF]">
+        <div className="flex min-w-0 flex-col bg-[var(--color-surface-elevated)]">
           {/* File Tab Header */}
-          <div className="flex h-11 items-center justify-between gap-3 border-b border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] px-4">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-2.5 py-1 font-mono text-[12px] font-medium text-[#181C19]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-3 py-2 sm:h-11 sm:px-4 sm:py-0">
+            <div className="flex min-w-0 max-w-full items-center gap-2">
+              <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-2.5 py-1 font-mono text-[12px] font-medium text-[var(--color-text-primary)]">
                 <FileCode2
-                  className="h-3.5 w-3.5 text-[#576A5A]"
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent)]"
                   strokeWidth={1.85}
                 />
                 <span className="truncate">{activeFile.path}</span>
               </span>
-              <span className="hidden text-[11px] text-[#778078] sm:inline">
+              <span className="hidden shrink-0 text-[11px] text-[var(--color-text-muted)] sm:inline">
                 Sample code
               </span>
             </div>
@@ -278,11 +278,11 @@ export const CodePanel: React.FC = () => {
             <button
               type="button"
               onClick={handleCopyCode}
-              className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-2.5 text-[11.5px] font-medium text-[#424A43] transition-colors hover:border-[#576A5A]/50 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+              className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-2.5 text-[11.5px] font-medium text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent)]/50 hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
             >
               {copied ? (
                 <>
-                  <Check className="h-3 w-3 text-[#576A5A]" />
+                  <Check className="h-3 w-3 text-[var(--color-accent)]" />
                   <span>Copied</span>
                 </>
               ) : (
@@ -295,12 +295,12 @@ export const CodePanel: React.FC = () => {
           </div>
 
           {/* Code Lines */}
-          <div className="flex-1 overflow-x-auto bg-[#FFFFFF] py-4 font-mono text-[12.5px] leading-[1.65]">
+          <div className="flex-1 overflow-x-auto overscroll-x-contain bg-[var(--color-surface-elevated)] py-4 font-mono text-[12px] sm:text-[12.5px] leading-[1.65]">
             <table className="w-full border-collapse">
               <tbody>
                 {lines.map((line, index) => (
-                  <tr key={index} className="hover:bg-[#FAFAF8]">
-                    <td className="w-12 select-none px-4 text-right text-[11px] tabular-nums text-[#778078]/75">
+                  <tr key={index} className="hover:bg-[var(--color-surface-hover)]">
+                    <td className="w-12 select-none px-4 text-right text-[11px] tabular-nums text-[var(--color-text-muted)]/75">
                       {index + 1}
                     </td>
                     <td className="whitespace-pre pr-6">

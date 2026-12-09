@@ -86,21 +86,21 @@ export const DashboardInvitePage: React.FC = () => {
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
   return (
-    <div className="mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10">
+    <div className="mx-auto w-full max-w-[1120px] px-4 pb-14 pt-6 sm:px-8 sm:pb-16 sm:pt-10">
       {/* Page Introduction */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.32, ease: easeMinimal }}
-        className="border-b border-[rgba(24,28,25,0.08)] pb-6"
+        className="border-b border-[var(--color-divider)] pb-6"
       >
-        <p className="text-[11.5px] font-medium tracking-[0.08em] uppercase text-[#576A5A]">
+        <p className="text-[11.5px] font-medium tracking-[0.08em] uppercase text-[var(--color-accent)]">
           REFERRAL PREVIEW
         </p>
-        <h1 className="mt-2 text-[24px] font-semibold leading-[1.15] tracking-[-0.025em] text-[#181C19] sm:text-[28px]">
+        <h1 className="mt-2 text-[24px] font-semibold leading-[1.15] tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[28px]">
           Invite friends. Grow with Mavly.
         </h1>
-        <p className="mt-1.5 text-[14.5px] text-[#424A43]">
+        <p className="mt-1.5 text-[14.5px] text-[var(--color-text-secondary)]">
           Share Mavly with others and help more people turn their ideas into
           websites.
         </p>
@@ -112,22 +112,22 @@ export const DashboardInvitePage: React.FC = () => {
         initial={shouldReduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.34, delay: 0.05, ease: easeMinimal }}
-        className="mt-7 rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-6 sm:p-7"
+        className="mt-7 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-7"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
               <h2
                 id="referral-link-heading"
-                className="text-[16px] font-semibold tracking-[-0.015em] text-[#181C19]"
+                className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--color-text-primary)]"
               >
                 Your Preview Referral Link
               </h2>
-              <span className="rounded-md bg-[#DEE5DD] px-2 py-0.5 text-[11px] font-medium text-[#576A5A]">
+              <span className="rounded-md bg-[var(--color-accent-tint)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-accent)]">
                 Preview link
               </span>
             </div>
-            <p className="mt-1 text-[13.5px] text-[#778078]">
+            <p className="mt-1 text-[13.5px] text-[var(--color-text-muted)]">
               Referral tracking is not yet active in this frontend-only phase.
               The URL below is a demonstration preview link.
             </p>
@@ -145,7 +145,7 @@ export const DashboardInvitePage: React.FC = () => {
               readOnly
               value={DEMO_REFERRAL_PREVIEW_URL}
               onFocus={(e) => e.currentTarget.select()}
-              className="h-11 w-full rounded-xl border border-[rgba(24,28,25,0.12)] bg-[#FAFAF8] px-4 text-[14px] font-medium text-[#181C19] focus:border-[#576A5A] focus:outline-none"
+              className="h-11 w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-background)] px-4 text-[14px] font-medium text-[var(--color-text-primary)] focus:border-[var(--color-accent)] focus:outline-none"
             />
           </div>
 
@@ -176,7 +176,7 @@ export const DashboardInvitePage: React.FC = () => {
         {shareFeedback && (
           <p
             role="status"
-            className="mt-3 text-[12.5px] font-medium text-[#576A5A]"
+            className="mt-3 text-[12.5px] font-medium text-[var(--color-accent)]"
           >
             {shareFeedback} (Demonstration link only)
           </p>
@@ -193,7 +193,7 @@ export const DashboardInvitePage: React.FC = () => {
       >
         <h2
           id="referral-process-heading"
-          className="text-[15.5px] font-semibold tracking-[-0.015em] text-[#181C19]"
+          className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--color-text-primary)]"
         >
           How invitations work
         </h2>
@@ -202,23 +202,23 @@ export const DashboardInvitePage: React.FC = () => {
           {REFERRAL_STAGES.map((item, idx) => (
             <div
               key={item.step}
-              className="relative rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-5"
+              className="relative rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5"
             >
               <div className="flex items-center justify-between">
-                <span className="text-[12px] font-semibold tracking-[0.06em] text-[#576A5A] tabular-nums">
+                <span className="text-[12px] font-semibold tracking-[0.06em] text-[var(--color-accent)] tabular-nums">
                   {item.step}
                 </span>
                 {idx < REFERRAL_STAGES.length - 1 && (
                   <span
                     aria-hidden="true"
-                    className="hidden h-px w-8 bg-[rgba(24,28,25,0.12)] md:block"
+                    className="hidden h-px w-8 bg-[var(--color-border-strong)] md:block"
                   />
                 )}
               </div>
-              <h3 className="mt-3 text-[15px] font-semibold text-[#181C19]">
+              <h3 className="mt-3 text-[15px] font-semibold text-[var(--color-text-primary)]">
                 {item.title}
               </h3>
-              <p className="mt-1.5 text-[13.5px] leading-[1.55] text-[#424A43]">
+              <p className="mt-1.5 text-[13.5px] leading-[1.55] text-[var(--color-text-secondary)]">
                 {item.description}
               </p>
             </div>
@@ -232,28 +232,28 @@ export const DashboardInvitePage: React.FC = () => {
         initial={shouldReduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.34, delay: 0.13, ease: easeMinimal }}
-        className="mt-7 overflow-hidden rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF]"
+        className="mt-7 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]"
       >
-        <div className="flex items-center justify-between border-b border-[rgba(24,28,25,0.08)] px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-divider)] px-4 py-4 sm:px-6">
           <h2
             id="referral-activity-heading"
-            className="text-[15.5px] font-semibold tracking-[-0.015em] text-[#181C19]"
+            className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--color-text-primary)]"
           >
             Referral Activity
           </h2>
-          <span className="text-[12px] text-[#778078]">
+          <span className="text-[12px] text-[var(--color-text-muted)]">
             Backend tracking unavailable
           </span>
         </div>
 
         <div className="px-6 py-12 text-center">
-          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] text-[#576A5A]">
+          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-accent)]">
             <UserPlus className="h-4 w-4" strokeWidth={1.8} />
           </div>
-          <h3 className="mt-3.5 text-[15px] font-semibold text-[#181C19]">
+          <h3 className="mt-3.5 text-[15px] font-semibold text-[var(--color-text-primary)]">
             No referral activity yet.
           </h3>
-          <p className="mx-auto mt-1 max-w-[400px] text-[13.5px] leading-[1.55] text-[#778078]">
+          <p className="mx-auto mt-1 max-w-[400px] text-[13.5px] leading-[1.55] text-[var(--color-text-muted)]">
             Invited friends and referral activity will appear here once the
             referral system is connected.
           </p>

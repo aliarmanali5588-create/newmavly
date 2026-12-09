@@ -1,30 +1,33 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
-  ArrowLeft,
   Check,
   ChevronDown,
   Copy,
   ExternalLink,
   Eye,
-  Folder,
   Globe,
   LayoutGrid,
-  Menu,
   Monitor,
+  Moon,
+  MoreHorizontal,
   Palette,
-  PanelLeftClose,
-  PanelLeftOpen,
-  RotateCcw,
   RotateCw,
   Share2,
   Smartphone,
   Sparkles,
+  Sun,
   Tablet,
   X,
 } from 'lucide-react';
 import mainLogoUrl from '../../../Mainlogo.png';
+import { useTheme } from '../../context/ThemeContext';
 import { MavlyButton } from '../MavlyButton';
+import {
+  MavlyCreditCard,
+  MavlyCreditEmblem,
+} from '../credits/MavlyCreditWidget';
+import { DEMO_CREDITS_SAMPLE } from '../dashboard/dashboardData';
 import {
   ILLUSTRATIVE_PREVIEW_URL,
   PREVIEW_PAGES,
@@ -40,11 +43,9 @@ export interface WorkspaceHeaderProps {
   mode: WorkspaceMode;
   onChangeMode: (next: WorkspaceMode) => void;
   onOpenDomains?: () => void;
-  isLeftCollapsed: boolean;
-  onToggleLeftPanel: () => void;
   projectTitle: string;
   onNavigateExternal: (path: string) => void;
-  onResetWorkspace: () => void;
+  onResetWorkspace?: () => void;
 
   // Unified Preview Controls
   onOpenStylePanel: () => void;
@@ -63,11 +64,8 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
   mode,
   onChangeMode,
   onOpenDomains,
-  isLeftCollapsed,
-  onToggleLeftPanel,
   projectTitle,
   onNavigateExternal,
-  onResetWorkspace,
   onOpenStylePanel,
   isStyleOpen,
   onRefreshPreview,
@@ -79,17 +77,21 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
   onSelectDevice,
 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
+  const [creditsOpen, setCreditsOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [publishOpen, setPublishOpen] = useState(false);
-  const [copiedShareUrl, setCopiedShareUrl] = useState(false);
   const [pageDropdownOpen, setPageDropdownOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [copiedShareUrl, setCopiedShareUrl] = useState(false);
   const [isReloading, setIsReloading] = useState(false);
 
-  const menuRef = useRef<HTMLDivElement>(null);
+  const creditsRef = useRef<HTMLDivElement>(null);
   const shareRef = useRef<HTMLDivElement>(null);
   const publishRef = useRef<HTMLDivElement>(null);
-  const pageDropdownRef = useRef<HTMLDivElement>(null);
+  const pageDropdownDesktopRef = useRef<HTMLDivElement>(null);
+  const pageDropdownMobileRef = useRef<HTMLDivElement>(null);
+  const moreRef = useRef<HTMLDivElement>(null);
   const copyTimerRef = useRef<number | null>(null);
   const reloadTimerRef = useRef<number | null>(null);
 
@@ -99,17 +101,18 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setMenuOpen(false);
+        setCreditsOpen(false);
         setShareOpen(false);
         setPublishOpen(false);
         setPageDropdownOpen(false);
+        setMoreOpen(false);
       }
     };
 
     const handleMouseDown = (e: MouseEvent) => {
       const target = e.target as Node;
-      if (menuRef.current && !menuRef.current.contains(target)) {
-        setMenuOpen(false);
+      if (creditsRef.current && !creditsRef.current.contains(target)) {
+        setCreditsOpen(false);
       }
       if (shareRef.current && !shareRef.current.contains(target)) {
         setShareOpen(false);
@@ -117,8 +120,16 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
       if (publishRef.current && !publishRef.current.contains(target)) {
         setPublishOpen(false);
       }
-      if (pageDropdownRef.current && !pageDropdownRef.current.contains(target)) {
+      if (
+        (!pageDropdownDesktopRef.current ||
+          !pageDropdownDesktopRef.current.contains(target)) &&
+        (!pageDropdownMobileRef.current ||
+          !pageDropdownMobileRef.current.contains(target))
+      ) {
         setPageDropdownOpen(false);
+      }
+      if (moreRef.current && !moreRef.current.contains(target)) {
+        setMoreOpen(false);
       }
     };
 
@@ -209,553 +220,629 @@ export const WorkspaceHeader: React.FC<WorkspaceHeaderProps> = ({
     }
   };
 
-  return (
-    <header className="relative z-30 flex h-[60px] w-full shrink-0 items-center justify-between gap-2 border-b border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-3 sm:px-5">
-      {/* LEFT AREA: Workspace Menu + Mavly Wordmark + Project Title */}
-      <div className="flex min-w-0 items-center gap-2 shrink-0 sm:gap-2.5">
-        <div ref={menuRef} className="relative">
+  const themeToggleLabel =
+    theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+
+  const closeAllMenus = () => {
+    setCreditsOpen(false);
+    setShareOpen(false);
+    setPublishOpen(false);
+    setPageDropdownOpen(false);
+    setMoreOpen(false);
+  };
+
+  const renderModeSwitcher = (layoutSuffix: 'desktop' | 'mobile', compact: boolean) => (
+    <div
+      role="tablist"
+      aria-label="Workspace mode"
+      className="relative inline-flex shrink-0 items-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-0.5 sm:p-1"
+    >
+      {(
+        [
+          { id: 'preview', label: 'Preview', icon: Eye },
+          { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
+        ] as const
+      ).map((tab) => {
+        const Icon = tab.icon;
+        const isActive = mode === tab.id;
+
+        return (
           <button
+            key={tab.id}
             type="button"
-            aria-expanded={menuOpen}
-            aria-haspopup="menu"
-            aria-label="Open workspace menu"
-            onClick={() => {
-              setMenuOpen((prev) => !prev);
-              setShareOpen(false);
-              setPublishOpen(false);
-              setPageDropdownOpen(false);
-            }}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] text-[#181C19] transition-colors duration-150 hover:border-[#576A5A]/50 hover:bg-[#FAFAF8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
-          >
-            <Menu className="h-4 w-4" strokeWidth={1.85} />
-          </button>
-
-          <AnimatePresence>
-            {menuOpen && (
-              <motion.div
-                role="menu"
-                aria-label="Workspace menu"
-                initial={shouldReduceMotion ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={shouldReduceMotion ? undefined : { opacity: 0 }}
-                transition={{ duration: 0.16, ease: easeMinimal }}
-                className="absolute left-0 top-full z-50 mt-2 w-[248px] rounded-xl border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] p-1.5 shadow-[0_14px_34px_-16px_rgba(24,28,25,0.18)]"
-              >
-                <div className="border-b border-[rgba(24,28,25,0.08)] px-2.5 py-2">
-                  <p className="truncate text-[13px] font-semibold text-[#181C19]">
-                    {projectTitle}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-[#778078]">
-                    Frontend workspace preview
-                  </p>
-                </div>
-
-                <div className="py-1">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onNavigateExternal('/dashboard');
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-[#424A43] transition-colors duration-150 hover:bg-[#DEE5DD]/45 hover:text-[#181C19] focus:outline-none focus-visible:bg-[#DEE5DD]/55"
-                  >
-                    <ArrowLeft className="h-4 w-4 text-[#778078]" strokeWidth={1.8} />
-                    <span>Back to Dashboard</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onNavigateExternal('/dashboard/websites');
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-[#424A43] transition-colors duration-150 hover:bg-[#DEE5DD]/45 hover:text-[#181C19] focus:outline-none focus-visible:bg-[#DEE5DD]/55"
-                  >
-                    <Folder className="h-4 w-4 text-[#778078]" strokeWidth={1.8} />
-                    <span>All Websites</span>
-                  </button>
-
-                  <div className="my-1 border-t border-[rgba(24,28,25,0.08)]" />
-
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onResetWorkspace();
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-[#424A43] transition-colors duration-150 hover:bg-[#DEE5DD]/45 hover:text-[#181C19] focus:outline-none focus-visible:bg-[#DEE5DD]/55"
-                  >
-                    <RotateCcw className="h-4 w-4 text-[#778078]" strokeWidth={1.8} />
-                    <span>Reset workspace preview</span>
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        <a
-          href="/dashboard"
-          onClick={(e) => {
-            e.preventDefault();
-            onNavigateExternal('/dashboard');
-          }}
-          aria-label="Mavly Dashboard"
-          className="inline-flex shrink-0 items-center rounded-md px-1 py-1 transition-opacity duration-150 hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
-        >
-          <img
-            src={mainLogoUrl}
-            alt="Mavly"
-            className="mavly-logo-img h-[22px] w-auto sm:h-[24px]"
-            decoding="async"
-          />
-        </a>
-
-        {mode === 'dashboard' && (
-          <button
-            type="button"
-            onClick={onToggleLeftPanel}
-            aria-label={
-              isLeftCollapsed
-                ? 'Expand conversation panel'
-                : 'Collapse conversation panel'
-            }
-            title={isLeftCollapsed ? 'Expand left panel' : 'Collapse left panel'}
-            className="hidden h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] text-[#778078] transition-colors duration-150 hover:border-[#576A5A]/50 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] lg:inline-flex"
-          >
-            {isLeftCollapsed ? (
-              <PanelLeftOpen className="h-4 w-4" strokeWidth={1.8} />
-            ) : (
-              <PanelLeftClose className="h-4 w-4" strokeWidth={1.8} />
-            )}
-          </button>
-        )}
-
-        <span className="hidden max-w-[130px] truncate text-[13px] font-medium text-[#424A43] xl:inline 2xl:max-w-[170px]">
-          {projectTitle}
-        </span>
-      </div>
-
-      {/* CENTER AREA: Preview / Dashboard Mode Switcher + Unified Preview Toolbar */}
-      <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-        {/* Preview / Dashboard Mode Switcher */}
-        <div
-          role="tablist"
-          aria-label="Workspace mode"
-          className="relative inline-flex items-center rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] p-1 shrink-0"
-        >
-          {(
-            [
-              { id: 'preview', label: 'Preview', icon: Eye },
-              { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
-            ] as const
-          ).map((tab) => {
-            const Icon = tab.icon;
-            const isActive = mode === tab.id;
-
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => onChangeMode(tab.id)}
-                className={`relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] sm:px-3 sm:text-[13px] ${
-                  isActive ? 'text-[#181C19]' : 'text-[#778078] hover:text-[#181C19]'
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="workspace-header-mode-indicator"
-                    transition={
-                      shouldReduceMotion
-                        ? { duration: 0 }
-                        : { duration: 0.28, ease: easeSegmented }
-                    }
-                    aria-hidden="true"
-                    className="absolute inset-0 z-0 rounded-lg border border-[rgba(24,28,25,0.09)] bg-[#FFFFFF]"
-                  />
-                )}
-                <Icon
-                  className={`relative z-10 h-3.5 w-3.5 transition-colors duration-200 ${
-                    isActive ? 'text-[#576A5A]' : 'text-[#778078]'
-                  }`}
-                  strokeWidth={1.85}
-                />
-                <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Subtle Hairline Vertical Divider */}
-        <span
-          aria-hidden="true"
-          className="hidden h-5 w-px bg-[rgba(24,28,25,0.12)] sm:inline-block shrink-0"
-        />
-
-        {/* Compact Unified Preview Toolbar */}
-        <div className="flex items-center gap-1 shrink-0 sm:gap-1.5">
-          {/* 1. Style Button */}
-          <button
-            type="button"
-            onClick={onOpenStylePanel}
-            aria-pressed={isStyleOpen}
-            title="Style & Theme Editor"
-            aria-label="Open Style editor"
-            className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-[12.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
-              isStyleOpen
-                ? 'border-[#576A5A] bg-[#DEE5DD]/55 text-[#181C19]'
-                : 'border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] text-[#424A43] hover:border-[#576A5A]/45 hover:text-[#181C19]'
+            role="tab"
+            aria-selected={isActive}
+            onClick={() => onChangeMode(tab.id)}
+            className={`relative inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg font-medium transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
+              compact
+                ? 'px-2 text-[12px] sm:px-2.5 sm:text-[12.5px]'
+                : 'px-2.5 text-[12.5px] sm:px-3 sm:text-[13px]'
+            } ${
+              isActive
+                ? 'text-[var(--color-text-primary)]'
+                : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
             }`}
           >
-            <Palette
-              className={`h-3.5 w-3.5 ${
-                isStyleOpen ? 'text-[#576A5A]' : 'text-[#778078]'
+            {isActive && (
+              <motion.span
+                layoutId={`workspace-header-mode-indicator-${layoutSuffix}`}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.28, ease: easeSegmented }
+                }
+                aria-hidden="true"
+                className="absolute inset-0 z-0 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)]"
+              />
+            )}
+            <Icon
+              className={`relative z-10 h-3.5 w-3.5 transition-colors duration-200 ${
+                compact ? 'hidden min-[400px]:inline-block' : ''
+              } ${
+                isActive ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]'
               }`}
               strokeWidth={1.85}
             />
-            <span className="hidden sm:inline">Style</span>
+            <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
           </button>
+        );
+      })}
+    </div>
+  );
 
-          {/* 2. Reload Button with subtle spin feedback */}
-          <button
-            type="button"
-            disabled={isReloading}
-            onClick={handleReloadClick}
-            title="Reload preview"
-            aria-label="Reload preview"
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] text-[#778078] transition-colors duration-150 hover:border-[#576A5A]/45 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] disabled:opacity-60"
+  const renderPreviewToolbar = (
+    dropdownRef: React.RefObject<HTMLDivElement | null>,
+    dropdownAlignClass: string
+  ) => (
+    <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+      {/* 1. Style Button */}
+      <button
+        type="button"
+        onClick={onOpenStylePanel}
+        aria-pressed={isStyleOpen}
+        title="Style & Theme Editor"
+        aria-label="Open Style editor"
+        className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2 text-[12.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] sm:px-2.5 ${
+          isStyleOpen
+            ? 'border-[var(--color-accent)] bg-[var(--color-accent-tint)] text-[var(--color-text-primary)]'
+            : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:border-[var(--color-accent)]/45 hover:text-[var(--color-text-primary)]'
+        }`}
+      >
+        <Palette
+          className={`h-3.5 w-3.5 ${
+            isStyleOpen ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]'
+          }`}
+          strokeWidth={1.85}
+        />
+        <span className="hidden sm:inline">Style</span>
+      </button>
+
+      {/* 2. Reload Button with subtle spin feedback */}
+      <button
+        type="button"
+        disabled={isReloading}
+        onClick={handleReloadClick}
+        title="Reload preview"
+        aria-label="Reload preview"
+        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] transition-colors duration-150 hover:border-[var(--color-accent)]/45 hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] disabled:opacity-60"
+      >
+        <RotateCw
+          className={`h-3.5 w-3.5 ${
+            isReloading ? 'animate-spin text-[var(--color-accent)]' : ''
+          }`}
+          strokeWidth={1.85}
+        />
+      </button>
+
+      {/* 3. Website Page Selector Dropdown */}
+      <div
+        ref={dropdownRef}
+        onKeyDown={handlePageDropdownKeyDown}
+        className="relative"
+      >
+        <button
+          type="button"
+          aria-haspopup="listbox"
+          aria-expanded={pageDropdownOpen}
+          aria-label={`Select website page, current page ${activePageLabel}`}
+          title={`Page: ${activePageLabel}`}
+          onClick={() => {
+            const next = !pageDropdownOpen;
+            closeAllMenus();
+            setPageDropdownOpen(next);
+          }}
+          className={`inline-flex h-8 min-w-[72px] max-w-[116px] cursor-pointer items-center justify-between gap-1 rounded-lg border bg-[var(--color-surface)] px-2 text-[12px] font-medium text-[var(--color-text-primary)] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] sm:min-w-[96px] sm:max-w-[124px] sm:gap-1.5 sm:px-2.5 sm:text-[12.5px] ${
+            pageDropdownOpen
+              ? 'border-[var(--color-accent)] bg-[var(--color-surface-subtle)]'
+              : 'border-[var(--color-border)] hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-surface-subtle)]'
+          }`}
+        >
+          <span className="truncate">{activePageLabel}</span>
+          <ChevronDown
+            className={`h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)] transition-transform duration-150 ${
+              pageDropdownOpen ? 'rotate-180' : ''
+            }`}
+            strokeWidth={1.85}
+          />
+        </button>
+
+        <AnimatePresence>
+          {pageDropdownOpen && (
+            <motion.div
+              role="listbox"
+              aria-label="Website pages"
+              initial={shouldReduceMotion ? false : { opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.14, ease: easeSegmented }}
+              className={`absolute top-full z-40 mt-1.5 w-[164px] max-w-[calc(100vw-24px)] max-h-[70dvh] overflow-y-auto rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] p-1 shadow-[var(--color-shadow-popover)] ${dropdownAlignClass}`}
+            >
+              <p className="px-2 py-1 text-[10px] font-medium uppercase tracking-[0.08em] text-[var(--color-text-muted)]">
+                WEBSITE PAGES
+              </p>
+              {PREVIEW_PAGES.map((page) => {
+                const selected = page.id === activePage;
+                return (
+                  <button
+                    key={page.id}
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    onClick={() => {
+                      onSelectPage(page.id);
+                      setPageDropdownOpen(false);
+                    }}
+                    className={`flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-[12.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:bg-[var(--color-accent-tint)] ${
+                      selected
+                        ? 'bg-[var(--color-accent-tint-soft)] text-[var(--color-text-primary)]'
+                        : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text-primary)]'
+                    }`}
+                  >
+                    <span>{page.label}</span>
+                    {selected && (
+                      <Check
+                        className="h-3.5 w-3.5 text-[var(--color-accent)]"
+                        strokeWidth={2.2}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* 4. Open in New Tab Button */}
+      <a
+        href={standalonePreviewHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Open preview in new tab"
+        title="Open preview in new tab"
+        onMouseDown={onPersistSnapshot}
+        onClick={onPersistSnapshot}
+        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors duration-150 hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+      >
+        <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.85} />
+      </a>
+
+      {/* 5. Single Responsive Device Switch (Cycles Desktop -> Tablet -> Mobile -> Desktop) */}
+      <button
+        type="button"
+        onClick={handleCycleDevice}
+        title={getDeviceTooltip(device)}
+        aria-label={`Current preview device: ${device}. ${getDeviceTooltip(device)}`}
+        className="relative flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors duration-150 hover:border-[var(--color-accent)]/50 hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={device}
+            initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.85 }}
+            transition={{ duration: 0.14, ease: easeMinimal }}
+            className="inline-flex items-center justify-center text-[var(--color-accent)]"
           >
-            <RotateCw
-              className={`h-3.5 w-3.5 ${
-                isReloading ? 'animate-spin text-[#576A5A]' : ''
-              }`}
-              strokeWidth={1.85}
+            {device === 'desktop' && (
+              <Monitor className="h-3.5 w-3.5" strokeWidth={1.85} />
+            )}
+            {device === 'tablet' && (
+              <Tablet className="h-3.5 w-3.5" strokeWidth={1.85} />
+            )}
+            {device === 'mobile' && (
+              <Smartphone className="h-3.5 w-3.5" strokeWidth={1.85} />
+            )}
+          </motion.span>
+        </AnimatePresence>
+      </button>
+    </div>
+  );
+
+  return (
+    <header className="relative z-30 w-full shrink-0 border-b border-[var(--color-border)] bg-[var(--color-surface)]">
+      {/* PRIMARY HEADER ROW */}
+      <div className="relative flex h-[56px] w-full items-center justify-between gap-2 px-3 sm:h-[60px] sm:px-5">
+        {/* LEFT AREA: Mavly Wordmark + Project Title */}
+        <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5">
+          <a
+            href="/dashboard"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigateExternal('/dashboard');
+            }}
+            aria-label="Mavly Dashboard"
+            className="inline-flex shrink-0 items-center rounded-md px-1 py-1 transition-opacity duration-150 hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+          >
+            <img
+              src={mainLogoUrl}
+              alt="Mavly"
+              className="mavly-logo-img h-[20px] w-auto sm:h-[24px]"
+              decoding="async"
             />
-          </button>
+          </a>
 
-          {/* 3. Website Page Selector Dropdown */}
-          <div
-            ref={pageDropdownRef}
-            onKeyDown={handlePageDropdownKeyDown}
-            className="relative"
-          >
+          <span className="hidden max-w-[150px] truncate text-[13px] font-medium text-[var(--color-text-secondary)] sm:inline lg:hidden xl:inline 2xl:max-w-[170px]">
+            {projectTitle}
+          </span>
+        </div>
+
+        {/* CENTER AREA (lg+): Preview / Dashboard Mode Switcher + Unified Preview Toolbar */}
+        <div className="hidden min-w-0 items-center gap-2 lg:flex">
+          {renderModeSwitcher('desktop', false)}
+          <span
+            aria-hidden="true"
+            className="inline-block h-5 w-px shrink-0 bg-[var(--color-border)]"
+          />
+          {renderPreviewToolbar(pageDropdownDesktopRef, 'left-0')}
+        </div>
+
+        {/* RIGHT AREA: Credits Widget, Upgrade Plan, Global Theme Toggle (Exclusive), Share, Publish, Overflow */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* Workspace Credit Widget */}
+          <div ref={creditsRef} className="sm:relative block">
             <button
               type="button"
-              aria-haspopup="listbox"
-              aria-expanded={pageDropdownOpen}
-              aria-label={`Select website page, current page ${activePageLabel}`}
-              title={`Page: ${activePageLabel}`}
-              onClick={() => setPageDropdownOpen((prev) => !prev)}
-              className={`inline-flex h-8 min-w-[80px] max-w-[124px] cursor-pointer items-center justify-between gap-1.5 rounded-lg border bg-[#FFFFFF] px-2.5 text-[12.5px] font-medium text-[#181C19] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] sm:min-w-[96px] ${
-                pageDropdownOpen
-                  ? 'border-[#576A5A] bg-[#FAFAF8]'
-                  : 'border-[rgba(24,28,25,0.10)] hover:border-[#576A5A]/50 hover:bg-[#FAFAF8]'
+              aria-expanded={creditsOpen}
+              aria-haspopup="dialog"
+              aria-label={`Credits: ${DEMO_CREDITS_SAMPLE.remaining} of ${DEMO_CREDITS_SAMPLE.total} sample balance`}
+              title={`Credits: ${DEMO_CREDITS_SAMPLE.remaining}/${DEMO_CREDITS_SAMPLE.total} (${DEMO_CREDITS_SAMPLE.planName})`}
+              onClick={() => {
+                const next = !creditsOpen;
+                closeAllMenus();
+                setCreditsOpen(next);
+              }}
+              className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border px-1.5 text-[12px] font-medium whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] sm:gap-1.5 sm:px-2 sm:text-[12.5px] ${
+                creditsOpen
+                  ? 'border-[var(--color-accent)] bg-[var(--color-accent-tint-soft)] text-[var(--color-text-primary)]'
+                  : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-surface-subtle)]'
               }`}
             >
-              <span className="truncate">{activePageLabel}</span>
+              <MavlyCreditEmblem sizeClassName="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px]" decorative />
+              <span className="tabular-nums font-semibold">
+                {DEMO_CREDITS_SAMPLE.remaining}
+              </span>
+              <span className="hidden text-[11.5px] font-normal text-[var(--color-text-muted)] tabular-nums xl:inline">
+                / {DEMO_CREDITS_SAMPLE.total}
+              </span>
               <ChevronDown
-                className={`h-3.5 w-3.5 shrink-0 text-[#778078] transition-transform duration-150 ${
-                  pageDropdownOpen ? 'rotate-180' : ''
+                className={`h-3 w-3 shrink-0 text-[var(--color-text-muted)] transition-transform duration-150 ${
+                  creditsOpen ? 'rotate-180' : ''
                 }`}
                 strokeWidth={1.85}
               />
             </button>
 
             <AnimatePresence>
-              {pageDropdownOpen && (
+              {creditsOpen && (
                 <motion.div
-                  role="listbox"
-                  aria-label="Website pages"
+                  role="dialog"
+                  aria-label="Workspace credit balance"
                   initial={shouldReduceMotion ? false : { opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
-                  transition={{ duration: 0.14, ease: easeSegmented }}
-                  className="absolute left-0 top-full z-40 mt-1.5 w-[164px] rounded-lg border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] p-1 shadow-[0_10px_24px_-14px_rgba(24,28,25,0.16)]"
+                  transition={{ duration: 0.16, ease: easeMinimal }}
+                  className="absolute right-3 top-[58px] z-50 w-[288px] max-w-[calc(100vw-24px)] max-h-[80dvh] overflow-y-auto overscroll-y-contain rounded-2xl border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] p-2.5 shadow-[var(--color-shadow-popover)] sm:right-0 sm:top-full sm:mt-2"
                 >
-                  <p className="px-2 py-1 text-[10px] font-medium uppercase tracking-[0.08em] text-[#778078]">
-                    WEBSITE PAGES
-                  </p>
-                  {PREVIEW_PAGES.map((page) => {
-                    const selected = page.id === activePage;
-                    return (
-                      <button
-                        key={page.id}
-                        type="button"
-                        role="option"
-                        aria-selected={selected}
-                        onClick={() => {
-                          onSelectPage(page.id);
-                          setPageDropdownOpen(false);
-                        }}
-                        className={`flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1.5 text-left text-[12.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:bg-[#DEE5DD]/50 ${
-                          selected
-                            ? 'bg-[#DEE5DD]/45 text-[#181C19]'
-                            : 'text-[#424A43] hover:bg-[#FAFAF8] hover:text-[#181C19]'
-                        }`}
-                      >
-                        <span>{page.label}</span>
-                        {selected && (
-                          <Check
-                            className="h-3.5 w-3.5 text-[#576A5A]"
-                            strokeWidth={2.2}
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
+                  <MavlyCreditCard
+                    variant="popover"
+                    onOpenCredits={() => {
+                      setCreditsOpen(false);
+                      onNavigateExternal('/dashboard/credits');
+                    }}
+                    onUpgrade={() => {
+                      setCreditsOpen(false);
+                      onNavigateExternal('/dashboard/pricing');
+                    }}
+                  />
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
 
-          {/* 4. Open in New Tab Button */}
-          <a
-            href={standalonePreviewHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Open preview in new tab"
-            title="Open preview in new tab"
-            onMouseDown={onPersistSnapshot}
-            onClick={onPersistSnapshot}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] text-[#424A43] transition-colors duration-150 hover:border-[#576A5A] hover:text-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
-          >
-            <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.85} />
-          </a>
-
-          {/* 5. Single Responsive Device Switch (Cycles Desktop -> Tablet -> Mobile -> Desktop) */}
           <button
             type="button"
-            onClick={handleCycleDevice}
-            title={getDeviceTooltip(device)}
-            aria-label={`Current preview device: ${device}. ${getDeviceTooltip(device)}`}
-            className="relative flex h-8 w-8 cursor-pointer shrink-0 items-center justify-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] text-[#424A43] transition-colors duration-150 hover:border-[#576A5A]/50 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+            onClick={() => onNavigateExternal('/dashboard/pricing')}
+            className="hidden cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--color-accent)]/35 bg-[var(--color-surface)] px-3 py-1.5 text-[12.5px] font-medium text-[var(--color-accent)] whitespace-nowrap transition-colors duration-150 hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-tint-soft)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] xl:inline-flex"
           >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.span
-                key={device}
-                initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.85 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.85 }}
-                transition={{ duration: 0.14, ease: easeMinimal }}
-                className="inline-flex items-center justify-center text-[#576A5A]"
-              >
-                {device === 'desktop' && (
-                  <Monitor className="h-3.5 w-3.5" strokeWidth={1.85} />
-                )}
-                {device === 'tablet' && (
-                  <Tablet className="h-3.5 w-3.5" strokeWidth={1.85} />
-                )}
-                {device === 'mobile' && (
-                  <Smartphone className="h-3.5 w-3.5" strokeWidth={1.85} />
-                )}
-              </motion.span>
-            </AnimatePresence>
+            <Sparkles className="h-3.5 w-3.5" strokeWidth={1.85} />
+            <span>Upgrade Plan</span>
           </button>
+
+          {/* Exclusive Global Theme Toggle (Workspace Header Only — always visible) */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={themeToggleLabel}
+            title={themeToggleLabel}
+            aria-pressed={theme === 'dark'}
+            data-testid="workspace-theme-toggle"
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors duration-150 hover:border-[var(--color-accent)]/55 hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4 text-[var(--color-accent)]" strokeWidth={1.85} />
+            ) : (
+              <Moon className="h-4 w-4" strokeWidth={1.85} />
+            )}
+          </button>
+
+          {/* Share Popover (button shown sm+, accessible via More menu < sm) */}
+          <div ref={shareRef} className="sm:relative">
+            <div className="hidden sm:block">
+              <MavlyButton
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  const next = !shareOpen;
+                  closeAllMenus();
+                  setShareOpen(next);
+                }}
+                aria-expanded={shareOpen}
+                aria-label="Share project"
+              >
+                <Share2 className="h-3.5 w-3.5" strokeWidth={1.85} />
+                <span className="hidden md:inline">Share</span>
+              </MavlyButton>
+            </div>
+
+            <AnimatePresence>
+              {shareOpen && (
+                <motion.div
+                  role="dialog"
+                  aria-label="Share project"
+                  initial={shouldReduceMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+                  transition={{ duration: 0.16, ease: easeMinimal }}
+                  className="absolute right-3 top-[58px] z-50 w-[310px] max-w-[calc(100vw-24px)] max-h-[80dvh] overflow-y-auto overscroll-y-contain rounded-2xl border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] p-4 shadow-[var(--color-shadow-popover)] sm:right-0 sm:top-full sm:mt-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h2 className="text-[14.5px] font-semibold text-[var(--color-text-primary)]">
+                        Share Project
+                      </h2>
+                      <p className="mt-0.5 text-[12px] leading-[1.45] text-[var(--color-text-muted)]">
+                        Illustrative preview URL. Live publishing and sharing
+                        permissions are not connected yet.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShareOpen(false)}
+                      aria-label="Close share dialog"
+                      className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-[var(--color-text-muted)] hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="mt-3.5">
+                    <label htmlFor="workspace-share-url" className="sr-only">
+                      Illustrative preview link
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        id="workspace-share-url"
+                        type="text"
+                        readOnly
+                        value={ILLUSTRATIVE_PREVIEW_URL}
+                        onFocus={(e) => e.currentTarget.select()}
+                        className="h-9 min-w-0 flex-1 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] px-2.5 text-[12.5px] text-[var(--color-text-primary)] focus:border-[var(--color-accent)] focus:outline-none"
+                      />
+                      <MavlyButton
+                        type="button"
+                        variant="primary"
+                        size="sm"
+                        onClick={handleCopyPreviewLink}
+                      >
+                        {copiedShareUrl ? (
+                          <>
+                            <Check className="h-3.5 w-3.5" strokeWidth={2} />
+                            <span>Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" strokeWidth={1.85} />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </MavlyButton>
+                    </div>
+                    {copiedShareUrl && (
+                      <p
+                        role="status"
+                        className="mt-2 text-[11.5px] font-medium text-[var(--color-accent)]"
+                      >
+                        Illustrative preview link copied to clipboard.
+                      </p>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Publish Preview Popover */}
+          <div ref={publishRef} className="sm:relative">
+            <MavlyButton
+              type="button"
+              variant="primary"
+              size="sm"
+              className="px-2.5 sm:px-3"
+              onClick={() => {
+                const next = !publishOpen;
+                closeAllMenus();
+                setPublishOpen(next);
+              }}
+              aria-expanded={publishOpen}
+            >
+              <Globe className="h-3.5 w-3.5" strokeWidth={1.85} />
+              <span>Publish</span>
+            </MavlyButton>
+
+            <AnimatePresence>
+              {publishOpen && (
+                <motion.div
+                  role="dialog"
+                  aria-label="Publishing preview"
+                  initial={shouldReduceMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+                  transition={{ duration: 0.16, ease: easeMinimal }}
+                  className="absolute right-3 top-[58px] z-50 w-[320px] max-w-[calc(100vw-24px)] max-h-[80dvh] overflow-y-auto overscroll-y-contain rounded-2xl border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] p-4 shadow-[var(--color-shadow-popover)] sm:right-0 sm:top-full sm:mt-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--color-accent-tint)] text-[var(--color-accent)]">
+                        <Globe className="h-3.5 w-3.5" strokeWidth={1.85} />
+                      </span>
+                      <h2 className="text-[14.5px] font-semibold text-[var(--color-text-primary)]">
+                        Publishing Preview
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPublishOpen(false)}
+                      aria-label="Close publish dialog"
+                      className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-[var(--color-text-muted)] hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  <p className="mt-3 text-[12.5px] leading-[1.55] text-[var(--color-text-secondary)]">
+                    Website publishing integration will be connected in a later
+                    implementation. No live deployment or DNS routing has been
+                    triggered.
+                  </p>
+
+                  <div className="mt-3 rounded-xl border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-3 py-2.5 text-[12px]">
+                    <span className="block text-[11px] font-medium uppercase tracking-[0.05em] text-[var(--color-text-muted)]">
+                      Target Address (Preview)
+                    </span>
+                    <span className="mt-0.5 block truncate font-medium text-[var(--color-text-primary)]">
+                      {ILLUSTRATIVE_PREVIEW_URL}
+                    </span>
+                  </div>
+
+                  <div className="mt-3.5 flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPublishOpen(false);
+                        if (onOpenDomains) {
+                          onOpenDomains();
+                        } else {
+                          onChangeMode('dashboard');
+                        }
+                      }}
+                      className="cursor-pointer text-[12px] font-medium text-[var(--color-accent)] transition-colors hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+                    >
+                      Open Domains →
+                    </button>
+                    <MavlyButton
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setPublishOpen(false)}
+                    >
+                      Close
+                    </MavlyButton>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Overflow Actions Menu (< xl) for Upgrade Plan & Mobile Share */}
+          <div ref={moreRef} className="sm:relative xl:hidden">
+            <button
+              type="button"
+              onClick={() => {
+                const next = !moreOpen;
+                closeAllMenus();
+                setMoreOpen(next);
+              }}
+              aria-expanded={moreOpen}
+              aria-haspopup="menu"
+              aria-label="More workspace actions"
+              className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
+                moreOpen
+                  ? 'border-[var(--color-accent)] bg-[var(--color-accent-tint-soft)] text-[var(--color-text-primary)]'
+                  : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:border-[var(--color-accent)]/50 hover:text-[var(--color-text-primary)]'
+              }`}
+            >
+              <MoreHorizontal className="h-4 w-4" strokeWidth={1.85} />
+            </button>
+
+            <AnimatePresence>
+              {moreOpen && (
+                <motion.div
+                  role="menu"
+                  aria-label="More workspace actions"
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
+                  transition={{ duration: 0.14, ease: easeMinimal }}
+                  className="absolute right-3 top-[58px] z-50 w-[210px] max-w-[calc(100vw-24px)] rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] p-1.5 shadow-[var(--color-shadow-popover)] sm:right-0 sm:top-full sm:mt-2"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMoreOpen(false);
+                      onNavigateExternal('/dashboard/pricing');
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium text-[var(--color-accent)] transition-colors hover:bg-[var(--color-accent-tint-soft)]"
+                  >
+                    <Sparkles className="h-4 w-4 shrink-0" strokeWidth={1.85} />
+                    <span>Upgrade Plan</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMoreOpen(false);
+                      setShareOpen(true);
+                    }}
+                    className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium text-[var(--color-text-primary)] transition-colors hover:bg-[var(--color-surface-subtle)] sm:hidden"
+                  >
+                    <Share2 className="h-4 w-4 shrink-0 text-[var(--color-text-muted)]" strokeWidth={1.85} />
+                    <span>Share Project</span>
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </div>
 
-      {/* RIGHT AREA: Upgrade Plan, Share, Publish */}
-      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-        <button
-          type="button"
-          onClick={() => onNavigateExternal('/dashboard/pricing')}
-          className="hidden cursor-pointer items-center gap-1.5 rounded-lg border border-[#576A5A]/35 bg-[#FFFFFF] px-3 py-1.5 text-[12.5px] font-medium text-[#576A5A] transition-colors duration-150 hover:border-[#576A5A] hover:bg-[#DEE5DD]/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] xl:inline-flex whitespace-nowrap"
-        >
-          <Sparkles className="h-3.5 w-3.5" strokeWidth={1.85} />
-          <span>Upgrade Plan</span>
-        </button>
-
-        {/* Share Popover */}
-        <div ref={shareRef} className="relative">
-          <MavlyButton
-            type="button"
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              setShareOpen((prev) => !prev);
-              setPublishOpen(false);
-              setMenuOpen(false);
-              setPageDropdownOpen(false);
-            }}
-            aria-expanded={shareOpen}
-          >
-            <Share2 className="h-3.5 w-3.5" strokeWidth={1.85} />
-            <span className="hidden md:inline">Share</span>
-          </MavlyButton>
-
-          <AnimatePresence>
-            {shareOpen && (
-              <motion.div
-                role="dialog"
-                aria-label="Share project"
-                initial={shouldReduceMotion ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={shouldReduceMotion ? undefined : { opacity: 0 }}
-                transition={{ duration: 0.16, ease: easeMinimal }}
-                className="absolute right-0 top-full z-50 mt-2 w-[310px] max-w-[calc(100vw-24px)] rounded-2xl border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] p-4 shadow-[0_16px_38px_-18px_rgba(24,28,25,0.20)]"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h2 className="text-[14.5px] font-semibold text-[#181C19]">
-                      Share Project
-                    </h2>
-                    <p className="mt-0.5 text-[12px] leading-[1.45] text-[#778078]">
-                      Illustrative preview URL. Live publishing and sharing
-                      permissions are not connected yet.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShareOpen(false)}
-                    aria-label="Close share dialog"
-                    className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-[#778078] hover:bg-[#DEE5DD]/40 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-
-                <div className="mt-3.5">
-                  <label htmlFor="workspace-share-url" className="sr-only">
-                    Illustrative preview link
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      id="workspace-share-url"
-                      type="text"
-                      readOnly
-                      value={ILLUSTRATIVE_PREVIEW_URL}
-                      onFocus={(e) => e.currentTarget.select()}
-                      className="h-9 min-w-0 flex-1 rounded-lg border border-[rgba(24,28,25,0.12)] bg-[#FAFAF8] px-2.5 text-[12.5px] text-[#181C19] focus:border-[#576A5A] focus:outline-none"
-                    />
-                    <MavlyButton
-                      type="button"
-                      variant="primary"
-                      size="sm"
-                      onClick={handleCopyPreviewLink}
-                    >
-                      {copiedShareUrl ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" strokeWidth={2} />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" strokeWidth={1.85} />
-                          <span>Copy</span>
-                        </>
-                      )}
-                    </MavlyButton>
-                  </div>
-                  {copiedShareUrl && (
-                    <p
-                      role="status"
-                      className="mt-2 text-[11.5px] font-medium text-[#576A5A]"
-                    >
-                      Illustrative preview link copied to clipboard.
-                    </p>
-                  )}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* Publish Preview Popover */}
-        <div ref={publishRef} className="relative">
-          <MavlyButton
-            type="button"
-            variant="primary"
-            size="sm"
-            onClick={() => {
-              setPublishOpen((prev) => !prev);
-              setShareOpen(false);
-              setMenuOpen(false);
-              setPageDropdownOpen(false);
-            }}
-            aria-expanded={publishOpen}
-          >
-            <Globe className="h-3.5 w-3.5" strokeWidth={1.85} />
-            <span>Publish</span>
-          </MavlyButton>
-
-          <AnimatePresence>
-            {publishOpen && (
-              <motion.div
-                role="dialog"
-                aria-label="Publishing preview"
-                initial={shouldReduceMotion ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={shouldReduceMotion ? undefined : { opacity: 0 }}
-                transition={{ duration: 0.16, ease: easeMinimal }}
-                className="absolute right-0 top-full z-50 mt-2 w-[320px] max-w-[calc(100vw-24px)] rounded-2xl border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] p-4 shadow-[0_16px_38px_-18px_rgba(24,28,25,0.20)]"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#DEE5DD]/70 text-[#576A5A]">
-                      <Globe className="h-3.5 w-3.5" strokeWidth={1.85} />
-                    </span>
-                    <h2 className="text-[14.5px] font-semibold text-[#181C19]">
-                      Publishing Preview
-                    </h2>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setPublishOpen(false)}
-                    aria-label="Close publish dialog"
-                    className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-[#778078] hover:bg-[#DEE5DD]/40 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-
-                <p className="mt-3 text-[12.5px] leading-[1.55] text-[#424A43]">
-                  Website publishing integration will be connected in a later
-                  implementation. No live deployment or DNS routing has been
-                  triggered.
-                </p>
-
-                <div className="mt-3 rounded-xl border border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] px-3 py-2.5 text-[12px]">
-                  <span className="block text-[11px] font-medium uppercase tracking-[0.05em] text-[#778078]">
-                    Target Address (Preview)
-                  </span>
-                  <span className="mt-0.5 block truncate font-medium text-[#181C19]">
-                    {ILLUSTRATIVE_PREVIEW_URL}
-                  </span>
-                </div>
-
-                <div className="mt-3.5 flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPublishOpen(false);
-                      if (onOpenDomains) {
-                        onOpenDomains();
-                      } else {
-                        onChangeMode('dashboard');
-                      }
-                    }}
-                    className="cursor-pointer text-[12px] font-medium text-[#576A5A] transition-colors hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
-                  >
-                    Open Domains →
-                  </button>
-                  <MavlyButton
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setPublishOpen(false)}
-                  >
-                    Close
-                  </MavlyButton>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+      {/* SECONDARY COMPACT TOOLBAR ROW (< lg): Mode Switcher + Preview Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-divider)] bg-[var(--color-surface)] px-3 py-1.5 sm:px-5 lg:hidden">
+        {renderModeSwitcher('mobile', true)}
+        {renderPreviewToolbar(pageDropdownMobileRef, 'right-0 sm:left-0 sm:right-auto')}
       </div>
     </header>
   );

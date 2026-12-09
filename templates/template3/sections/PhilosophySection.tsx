@@ -35,7 +35,7 @@ export const PhilosophySection: React.FC = () => {
                 We reject ornamental clutter. Instead, we construct deliberate negative space where form, material, and meaning reinforce one another without distraction.
               </p>
 
-              <div className="grid grid-cols-2 gap-6 pt-3 t3-mono text-[11px] uppercase tracking-[0.16em]">
+              <div className="grid grid-cols-1 gap-4 pt-3 t3-mono text-[11px] uppercase tracking-[0.16em] min-[380px]:grid-cols-2 sm:gap-6">
                 <div className="border-t border-white/15 pt-3 text-[#C6E56B]">
                   Discipline Over Novelty
                 </div>

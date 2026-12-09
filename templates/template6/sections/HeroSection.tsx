@@ -56,20 +56,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </Button>
             </div>
 
-            <div className="mt-10 grid grid-cols-3 gap-4 border-t border-[#343B2B]/12 pt-6 text-[11px] uppercase tracking-[0.16em] text-[#77766B]">
-              <div>
+            <div className="mt-10 grid grid-cols-1 gap-4 border-t border-[#343B2B]/12 pt-6 text-[11px] uppercase tracking-[0.16em] text-[#77766B] min-[400px]:grid-cols-3">
+              <div className="min-w-0">
                 <span className="t6-serif block text-xl normal-case text-[#343B2B]">
                   5 Courses
                 </span>
                 <span className="mt-0.5 block">Seasonal Tasting</span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="t6-serif block text-xl normal-case text-[#343B2B]">
                   42 Seats
                 </span>
                 <span className="mt-0.5 block">Intimate Salon</span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="t6-serif block text-xl normal-case text-[#343B2B]">
                   Wed–Sun
                 </span>

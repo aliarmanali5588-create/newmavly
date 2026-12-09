@@ -112,12 +112,14 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                 onNavigateRoute(item.route);
                 if (isMobile) onCloseMobile();
               }}
-              className={`relative flex h-10 w-full cursor-pointer items-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+              className={`relative flex w-full cursor-pointer items-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
+                isMobile ? 'h-11' : 'h-10'
+              } ${
                 collapsed ? 'justify-center px-0' : 'gap-3 px-3'
               } ${
                 isActive
-                  ? 'text-[#181C19]'
-                  : 'text-[#424A43] hover:bg-[#FAFAF8] hover:text-[#181C19]'
+                  ? 'text-[var(--color-text-primary)]'
+                  : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)]'
               }`}
             >
               {isActive && (
@@ -133,13 +135,13 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                       : { duration: 0.24, ease: easeSlide }
                   }
                   aria-hidden="true"
-                  className="absolute inset-0 z-0 rounded-lg border border-[#576A5A]/25 bg-[#DEE5DD]/55"
+                  className="absolute inset-0 z-0 rounded-lg border border-[var(--color-accent)]/25 bg-[var(--color-accent-tint)]"
                 />
               )}
 
               <Icon
                 className={`relative z-10 h-[17px] w-[17px] shrink-0 transition-colors duration-150 ${
-                  isActive ? 'text-[#576A5A]' : 'text-[#778078]'
+                  isActive ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]'
                 }`}
                 strokeWidth={1.85}
               />
@@ -168,10 +170,10 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
             ? { duration: 0 }
             : { duration: 0.24, ease: easeSlide }
         }
-        className="hidden h-[100dvh] shrink-0 flex-col overflow-y-auto overscroll-y-contain border-r border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] md:flex"
+        className="hidden h-[100dvh] shrink-0 flex-col overflow-y-auto overscroll-y-contain border-r border-[var(--color-border)] bg-[var(--color-surface)] md:flex"
       >
         <div
-          className={`flex h-[64px] shrink-0 items-center border-b border-[rgba(24,28,25,0.08)] ${
+          className={`flex h-[64px] shrink-0 items-center border-b border-[var(--color-divider)] ${
             isCollapsed ? 'justify-center px-2' : 'justify-between px-4'
           }`}
         >
@@ -183,12 +185,12 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                 className="mavly-logo-img h-[22px] w-auto shrink-0"
                 decoding="async"
               />
-              <span className="truncate text-[11px] font-semibold uppercase tracking-[0.1em] text-[#576A5A]">
+              <span className="truncate text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-accent)]">
                 MAVLY ADMIN
               </span>
             </div>
           ) : (
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] text-[12px] font-semibold text-[#181C19]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[12px] font-semibold text-[var(--color-text-primary)]">
               M
             </span>
           )}
@@ -199,7 +201,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               onClick={onToggleCollapse}
               aria-label="Collapse admin sidebar"
               title="Collapse sidebar"
-              className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-[#778078] transition-colors duration-150 hover:bg-[#FAFAF8] hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+              className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-[var(--color-text-muted)] transition-colors duration-150 hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
             >
               <ChevronLeft className="h-4 w-4" strokeWidth={1.85} />
             </button>
@@ -208,27 +210,27 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
         <div className="flex-1 py-4">
           {!isCollapsed && (
-            <p className="px-5 pb-2 text-[11px] font-medium uppercase tracking-[0.07em] text-[#778078]">
+            <p className="px-5 pb-2 text-[11px] font-medium uppercase tracking-[0.07em] text-[var(--color-text-muted)]">
               Control Center
             </p>
           )}
           {renderNavList(isCollapsed)}
         </div>
 
-        <div className="border-t border-[rgba(24,28,25,0.08)] p-3">
+        <div className="border-t border-[var(--color-divider)] p-3">
           {isCollapsed ? (
             <button
               type="button"
               onClick={onToggleCollapse}
               aria-label="Expand admin sidebar"
               title="Expand sidebar"
-              className="mx-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] text-[#424A43] transition-colors duration-150 hover:border-[#576A5A] hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+              className="mx-auto flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)] transition-colors duration-150 hover:border-[var(--color-accent)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
             >
               <ChevronRight className="h-4 w-4" strokeWidth={1.85} />
             </button>
           ) : (
-            <div className="rounded-lg border border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] px-3 py-2.5 text-[11.5px] leading-[1.45] text-[#778078]">
-              <p className="font-medium text-[#181C19]">Local Prototype</p>
+            <div className="rounded-lg border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-3 py-2.5 text-[11.5px] leading-[1.45] text-[var(--color-text-muted)]">
+              <p className="font-medium text-[var(--color-text-primary)]">Local Prototype</p>
               <p className="mt-0.5">All records shown are sample data.</p>
             </div>
           )}
@@ -250,7 +252,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               exit={shouldReduceMotion ? undefined : { opacity: 0 }}
               transition={{ duration: 0.18, ease: easeSlide }}
               onClick={onCloseMobile}
-              className="fixed inset-0 bg-[#181C19]/35"
+              className="fixed inset-0 bg-[var(--color-scrim)]"
             />
 
             <motion.aside
@@ -258,9 +260,9 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               animate={{ x: 0 }}
               exit={shouldReduceMotion ? undefined : { x: -260 }}
               transition={{ duration: 0.24, ease: easeSlide }}
-              className="relative z-10 flex h-full w-[264px] max-w-[82vw] flex-col border-r border-[rgba(24,28,25,0.10)] bg-[#FFFFFF]"
+              className="relative z-10 flex h-full w-[264px] max-w-[82vw] flex-col border-r border-[var(--color-border)] bg-[var(--color-surface)]"
             >
-              <div className="flex h-[64px] items-center justify-between border-b border-[rgba(24,28,25,0.08)] px-4">
+              <div className="flex h-[64px] items-center justify-between border-b border-[var(--color-divider)] px-4">
                 <div className="flex items-center gap-2">
                   <img
                     src={mainLogoUrl}
@@ -268,7 +270,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                     className="mavly-logo-img h-[22px] w-auto"
                     decoding="async"
                   />
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#576A5A]">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--color-accent)]">
                     MAVLY ADMIN
                   </span>
                 </div>
@@ -277,7 +279,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   type="button"
                   onClick={onCloseMobile}
                   aria-label="Close navigation menu"
-                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#778078] hover:bg-[#FAFAF8] hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                  className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-[var(--color-text-muted)] hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                 >
                   <X className="h-4 w-4" strokeWidth={1.85} />
                 </button>
@@ -295,7 +297,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         <span
           role="tooltip"
           style={{ top: tooltip.top, left: tooltip.left }}
-          className="pointer-events-none fixed z-50 hidden -translate-y-1/2 whitespace-nowrap rounded-md border border-[rgba(24,28,25,0.12)] bg-[#181C19] px-2.5 py-1 text-[11.5px] font-medium text-[#FFFFFF] md:inline-block"
+          className="pointer-events-none fixed z-50 hidden -translate-y-1/2 whitespace-nowrap rounded-md border border-[var(--color-border-strong)] bg-[var(--color-text-primary)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--color-background)] md:inline-block"
         >
           {tooltip.label}
         </span>

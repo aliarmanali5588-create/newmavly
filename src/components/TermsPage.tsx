@@ -133,7 +133,7 @@ interface PlaceholderTagProps {
 }
 
 const LegalConfirmationNote: React.FC<PlaceholderTagProps> = ({ children }) => (
-  <span className="font-medium text-[#576A5A]">{children}</span>
+  <span className="font-medium text-[var(--color-accent)]">{children}</span>
 );
 
 export const TermsPage: React.FC<TermsPageProps> = ({
@@ -272,7 +272,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
     TERMS_SECTIONS.find((s) => s.id === activeSectionId) ?? TERMS_SECTIONS[0];
 
   return (
-    <div className="min-h-screen w-full bg-[#FAFAF8] text-[#181C19]">
+    <div className="min-h-[100dvh] w-full bg-[var(--color-background)] text-[var(--color-text-primary)]">
       <Navbar
         activeSection={null}
         onNavigateToSection={onNavigateToSection}
@@ -281,28 +281,28 @@ export const TermsPage: React.FC<TermsPageProps> = ({
       />
 
       {/* Editorial Document Header */}
-      <header className="w-full border-b border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] px-6 py-16 sm:px-10 sm:py-20">
+      <header className="w-full border-b border-[var(--color-border)] bg-[var(--color-background)] px-4 py-12 sm:px-10 sm:py-20">
         <motion.div
           initial={shouldReduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.45, ease: easeMinimal }}
           className="mx-auto max-w-[1160px]"
         >
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px] font-medium text-[#576A5A]">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px] font-medium text-[var(--color-accent)]">
             <span>Legal Documentation</span>
-            <span aria-hidden="true" className="text-[#778078]/60">
+            <span aria-hidden="true" className="text-[var(--color-text-muted)]/60">
               ·
             </span>
-            <span className="text-[#778078] tabular-nums">
+            <span className="text-[var(--color-text-muted)] tabular-nums">
               Last updated: December 8, 2026
             </span>
           </div>
 
-          <h1 className="mt-3 max-w-[18ch] text-[clamp(2rem,3.8vw,3rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-[#181C19]">
+          <h1 className="mt-3 max-w-[18ch] text-[clamp(1.85rem,3.8vw,3rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--color-text-primary)]">
             Terms &amp; Conditions
           </h1>
 
-          <p className="mt-4 max-w-[62ch] text-[16px] leading-[1.6] text-[#424A43] sm:text-[17px]">
+          <p className="mt-4 max-w-[62ch] text-[16px] leading-[1.6] text-[var(--color-text-secondary)] sm:text-[17px]">
             Please review these terms carefully to understand the conditions
             governing your use of Mavly and its services.
           </p>
@@ -310,29 +310,29 @@ export const TermsPage: React.FC<TermsPageProps> = ({
       </header>
 
       {/* Main Two-Column Reading Canvas */}
-      <main className="mx-auto max-w-[1160px] px-6 py-12 sm:px-10 sm:py-16">
+      <main className="mx-auto max-w-[1160px] px-4 py-10 sm:px-10 sm:py-16">
         {/* Mobile Collapsible Table of Contents */}
         <div className="mb-8 lg:hidden">
-          <div className="rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF]">
+          <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
             <button
               type="button"
               onClick={() => setMobileTocOpen((prev) => !prev)}
               aria-expanded={mobileTocOpen}
               aria-controls="mobile-terms-toc"
-              className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+              className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
             >
               <div className="min-w-0">
-                <span className="flex items-center gap-2 text-[12px] font-medium text-[#576A5A]">
+                <span className="flex items-center gap-2 text-[12px] font-medium text-[var(--color-accent)]">
                   <List className="h-3.5 w-3.5 shrink-0" />
                   <span>Table of contents</span>
                 </span>
-                <p className="mt-0.5 truncate text-[14px] font-medium text-[#181C19] tabular-nums">
+                <p className="mt-0.5 truncate text-[14px] font-medium text-[var(--color-text-primary)] tabular-nums">
                   {activeTocItem.number}. {activeTocItem.title}
                 </p>
               </div>
               <ChevronDown
-                className={`h-4 w-4 shrink-0 text-[#778078] transition-transform duration-200 ${
-                  mobileTocOpen ? 'rotate-180 text-[#576A5A]' : ''
+                className={`h-4 w-4 shrink-0 text-[var(--color-text-muted)] transition-transform duration-200 ${
+                  mobileTocOpen ? 'rotate-180 text-[var(--color-accent)]' : ''
                 }`}
               />
             </button>
@@ -358,7 +358,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                       : { height: 0, opacity: 0 }
                   }
                   transition={{ duration: 0.24, ease: easeMinimal }}
-                  className="overflow-hidden border-t border-[rgba(24,28,25,0.08)]"
+                  className="overflow-hidden border-t border-[var(--color-divider)]"
                 >
                   <ol className="max-h-[340px] space-y-1 overflow-y-auto px-3 py-3">
                     {TERMS_SECTIONS.map((item) => {
@@ -373,11 +373,11 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                             }}
                             className={`flex items-baseline gap-2.5 rounded-lg px-3 py-2 text-[13.5px] transition-colors duration-150 ${
                               isActive
-                                ? 'bg-[#DEE5DD]/55 font-medium text-[#181C19]'
-                                : 'text-[#424A43] hover:bg-[#FAFAF8] hover:text-[#576A5A]'
+                                ? 'bg-[var(--color-accent-tint)] font-medium text-[var(--color-text-primary)]'
+                                : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-background)] hover:text-[var(--color-accent)]'
                             }`}
                           >
-                            <span className="w-5 shrink-0 text-[12px] text-[#778078] tabular-nums">
+                            <span className="w-5 shrink-0 text-[12px] text-[var(--color-text-muted)] tabular-nums">
                               {item.number}
                             </span>
                             <span className="leading-[1.35]">{item.title}</span>
@@ -397,13 +397,13 @@ export const TermsPage: React.FC<TermsPageProps> = ({
           <aside className="hidden lg:sticky lg:top-[100px] lg:block">
             <nav
               aria-label="Table of contents"
-              className="rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-5"
+              className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5"
             >
-              <p className="border-b border-[rgba(24,28,25,0.08)] pb-3 text-[12px] font-medium tracking-[0.06em] uppercase text-[#778078]">
+              <p className="border-b border-[var(--color-divider)] pb-3 text-[12px] font-medium tracking-[0.06em] uppercase text-[var(--color-text-muted)]">
                 On this page
               </p>
 
-              <ol className="mt-3 max-h-[calc(100vh-220px)] space-y-0.5 overflow-y-auto pr-1">
+              <ol className="mt-3 max-h-[calc(100dvh-220px)] space-y-0.5 overflow-y-auto pr-1">
                 {TERMS_SECTIONS.map((item) => {
                   const isActive = item.id === activeSectionId;
                   return (
@@ -415,15 +415,15 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                           handleSelectSection(item.id);
                         }}
                         aria-current={isActive ? 'location' : undefined}
-                        className={`flex items-baseline gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+                        className={`flex items-baseline gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                           isActive
-                            ? 'bg-[#DEE5DD]/55 font-medium text-[#181C19]'
-                            : 'text-[#424A43] hover:bg-[#FAFAF8] hover:text-[#576A5A]'
+                            ? 'bg-[var(--color-accent-tint)] font-medium text-[var(--color-text-primary)]'
+                            : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-background)] hover:text-[var(--color-accent)]'
                         }`}
                       >
                         <span
                           className={`w-5 shrink-0 text-[11.5px] tabular-nums ${
-                            isActive ? 'text-[#576A5A]' : 'text-[#778078]'
+                            isActive ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]'
                           }`}
                         >
                           {item.number}
@@ -438,13 +438,13 @@ export const TermsPage: React.FC<TermsPageProps> = ({
           </aside>
 
           {/* Main Legal Document */}
-          <article className="min-w-0 rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-6 sm:p-10 lg:p-12">
+          <article className="min-w-0 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-10 lg:p-12">
             {/* Legal Review & Implementation Alignment Disclosure */}
-            <div className="mb-10 rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] p-5 sm:p-6">
-              <p className="text-[12.5px] font-semibold tracking-[0.02em] text-[#576A5A]">
+            <div className="mb-10 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] p-5 sm:p-6">
+              <p className="text-[12.5px] font-semibold tracking-[0.02em] text-[var(--color-accent)]">
                 Legal Review &amp; Pre-Release Confirmation Notice
               </p>
-              <p className="mt-2 max-w-[70ch] text-[14px] leading-[1.65] text-[#424A43]">
+              <p className="mt-2 max-w-[70ch] text-[14px] leading-[1.65] text-[var(--color-text-secondary)]">
                 These Terms &amp; Conditions reflect Mavly’s currently audited
                 platform architecture and publicly listed plans. Items marked in
                 brackets (such as{' '}
@@ -465,7 +465,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               </p>
             </div>
 
-            <div className="max-w-[70ch] space-y-12 text-[15.5px] leading-[1.72] text-[#424A43]">
+            <div className="max-w-[70ch] space-y-12 text-[15.5px] leading-[1.72] text-[var(--color-text-secondary)]">
               {/* 01. Introduction and Agreement */}
               <section
                 id="introduction"
@@ -474,9 +474,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-introduction"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">01.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">01.</span>
                   Introduction and Agreement
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -515,7 +515,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                         e.preventDefault();
                         onNavigateToLegal('/privacy');
                       }}
-                      className="font-medium text-[#576A5A] underline decoration-[#576A5A]/40 underline-offset-4 hover:decoration-[#576A5A]"
+                      className="font-medium text-[var(--color-accent)] underline decoration-[var(--color-accent)]/40 underline-offset-4 hover:decoration-[var(--color-accent)]"
                     >
                       Privacy Policy
                     </a>{' '}
@@ -526,7 +526,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                         e.preventDefault();
                         onNavigateToLegal('/cookies');
                       }}
-                      className="font-medium text-[#576A5A] underline decoration-[#576A5A]/40 underline-offset-4 hover:decoration-[#576A5A]"
+                      className="font-medium text-[var(--color-accent)] underline decoration-[var(--color-accent)]/40 underline-offset-4 hover:decoration-[var(--color-accent)]"
                     >
                       Cookie Policy
                     </a>
@@ -536,7 +536,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 02. Definitions */}
               <section
@@ -546,25 +546,25 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-definitions"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">02.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">02.</span>
                   Definitions
                 </h2>
                 <p className="mt-4">
                   For purposes of these Terms, the following capitalized terms
                   carry the meanings below:
                 </p>
-                <dl className="mt-6 divide-y divide-[rgba(24,28,25,0.08)] border-y border-[rgba(24,28,25,0.08)]">
+                <dl className="mt-6 divide-y divide-[var(--color-divider)] border-y border-[var(--color-divider)]">
                   {DEFINITIONS_LIST.map((item) => (
                     <div
                       key={item.term}
                       className="grid grid-cols-1 gap-1.5 py-4 sm:grid-cols-[175px_1fr] sm:gap-5"
                     >
-                      <dt className="text-[14.5px] font-semibold text-[#181C19]">
+                      <dt className="text-[14.5px] font-semibold text-[var(--color-text-primary)]">
                         {item.term}
                       </dt>
-                      <dd className="text-[14.5px] leading-[1.65] text-[#424A43]">
+                      <dd className="text-[14.5px] leading-[1.65] text-[var(--color-text-secondary)]">
                         {item.definition}
                       </dd>
                     </div>
@@ -572,7 +572,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </dl>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 03. Eligibility and Account Registration */}
               <section
@@ -582,9 +582,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-eligibility"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">03.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">03.</span>
                   Eligibility and Account Registration
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -630,7 +630,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 04. Description of Services */}
               <section
@@ -640,9 +640,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-services"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">04.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">04.</span>
                   Description of Services
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -699,7 +699,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 05. AI-Generated Content and AI Limitations */}
               <section
@@ -709,9 +709,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-ai-content"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">05.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">05.</span>
                   AI-Generated Content and AI Limitations
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -771,7 +771,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 06. Ownership and Intellectual Property */}
               <section
@@ -781,14 +781,14 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-ip"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">06.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">06.</span>
                   Ownership and Intellectual Property
                 </h2>
                 <div className="mt-4 space-y-5">
                   <div>
-                    <h3 className="text-[16.5px] font-semibold text-[#181C19]">
+                    <h3 className="text-[16.5px] font-semibold text-[var(--color-text-primary)]">
                       A. Mavly Intellectual Property
                     </h3>
                     <p className="mt-2">
@@ -806,7 +806,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                   </div>
 
                   <div>
-                    <h3 className="text-[16.5px] font-semibold text-[#181C19]">
+                    <h3 className="text-[16.5px] font-semibold text-[var(--color-text-primary)]">
                       B. User-Owned Materials
                     </h3>
                     <p className="mt-2">
@@ -820,7 +820,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                   </div>
 
                   <div>
-                    <h3 className="text-[16.5px] font-semibold text-[#181C19]">
+                    <h3 className="text-[16.5px] font-semibold text-[var(--color-text-primary)]">
                       C. AI-Generated Materials
                     </h3>
                     <p className="mt-2">
@@ -852,7 +852,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 07. User Content and Content License */}
               <section
@@ -862,9 +862,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-user-content"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">07.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">07.</span>
                   User Content and Content License
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -896,7 +896,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                         e.preventDefault();
                         onNavigateToLegal('/privacy');
                       }}
-                      className="font-medium text-[#576A5A] underline decoration-[#576A5A]/40 underline-offset-4 hover:decoration-[#576A5A]"
+                      className="font-medium text-[var(--color-accent)] underline decoration-[var(--color-accent)]/40 underline-offset-4 hover:decoration-[var(--color-accent)]"
                     >
                       Privacy Policy
                     </a>{' '}
@@ -917,7 +917,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 08. Acceptable Use Policy */}
               <section
@@ -927,9 +927,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-acceptable-use"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">08.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">08.</span>
                   Acceptable Use Policy
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -989,7 +989,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 09. Subscription Plans and Billing */}
               <section
@@ -999,9 +999,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-subscriptions"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">09.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">09.</span>
                   Subscription Plans and Billing
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -1078,7 +1078,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 10. Credits and Usage-Based Billing */}
               <section
@@ -1088,9 +1088,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-credits"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">10.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">10.</span>
                   Credits and Usage-Based Billing
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -1150,7 +1150,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 11. BYOK — Bring Your Own Key */}
               <section
@@ -1160,9 +1160,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-byok"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">11.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">11.</span>
                   BYOK — Bring Your Own Key
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -1214,7 +1214,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 12. Payments, Refunds, and Taxes */}
               <section
@@ -1224,9 +1224,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-payments"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">12.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">12.</span>
                   Payments, Refunds, and Taxes
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -1272,7 +1272,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 13. Website Deployment, Hosting, and Domains */}
               <section
@@ -1282,9 +1282,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-deployment"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">13.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">13.</span>
                   Website Deployment, Hosting, and Domains
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -1334,7 +1334,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 14. Third-Party Services and Integrations */}
               <section
@@ -1344,9 +1344,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-third-party"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">14.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">14.</span>
                   Third-Party Services and Integrations
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -1393,7 +1393,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 15. Privacy and Data Protection */}
               <section
@@ -1403,9 +1403,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-privacy"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">15.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">15.</span>
                   Privacy and Data Protection
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -1419,7 +1419,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                         e.preventDefault();
                         onNavigateToLegal('/privacy');
                       }}
-                      className="font-medium text-[#576A5A] underline decoration-[#576A5A]/40 underline-offset-4 hover:decoration-[#576A5A]"
+                      className="font-medium text-[var(--color-accent)] underline decoration-[var(--color-accent)]/40 underline-offset-4 hover:decoration-[var(--color-accent)]"
                     >
                       Privacy Policy
                     </a>{' '}
@@ -1430,7 +1430,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                         e.preventDefault();
                         onNavigateToLegal('/cookies');
                       }}
-                      className="font-medium text-[#576A5A] underline decoration-[#576A5A]/40 underline-offset-4 hover:decoration-[#576A5A]"
+                      className="font-medium text-[var(--color-accent)] underline decoration-[var(--color-accent)]/40 underline-offset-4 hover:decoration-[var(--color-accent)]"
                     >
                       Cookie Policy
                     </a>{' '}
@@ -1459,7 +1459,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 16. Service Availability and Modifications */}
               <section
@@ -1469,9 +1469,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-availability"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">16.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">16.</span>
                   Service Availability and Modifications
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -1493,7 +1493,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 17. Suspension and Termination */}
               <section
@@ -1503,9 +1503,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-termination"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">17.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">17.</span>
                   Suspension and Termination
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -1540,7 +1540,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 18. Warranties and Disclaimers */}
               <section
@@ -1550,9 +1550,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-warranties"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">18.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">18.</span>
                   Warranties and Disclaimers
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -1584,7 +1584,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 19. Limitation of Liability */}
               <section
@@ -1594,9 +1594,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-liability"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">19.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">19.</span>
                   Limitation of Liability
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -1630,7 +1630,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 20. Indemnification */}
               <section
@@ -1640,9 +1640,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-indemnification"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">20.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">20.</span>
                   Indemnification
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -1682,7 +1682,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 21. Governing Law and Dispute Resolution */}
               <section
@@ -1692,9 +1692,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-governing-law"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">21.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">21.</span>
                   Governing Law and Dispute Resolution
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -1733,7 +1733,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 22. Changes to These Terms */}
               <section
@@ -1743,9 +1743,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-changes"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">22.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">22.</span>
                   Changes to These Terms
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -1771,7 +1771,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                 </div>
               </section>
 
-              <hr className="border-[rgba(24,28,25,0.08)]" />
+              <hr className="border-[var(--color-divider)]" />
 
               {/* 23. Contact Information */}
               <section
@@ -1781,9 +1781,9 @@ export const TermsPage: React.FC<TermsPageProps> = ({
               >
                 <h2
                   id="heading-contact"
-                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[#181C19] sm:text-[23px]"
+                  className="text-[21px] font-semibold leading-[1.25] tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[23px]"
                 >
-                  <span className="mr-2.5 text-[#576A5A] tabular-nums">23.</span>
+                  <span className="mr-2.5 text-[var(--color-accent)] tabular-nums">23.</span>
                   Contact Information
                 </h2>
                 <div className="mt-4 space-y-4">
@@ -1793,10 +1793,10 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                     the verified details below once finalized by the company:
                   </p>
 
-                  <div className="rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] p-5 text-[14.5px]">
+                  <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] p-5 text-[14.5px]">
                     <dl className="space-y-2.5">
                       <div className="grid grid-cols-1 gap-1 sm:grid-cols-[175px_1fr]">
-                        <dt className="font-medium text-[#181C19]">
+                        <dt className="font-medium text-[var(--color-text-primary)]">
                           Legal Entity
                         </dt>
                         <dd>
@@ -1806,7 +1806,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                         </dd>
                       </div>
                       <div className="grid grid-cols-1 gap-1 sm:grid-cols-[175px_1fr]">
-                        <dt className="font-medium text-[#181C19]">
+                        <dt className="font-medium text-[var(--color-text-primary)]">
                           Registered Address
                         </dt>
                         <dd>
@@ -1817,7 +1817,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                         </dd>
                       </div>
                       <div className="grid grid-cols-1 gap-1 sm:grid-cols-[175px_1fr]">
-                        <dt className="font-medium text-[#181C19]">
+                        <dt className="font-medium text-[var(--color-text-primary)]">
                           Registration / Tax ID
                         </dt>
                         <dd>
@@ -1827,7 +1827,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                         </dd>
                       </div>
                       <div className="grid grid-cols-1 gap-1 sm:grid-cols-[175px_1fr]">
-                        <dt className="font-medium text-[#181C19]">
+                        <dt className="font-medium text-[var(--color-text-primary)]">
                           Legal &amp; Support Email
                         </dt>
                         <dd>
@@ -1837,15 +1837,15 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                         </dd>
                       </div>
                       <div className="grid grid-cols-1 gap-1 sm:grid-cols-[175px_1fr]">
-                        <dt className="font-medium text-[#181C19]">
+                        <dt className="font-medium text-[var(--color-text-primary)]">
                           Official Channels
                         </dt>
-                        <dd className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#424A43]">
+                        <dd className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[var(--color-text-secondary)]">
                           <a
                             href="https://www.linkedin.com/in/founderofmavly/"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-[#576A5A] hover:underline"
+                            className="inline-flex items-center gap-1 font-medium text-[var(--color-accent)] hover:underline"
                           >
                             <span>LinkedIn</span>
                             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -1854,7 +1854,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                             href="https://peerlist.io/founderofmavly"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-[#576A5A] hover:underline"
+                            className="inline-flex items-center gap-1 font-medium text-[var(--color-accent)] hover:underline"
                           >
                             <span>Peerlist</span>
                             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -1863,7 +1863,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                             href="https://x.com/ashad_llc"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-medium text-[#576A5A] hover:underline"
+                            className="inline-flex items-center gap-1 font-medium text-[var(--color-accent)] hover:underline"
                           >
                             <span>X</span>
                             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -1877,8 +1877,8 @@ export const TermsPage: React.FC<TermsPageProps> = ({
             </div>
 
             {/* Related Legal Documents Navigation */}
-            <div className="mt-14 border-t border-[rgba(24,28,25,0.10)] pt-8">
-              <p className="text-[12px] font-medium tracking-[0.06em] uppercase text-[#778078]">
+            <div className="mt-14 border-t border-[var(--color-border)] pt-8">
+              <p className="text-[12px] font-medium tracking-[0.06em] uppercase text-[var(--color-text-muted)]">
                 Related legal documents
               </p>
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1888,17 +1888,17 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                     e.preventDefault();
                     onNavigateToLegal('/privacy');
                   }}
-                  className="group flex items-center justify-between rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] px-5 py-4 transition-colors duration-150 hover:border-[#576A5A]/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                  className="group flex items-center justify-between rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-5 py-4 transition-colors duration-150 hover:border-[var(--color-accent)]/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                 >
                   <div>
-                    <p className="text-[14.5px] font-semibold text-[#181C19] group-hover:text-[#576A5A]">
+                    <p className="text-[14.5px] font-semibold text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)]">
                       Privacy Policy
                     </p>
-                    <p className="mt-0.5 text-[13px] text-[#778078]">
+                    <p className="mt-0.5 text-[13px] text-[var(--color-text-muted)]">
                       How Mavly handles data and privacy commitments
                     </p>
                   </div>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[#778078] transition-colors duration-150 group-hover:text-[#576A5A]" />
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--color-text-muted)] transition-colors duration-150 group-hover:text-[var(--color-accent)]" />
                 </a>
 
                 <a
@@ -1907,17 +1907,17 @@ export const TermsPage: React.FC<TermsPageProps> = ({
                     e.preventDefault();
                     onNavigateToLegal('/cookies');
                   }}
-                  className="group flex items-center justify-between rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] px-5 py-4 transition-colors duration-150 hover:border-[#576A5A]/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                  className="group flex items-center justify-between rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-5 py-4 transition-colors duration-150 hover:border-[var(--color-accent)]/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                 >
                   <div>
-                    <p className="text-[14.5px] font-semibold text-[#181C19] group-hover:text-[#576A5A]">
+                    <p className="text-[14.5px] font-semibold text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)]">
                       Cookie Policy
                     </p>
-                    <p className="mt-0.5 text-[13px] text-[#778078]">
+                    <p className="mt-0.5 text-[13px] text-[var(--color-text-muted)]">
                       Details on browser storage and cookie usage
                     </p>
                   </div>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[#778078] transition-colors duration-150 group-hover:text-[#576A5A]" />
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--color-text-muted)] transition-colors duration-150 group-hover:text-[var(--color-accent)]" />
                 </a>
               </div>
             </div>

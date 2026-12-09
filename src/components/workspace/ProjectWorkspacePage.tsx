@@ -46,7 +46,6 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   const [leftView, setLeftView] = useState<LeftPanelView>('conversation');
   const [styleSubScreen, setStyleSubScreen] =
     useState<StyleSubScreen>('overview');
-  const [isLeftCollapsed, setIsLeftCollapsed] = useState(false);
   const [mobilePane, setMobilePane] = useState<'assistant' | 'workspace'>(
     'workspace'
   );
@@ -119,7 +118,6 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     } else {
       setLeftView('style');
       setStyleSubScreen('overview');
-      setIsLeftCollapsed(false);
       setMobilePane('assistant');
     }
   };
@@ -155,7 +153,6 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     setDashboardTab('database');
     setLeftView('conversation');
     setStyleSubScreen('overview');
-    setIsLeftCollapsed(false);
     setMessages(INITIAL_WORKSPACE_MESSAGES);
     setSelectedTheme(THEME_PRESETS[0]);
     setSelectedPalette(COLOR_PALETTE_PRESETS[0]);
@@ -195,7 +192,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   const isStyleOpen = leftView === 'style';
 
   return (
-    <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#FAFAF8] text-[#181C19]">
+    <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--color-background)] text-[var(--color-text-primary)]">
       {/* Global Workspace Header with Unified Preview Controls */}
       <WorkspaceHeader
         mode={mode}
@@ -208,8 +205,6 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
           setMode('dashboard');
           setMobilePane('workspace');
         }}
-        isLeftCollapsed={isLeftCollapsed}
-        onToggleLeftPanel={() => setIsLeftCollapsed((prev) => !prev)}
         projectTitle={siteSettings.siteTitle}
         onNavigateExternal={onNavigate}
         onResetWorkspace={handleResetWorkspace}
@@ -226,24 +221,24 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
       />
 
       {/* Responsive Mobile Pane Switcher (< lg) */}
-      <div className="flex shrink-0 items-center border-b border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-3 py-2 lg:hidden">
+      <div className="flex shrink-0 items-center border-b border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 lg:hidden">
         <div
           role="tablist"
           aria-label="Mobile workspace view"
-          className="grid w-full grid-cols-2 gap-1 rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] p-1"
+          className="grid w-full grid-cols-2 gap-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] p-1"
         >
           <button
             type="button"
             role="tab"
             aria-selected={mobilePane === 'assistant'}
             onClick={() => setMobilePane('assistant')}
-            className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 text-[12.5px] font-medium transition-colors ${
+            className={`inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 text-[12.5px] font-medium transition-colors ${
               mobilePane === 'assistant'
-                ? 'border border-[rgba(24,28,25,0.08)] bg-[#FFFFFF] text-[#181C19]'
-                : 'text-[#778078]'
+                ? 'border border-[var(--color-divider)] bg-[var(--color-surface-elevated)] text-[var(--color-text-primary)]'
+                : 'text-[var(--color-text-muted)]'
             }`}
           >
-            <MessageSquare className="h-3.5 w-3.5 text-[#576A5A]" />
+            <MessageSquare className="h-3.5 w-3.5 text-[var(--color-accent)]" />
             <span>{leftView === 'style' ? 'Style' : 'Assistant'}</span>
           </button>
           <button
@@ -251,26 +246,26 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
             role="tab"
             aria-selected={mobilePane === 'workspace'}
             onClick={() => setMobilePane('workspace')}
-            className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 text-[12.5px] font-medium transition-colors ${
+            className={`inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 text-[12.5px] font-medium transition-colors ${
               mobilePane === 'workspace'
-                ? 'border border-[rgba(24,28,25,0.08)] bg-[#FFFFFF] text-[#181C19]'
-                : 'text-[#778078]'
+                ? 'border border-[var(--color-divider)] bg-[var(--color-surface-elevated)] text-[var(--color-text-primary)]'
+                : 'text-[var(--color-text-muted)]'
             }`}
           >
-            <Eye className="h-3.5 w-3.5 text-[#576A5A]" />
+            <Eye className="h-3.5 w-3.5 text-[var(--color-accent)]" />
             <span>{mode === 'preview' ? 'Preview' : 'Dashboard'}</span>
           </button>
         </div>
       </div>
 
-      {/* Main Split Workspace: Fixed 30% AI Chat panel on left, 70% Preview / Dashboard workspace on right */}
+      {/* Main Split Workspace: AI Chat panel on left (~30%), Preview / Dashboard workspace on right */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        {/* Left AI Conversation / Style Panel: Permanently visible and fixed at ~30% width */}
+        {/* Left AI Conversation / Style Panel */}
         <aside
           aria-label="Mavly AI assistant and style controls"
           className={`${
             mobilePane === 'assistant' ? 'flex w-full' : 'hidden'
-          } min-h-0 shrink-0 flex-col overflow-hidden bg-[#FFFFFF] lg:flex lg:w-[30%] lg:min-w-[320px] lg:max-w-[460px] lg:border-r lg:border-[rgba(24,28,25,0.10)]`}
+          } min-h-0 shrink-0 flex-col overflow-hidden bg-[var(--color-surface)] lg:flex lg:w-[30%] lg:min-w-[300px] lg:max-w-[460px] lg:border-r lg:border-[var(--color-border)]`}
         >
           <div className="flex min-h-0 w-full flex-1 flex-col">
             {leftView === 'conversation' ? (
@@ -300,11 +295,11 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
           </div>
         </aside>
 
-        {/* Right Workspace: Occupies remaining 70% width, showing Preview or Dashboard */}
+        {/* Right Workspace: Occupies remaining width, showing Preview or Dashboard */}
         <main
           className={`${
             mobilePane === 'workspace' ? 'flex' : 'hidden'
-          } relative min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#FAFAF8] lg:flex lg:w-[70%]`}
+          } relative min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[var(--color-background)] lg:flex`}
         >
           <motion.div
             initial={false}

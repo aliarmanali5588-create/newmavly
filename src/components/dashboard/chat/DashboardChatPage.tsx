@@ -43,6 +43,7 @@ import type {
   MavlyChatConversation,
   MavlyChatMessage,
 } from './chatTypes';
+import { useTheme } from '../../../context/ThemeContext';
 
 const easeMinimal = [0.16, 1, 0.3, 1] as const;
 const MAX_CHAT_ATTACHMENTS = 4;
@@ -207,6 +208,7 @@ const MavlyQuestionToolWrapper: React.FC<MavlyQuestionToolWrapperProps> = React.
 MavlyQuestionToolWrapper.displayName = 'MavlyQuestionToolWrapper';
 
 export const DashboardChatPage: React.FC = () => {
+  const { theme } = useTheme();
   const shouldReduceMotion = useReducedMotion();
 
   const initialState = useMemo(() => loadStoredChatState(), []);
@@ -691,7 +693,7 @@ export const DashboardChatPage: React.FC = () => {
       initial={shouldReduceMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.24, ease: easeMinimal }}
-      className="flex h-full min-h-0 w-full overflow-hidden bg-[#FAFAF8]"
+      className="flex h-full min-h-0 w-full overflow-hidden bg-[var(--color-background)]"
     >
       {/* A. Conversation History Panel */}
       <ChatHistoryPanel
@@ -710,7 +712,7 @@ export const DashboardChatPage: React.FC = () => {
 
       {/* B. Active Chat Conversation Panel */}
       <div
-        className="flex min-w-0 flex-1 flex-col h-full min-h-0 overflow-hidden bg-[#FAFAF8]"
+        className="flex min-w-0 flex-1 flex-col h-full min-h-0 overflow-hidden bg-[var(--color-background)]"
         onDragOver={(e) => {
           if (e.dataTransfer?.types?.includes('Files')) {
             e.preventDefault();
@@ -727,14 +729,14 @@ export const DashboardChatPage: React.FC = () => {
         }}
       >
         {/* Minimal Chat Header */}
-        <header className="flex h-[54px] shrink-0 items-center justify-between gap-3 border-b border-[rgba(24,28,25,0.08)] bg-[#FFFFFF]/90 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <header className="flex h-[54px] shrink-0 items-center justify-between gap-2 border-b border-[var(--color-divider)] bg-[var(--color-surface)]/90 px-3 sm:gap-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             {/* Mobile / Tablet History Drawer Trigger */}
             <button
               type="button"
               onClick={() => setIsMobileHistoryOpen(true)}
               aria-label="Open chat history"
-              className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] text-[#424A43] transition-colors duration-150 hover:border-[#576A5A]/50 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] lg:hidden"
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors duration-150 hover:border-[var(--color-accent)]/50 hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] lg:hidden"
             >
               <History className="h-4 w-4" strokeWidth={1.8} />
             </button>
@@ -746,7 +748,7 @@ export const DashboardChatPage: React.FC = () => {
                 onClick={() => setIsDesktopHistoryOpen(true)}
                 aria-label="Expand chat history"
                 title="Show chat history"
-                className="hidden h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] text-[#424A43] transition-colors duration-150 hover:border-[#576A5A]/50 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] lg:flex"
+                className="hidden h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors duration-150 hover:border-[var(--color-accent)]/50 hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] lg:flex"
               >
                 <PanelLeftOpen className="h-4 w-4" strokeWidth={1.8} />
               </button>
@@ -754,30 +756,30 @@ export const DashboardChatPage: React.FC = () => {
 
             <div className="flex min-w-0 items-center gap-2">
               <img
-                src="/dark.ico"
+                src={theme === 'dark' ? '/light.ico' : '/dark.ico'}
                 alt="Mavly"
                 className="h-4 w-4 shrink-0 object-contain"
               />
-              <span className="shrink-0 text-[13.5px] font-semibold text-[#181C19] whitespace-nowrap">
+              <span className="shrink-0 text-[13.5px] font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
                 Mavly Chat
               </span>
               {activeConversation && (
                 <>
-                  <span aria-hidden="true" className="text-[#778078]/60">
+                  <span aria-hidden="true" className="text-[var(--color-text-muted)]/60">
                     ·
                   </span>
-                  <span className="truncate text-[13px] text-[#778078]">
+                  <span className="truncate text-[13px] text-[var(--color-text-muted)]">
                     {activeConversation.title}
                   </span>
                   {activeConversation.isDemo && (
                     <>
                       <span
                         aria-hidden="true"
-                        className="hidden text-[#778078]/60 sm:inline"
+                        className="hidden text-[var(--color-text-muted)]/60 sm:inline"
                       >
                         ·
                       </span>
-                      <span className="hidden shrink-0 text-[12px] text-[#778078] sm:inline">
+                      <span className="hidden shrink-0 text-[12px] text-[var(--color-text-muted)] sm:inline">
                         {activeConversation.demoLabel ?? 'Sample'}
                       </span>
                     </>
@@ -790,10 +792,12 @@ export const DashboardChatPage: React.FC = () => {
           <button
             type="button"
             onClick={handleNewChat}
-            className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-2.5 text-[12.5px] font-medium text-[#181C19] transition-colors duration-150 hover:border-[#576A5A]/50 hover:bg-[#DEE5DD]/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] whitespace-nowrap"
+            className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-[12.5px] font-medium text-[var(--color-text-primary)] transition-colors duration-150 hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-accent-tint-soft)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] whitespace-nowrap"
           >
-            <Plus className="h-3.5 w-3.5 text-[#576A5A]" strokeWidth={2} />
-            <span>New Chat</span>
+            <Plus className="h-3.5 w-3.5 text-[var(--color-accent)]" strokeWidth={2} />
+            <span>
+              New<span className="hidden min-[380px]:inline"> Chat</span>
+            </span>
           </button>
         </header>
 
@@ -804,13 +808,13 @@ export const DashboardChatPage: React.FC = () => {
             initial={shouldReduceMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.22, ease: easeMinimal }}
-            className="flex flex-1 min-h-0 flex-col items-center justify-center overflow-y-auto overscroll-y-contain px-5 py-8"
+            className="flex flex-1 min-h-0 flex-col items-center justify-center overflow-y-auto overscroll-y-contain px-4 py-6 sm:px-5 sm:py-8"
           >
             <div className="mx-auto w-full max-w-[620px] text-center">
-              <h1 className="text-[clamp(1.5rem,2.6vw,2.05rem)] font-semibold leading-[1.15] tracking-[-0.03em] text-[#181C19] text-balance">
+              <h1 className="text-[clamp(1.42rem,2.6vw,2.05rem)] font-semibold leading-[1.15] tracking-[-0.03em] text-[var(--color-text-primary)] text-balance">
                 How can Mavly help you today?
               </h1>
-              <p className="mx-auto mt-2.5 max-w-[490px] text-[14.5px] leading-[1.6] text-[#424A43]">
+              <p className="mx-auto mt-2.5 max-w-[490px] text-[14.5px] leading-[1.6] text-[var(--color-text-secondary)]">
                 Ask questions, explore ideas and work through your website
                 projects with Mavly.
               </p>
@@ -821,11 +825,11 @@ export const DashboardChatPage: React.FC = () => {
                     key={suggestion}
                     type="button"
                     onClick={() => handleSendPrompt(suggestion)}
-                    className="group flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-4 py-3 text-[13.5px] font-medium text-[#181C19] transition-colors duration-150 hover:border-[#576A5A]/55 hover:bg-[#DEE5DD]/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                    className="group flex min-w-0 cursor-pointer items-center justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3.5 py-2.5 text-left text-[13.5px] font-medium text-[var(--color-text-primary)] transition-colors duration-150 hover:border-[var(--color-accent)]/55 hover:bg-[var(--color-accent-tint-soft)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] sm:px-4 sm:py-3"
                   >
                     <span className="truncate">{suggestion}</span>
                     <ArrowRight
-                      className="h-3.5 w-3.5 shrink-0 text-[#778078] transition-colors duration-150 group-hover:text-[#576A5A]"
+                      className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)] transition-colors duration-150 group-hover:text-[var(--color-accent)]"
                       strokeWidth={1.85}
                     />
                   </button>
@@ -846,21 +850,21 @@ export const DashboardChatPage: React.FC = () => {
         )}
 
         {/* Fixed-Size Mavly Bottom Composer using Official Agent Elements InputBar */}
-        <div className="shrink-0 bg-[#FAFAF8] pt-1 pb-2.5">
+        <div className="shrink-0 bg-[var(--color-background)] pt-1 pb-2.5">
           {/* Voice / Attachment Feedback Strip */}
           {(attachmentError || isListening || voiceMessage) && (
             <div className="mx-auto mb-2 max-w-[760px] space-y-1.5 px-3">
               {attachmentError && (
                 <div
                   role="alert"
-                  className="flex items-center justify-between gap-2 rounded-lg border border-[#B91C1C]/25 bg-[#DC2626]/5 px-3 py-1.5 text-[12px] text-[#B91C1C]"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-3 py-1.5 text-[12px] text-[var(--color-danger)]"
                 >
                   <span>{attachmentError}</span>
                   <button
                     type="button"
                     onClick={() => setAttachmentError(null)}
                     aria-label="Dismiss attachment error"
-                    className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[#B91C1C] hover:opacity-75"
+                    className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[var(--color-danger)] hover:opacity-75"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -870,9 +874,9 @@ export const DashboardChatPage: React.FC = () => {
               {isListening && (
                 <div
                   role="status"
-                  className="flex items-center justify-between gap-2 rounded-lg border border-[#576A5A]/30 bg-[#DEE5DD]/55 px-3 py-1.5 text-[12px] text-[#181C19]"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-[var(--color-accent)]/30 bg-[var(--color-accent-tint)] px-3 py-1.5 text-[12px] text-[var(--color-text-primary)]"
                 >
-                  <span className="inline-flex items-center gap-2 font-medium text-[#576A5A]">
+                  <span className="inline-flex items-center gap-2 font-medium text-[var(--color-accent)]">
                     <Mic className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} />
                     <span>
                       Listening… speak to dictate into your prompt (click mic
@@ -882,7 +886,7 @@ export const DashboardChatPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={stopListening}
-                    className="shrink-0 cursor-pointer rounded px-1.5 py-0.5 text-[11.5px] font-medium text-[#576A5A] hover:bg-[#FFFFFF]/60 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                    className="shrink-0 cursor-pointer rounded px-1.5 py-0.5 text-[11.5px] font-medium text-[var(--color-accent)] hover:bg-[var(--color-surface)]/60 hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                   >
                     Stop
                   </button>
@@ -892,14 +896,14 @@ export const DashboardChatPage: React.FC = () => {
               {voiceMessage && !isListening && (
                 <div
                   role="status"
-                  className="flex items-center justify-between gap-2 rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-3 py-1.5 text-[12px] text-[#424A43]"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-[12px] text-[var(--color-text-secondary)]"
                 >
                   <span>{voiceMessage}</span>
                   <button
                     type="button"
                     onClick={() => setVoiceMessage(null)}
                     aria-label="Dismiss voice message"
-                    className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[#778078] hover:text-[#181C19]"
+                    className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -949,10 +953,10 @@ export const DashboardChatPage: React.FC = () => {
                       : 'Start voice dictation'
                   }
                   title={isListening ? 'Stop listening' : 'Voice dictation'}
-                  className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+                  className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                     isListening
-                      ? 'bg-[#DEE5DD] text-[#576A5A]'
-                      : 'text-[#778078] hover:bg-[#DEE5DD]/50 hover:text-[#181C19]'
+                      ? 'bg-[var(--color-accent-tint)] text-[var(--color-accent)]'
+                      : 'text-[var(--color-text-muted)] hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)]'
                   }`}
                 >
                   <Mic className="h-4 w-4" strokeWidth={1.8} />
@@ -964,15 +968,15 @@ export const DashboardChatPage: React.FC = () => {
                   onClick={() => setIs3DMode((prev) => !prev)}
                   aria-label="Toggle 3D Mode"
                   title="Toggle 3D Mode"
-                  className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+                  className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                     is3DMode
-                      ? 'border-[#576A5A]/40 bg-[#DEE5DD] text-[#576A5A]'
-                      : 'border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] text-[#181C19] hover:border-[#576A5A]/45 hover:bg-[#FFFFFF]'
+                      ? 'border-[var(--color-accent)]/40 bg-[var(--color-accent-tint)] text-[var(--color-accent)]'
+                      : 'border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-primary)] hover:border-[var(--color-accent)]/45 hover:bg-[var(--color-surface)]'
                   }`}
                 >
                   <Box
                     className={`h-3.5 w-3.5 shrink-0 transition-colors duration-150 ${
-                      is3DMode ? 'text-[#576A5A]' : 'text-[#778078]'
+                      is3DMode ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]'
                     }`}
                     strokeWidth={1.85}
                   />
@@ -981,13 +985,13 @@ export const DashboardChatPage: React.FC = () => {
               </>
             }
             rightActions={
-              <span className="hidden text-[11px] text-[#778078] whitespace-nowrap sm:inline">
+              <span className="hidden text-[11px] text-[var(--color-text-muted)] whitespace-nowrap sm:inline">
                 Enter to send
               </span>
             }
           />
 
-          <p className="mx-auto max-w-[760px] px-4 text-center text-[11px] text-[#778078]">
+          <p className="mx-auto max-w-[760px] px-4 text-center text-[11px] text-[var(--color-text-muted)]">
             Frontend demo mode · Sample conversations and local replies stay in
             your browser.
           </p>

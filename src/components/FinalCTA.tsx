@@ -20,7 +20,7 @@ export const FinalCTA: React.FC<FinalCTAProps> = ({
     <section
       id="final-cta"
       aria-labelledby="final-cta-heading"
-      className="w-full border-t border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] px-6 pt-24 pb-16 sm:px-10 sm:pt-32 sm:pb-20"
+      className="w-full border-t border-[var(--color-border)] bg-[var(--color-background)] px-4 pt-16 pb-12 sm:px-10 sm:pt-32 sm:pb-20"
     >
       <div className="mx-auto max-w-[840px] text-center">
         <motion.h2
@@ -29,7 +29,7 @@ export const FinalCTA: React.FC<FinalCTAProps> = ({
           whileInView={{ opacity: 1 }}
           viewport={{ once: true, amount: 0.35 }}
           transition={{ duration: 0.5, ease: easeMinimal }}
-          className="mx-auto max-w-[18ch] text-[clamp(2.35rem,4.8vw,3.75rem)] font-semibold leading-[1.06] tracking-[-0.032em] text-[#181C19]"
+          className="mx-auto max-w-[18ch] text-[clamp(1.85rem,4.8vw,3.75rem)] font-semibold leading-[1.08] tracking-[-0.032em] text-[var(--color-text-primary)]"
         >
           Build What People Actually Want.
         </motion.h2>

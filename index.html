@@ -2,12 +2,24 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" type="image/x-icon" href="/dark.ico" data-adaptive-favicon />
     <script>
       (function () {
         try {
           var mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+          var saved = null;
+          try {
+            saved = window.localStorage.getItem('mavly-theme');
+          } catch (_) {}
+          var theme =
+            saved === 'light' || saved === 'dark'
+              ? saved
+              : mq && mq.matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.style.colorScheme = theme;
           var favicon = document.querySelector('link[data-adaptive-favicon]');
           if (mq && favicon) {
             favicon.setAttribute('href', mq.matches ? '/light.ico' : '/dark.ico');

@@ -13,7 +13,7 @@ export const FinalCTA: React.FC<FinalCTAProps> = ({ onNavigatePage }) => {
     <section className="relative overflow-hidden border-t border-white/10 bg-[#101114] py-24 sm:py-32">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[320px] w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#9A8CFF]/12 blur-[120px]"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[240px] w-[320px] max-w-full -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#9A8CFF]/12 blur-[120px] sm:h-[320px] sm:w-[540px]"
       />
 
       <ResponsiveContainer className="relative z-10 text-center">

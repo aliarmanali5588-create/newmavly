@@ -23,8 +23,8 @@ export const StudioSection: React.FC<StudioSectionProps> = ({ onOpenAbout }) => 
             <p className="mt-5 text-base leading-relaxed text-[#2D3136]">
               We work in focused senior teams where art directors, 3D technologists, and interactive developers share the same studio table — avoiding handoff dilution between deck concepts and shipped digital experiences.
             </p>
-            <div className="mt-7 grid grid-cols-2 gap-6 border-t border-[#111315]/14 pt-6 text-xs uppercase tracking-[0.15em] text-[#44484D]">
-              <div>
+            <div className="mt-7 grid grid-cols-1 gap-5 border-t border-[#111315]/14 pt-6 text-xs uppercase tracking-[0.15em] text-[#44484D] min-[400px]:grid-cols-2 sm:gap-6">
+              <div className="min-w-0">
                 <span className="block font-semibold text-[#181A1C]">
                   Design + Code Unified
                 </span>
@@ -32,7 +32,7 @@ export const StudioSection: React.FC<StudioSectionProps> = ({ onOpenAbout }) => 
                   Direct prototypes tested early in real browsers.
                 </span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="block font-semibold text-[#181A1C]">
                   Selective Focus
                 </span>

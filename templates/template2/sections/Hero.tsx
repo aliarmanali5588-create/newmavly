@@ -34,7 +34,7 @@ export const Hero: React.FC<HeroProps> = ({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-0 h-[420px] w-[520px] rounded-full bg-[#9A8CFF]/10 blur-[120px]"
+        className="pointer-events-none absolute -top-24 right-0 h-[360px] w-[320px] max-w-full rounded-full bg-[#9A8CFF]/10 blur-[120px] sm:h-[420px] sm:w-[520px]"
       />
 
       <ResponsiveContainer className="relative z-10">
@@ -77,16 +77,16 @@ export const Hero: React.FC<HeroProps> = ({
             </motion.div>
 
             {/* Quiet Architectural Summary Strip */}
-            <div className="mt-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-5 text-[12px]">
-              <div>
+            <div className="mt-10 grid grid-cols-1 gap-4 border-t border-white/10 pt-5 text-[12px] min-[400px]:grid-cols-3">
+              <div className="min-w-0">
                 <p className="font-semibold text-[#F5F5F3]">Roadmaps &amp; Tasks</p>
                 <p className="mt-0.5 text-[#A2A5AE]">Unified Model</p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="font-semibold text-[#F5F5F3]">Rule Engine</p>
                 <p className="mt-0.5 text-[#A2A5AE]">Zero Busywork</p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="font-semibold text-[#F5F5F3]">Obsidian UI</p>
                 <p className="mt-0.5 text-[#A2A5AE]">Built for Focus</p>
               </div>

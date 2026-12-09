@@ -124,7 +124,7 @@ export const Footer: React.FC<FooterProps> = ({
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="w-full border-t border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] px-6 pt-16 pb-10 sm:px-10 sm:pt-20 sm:pb-12">
+    <footer className="w-full border-t border-[var(--color-border)] bg-[var(--color-background)] px-4 pt-14 pb-10 sm:px-10 sm:pt-20 sm:pb-12">
       <div className="mx-auto max-w-[1200px]">
         {/* Four Logical Footer Areas */}
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[minmax(240px,1.5fr)_1fr_1fr_1fr] lg:gap-12">
@@ -137,7 +137,7 @@ export const Footer: React.FC<FooterProps> = ({
             className="sm:col-span-2 lg:col-span-1"
           >
             <MavlyLogo size="footer" onClick={onResetHome} />
-            <p className="mt-4 max-w-[30ch] text-[14px] leading-[1.6] text-[#424A43]">
+            <p className="mt-4 max-w-[30ch] text-[14px] leading-[1.6] text-[var(--color-text-secondary)]">
               An AI-powered website builder that turns ideas into websites.
             </p>
           </motion.div>
@@ -150,7 +150,7 @@ export const Footer: React.FC<FooterProps> = ({
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.45, delay: 0.06, ease: easeMinimal }}
           >
-            <h3 className="text-[12px] font-medium tracking-[0.06em] uppercase text-[#778078]">
+            <h3 className="text-[12px] font-medium tracking-[0.06em] uppercase text-[var(--color-text-muted)]">
               Product
             </h3>
             <ul className="mt-4 space-y-2.5">
@@ -162,7 +162,7 @@ export const Footer: React.FC<FooterProps> = ({
                       e.preventDefault();
                       onNavigateToSection(item.sectionId);
                     }}
-                    className="mavly-underline-link rounded-sm text-[14px] text-[#424A43] transition-colors duration-200 hover:text-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/30"
+                    className="mavly-underline-link rounded-sm text-[14px] text-[var(--color-text-secondary)] transition-colors duration-200 hover:text-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/30"
                   >
                     {item.label}
                   </a>
@@ -179,7 +179,7 @@ export const Footer: React.FC<FooterProps> = ({
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.45, delay: 0.12, ease: easeMinimal }}
           >
-            <h3 className="text-[12px] font-medium tracking-[0.06em] uppercase text-[#778078]">
+            <h3 className="text-[12px] font-medium tracking-[0.06em] uppercase text-[var(--color-text-muted)]">
               Legal
             </h3>
             <ul className="mt-4 space-y-2.5">
@@ -191,7 +191,7 @@ export const Footer: React.FC<FooterProps> = ({
                       e.preventDefault();
                       onNavigateToLegal(item.route);
                     }}
-                    className="mavly-underline-link rounded-sm text-[14px] text-[#424A43] transition-colors duration-200 hover:text-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/30"
+                    className="mavly-underline-link rounded-sm text-[14px] text-[var(--color-text-secondary)] transition-colors duration-200 hover:text-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/30"
                   >
                     {item.label}
                   </a>
@@ -207,7 +207,7 @@ export const Footer: React.FC<FooterProps> = ({
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.45, delay: 0.18, ease: easeMinimal }}
           >
-            <h3 className="text-[12px] font-medium tracking-[0.06em] uppercase text-[#778078]">
+            <h3 className="text-[12px] font-medium tracking-[0.06em] uppercase text-[var(--color-text-muted)]">
               Social
             </h3>
             <ul className="mt-4 flex items-center gap-3">
@@ -220,7 +220,7 @@ export const Footer: React.FC<FooterProps> = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={social.ariaLabel}
-                      className="group flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] text-[#424A43] transition-colors duration-200 hover:border-[#576A5A]/50 hover:bg-[#DEE5DD]/35 hover:text-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAFAF8]"
+                      className="group flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] transition-colors duration-200 hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-background)]"
                     >
                       <IconComponent />
                     </a>
@@ -237,7 +237,7 @@ export const Footer: React.FC<FooterProps> = ({
           whileInView={{ opacity: 1 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45, delay: 0.2, ease: easeMinimal }}
-          className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-[rgba(24,28,25,0.10)] pt-7 text-[13px] text-[#778078] sm:flex-row sm:items-center"
+          className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-[var(--color-border)] pt-7 text-[13px] text-[var(--color-text-muted)] sm:flex-row sm:items-center"
         >
           <p className="tabular-nums">
             &copy; {currentYear} Mavly. All rights reserved.
@@ -250,7 +250,7 @@ export const Footer: React.FC<FooterProps> = ({
                 e.preventDefault();
                 onNavigateToLegal('/privacy');
               }}
-              className="mavly-underline-link rounded-sm transition-colors duration-200 hover:text-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/30"
+              className="mavly-underline-link rounded-sm transition-colors duration-200 hover:text-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/30"
             >
               Privacy Policy
             </a>
@@ -260,7 +260,7 @@ export const Footer: React.FC<FooterProps> = ({
                 e.preventDefault();
                 onNavigateToLegal('/terms');
               }}
-              className="mavly-underline-link rounded-sm transition-colors duration-200 hover:text-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/30"
+              className="mavly-underline-link rounded-sm transition-colors duration-200 hover:text-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/30"
             >
               Terms &amp; Conditions
             </a>

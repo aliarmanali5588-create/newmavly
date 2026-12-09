@@ -141,7 +141,7 @@ export const ProjectGallery: React.FC = () => {
                 src={activeItem.image}
                 alt={activeItem.alt}
                 referrerPolicy="no-referrer"
-                className="max-h-[68vh] max-w-full object-contain"
+                className="max-h-[62dvh] max-w-full object-contain"
               />
             </div>
 

@@ -134,13 +134,13 @@ export const UserTable: React.FC<UserTableProps> = ({
     <>
       <section
         aria-label="User directory"
-        className="rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF]"
+        className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]"
       >
         {/* Search & Filters Toolbar */}
-        <div className="flex flex-col gap-3 border-b border-[rgba(24,28,25,0.08)] p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3 border-b border-[var(--color-divider)] p-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative min-w-0 flex-1 lg:max-w-[340px]">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#778078]"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-muted)]"
               strokeWidth={1.85}
             />
             <input
@@ -149,7 +149,7 @@ export const UserTable: React.FC<UserTableProps> = ({
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name or email..."
               aria-label="Search users by name or email"
-              className="h-9 w-full rounded-lg border border-[rgba(24,28,25,0.12)] bg-[#FAFAF8] pl-9 pr-3 text-[13px] text-[#181C19] placeholder:text-[#778078] focus:border-[#576A5A] focus:bg-[#FFFFFF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/20"
+              className="h-9 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] pl-9 pr-3 text-[13px] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-accent)] focus:bg-[var(--color-surface)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/20"
             />
           </div>
 
@@ -163,7 +163,7 @@ export const UserTable: React.FC<UserTableProps> = ({
               onChange={(e) =>
                 setPlanFilter(e.target.value as 'all' | MavlyPlanTier)
               }
-              className="h-9 cursor-pointer rounded-lg border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] px-3 text-[12.5px] font-medium text-[#424A43] focus:border-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/20"
+              className="h-9 cursor-pointer rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[12.5px] font-medium text-[var(--color-text-secondary)] focus:border-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/20"
             >
               <option value="all">All Plans</option>
               {ADMIN_MAVLY_PLANS.map((plan) => (
@@ -182,7 +182,7 @@ export const UserTable: React.FC<UserTableProps> = ({
               onChange={(e) =>
                 setStatusFilter(e.target.value as 'all' | AdminUserStatus)
               }
-              className="h-9 cursor-pointer rounded-lg border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] px-3 text-[12.5px] font-medium text-[#424A43] focus:border-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/20"
+              className="h-9 cursor-pointer rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[12.5px] font-medium text-[var(--color-text-secondary)] focus:border-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/20"
             >
               <option value="all">All Statuses</option>
               <option value="Active">Active</option>
@@ -198,7 +198,7 @@ export const UserTable: React.FC<UserTableProps> = ({
               onChange={(e) =>
                 setDateFilter(e.target.value as DateFilterOption)
               }
-              className="h-9 cursor-pointer rounded-lg border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] px-3 text-[12.5px] font-medium text-[#424A43] focus:border-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/20"
+              className="h-9 cursor-pointer rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[12.5px] font-medium text-[var(--color-text-secondary)] focus:border-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/20"
             >
               <option value="all">Any Join Date</option>
               <option value="7d">Joined Last 7 Days</option>
@@ -210,7 +210,7 @@ export const UserTable: React.FC<UserTableProps> = ({
               <button
                 type="button"
                 onClick={clearFilters}
-                className="h-9 cursor-pointer rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] px-3 text-[12px] font-medium text-[#576A5A] transition-colors hover:border-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                className="h-9 cursor-pointer rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3 text-[12px] font-medium text-[var(--color-accent)] transition-colors hover:border-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
               >
                 Reset
               </button>
@@ -227,17 +227,17 @@ export const UserTable: React.FC<UserTableProps> = ({
               animate={{ opacity: 1 }}
               exit={shouldReduceMotion ? undefined : { opacity: 0 }}
               transition={{ duration: 0.18, ease: easeMinimal }}
-              className="flex items-center justify-between gap-3 border-b border-[#576A5A]/20 bg-[#DEE5DD]/45 px-4 py-2.5 text-[12.5px] text-[#181C19]"
+              className="flex items-center justify-between gap-3 border-b border-[var(--color-accent)]/20 bg-[var(--color-accent-tint)] px-4 py-2.5 text-[12.5px] text-[var(--color-text-primary)]"
             >
               <span className="flex items-center gap-2">
-                <Check className="h-4 w-4 shrink-0 text-[#576A5A]" />
+                <Check className="h-4 w-4 shrink-0 text-[var(--color-accent)]" />
                 <span>{demoNotice}</span>
               </span>
               <button
                 type="button"
                 onClick={() => setDemoNotice(null)}
                 aria-label="Dismiss demo notice"
-                className="cursor-pointer rounded p-1 text-[#778078] hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                className="cursor-pointer rounded p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -248,10 +248,10 @@ export const UserTable: React.FC<UserTableProps> = ({
         {/* Responsive Table */}
         {filteredUsers.length === 0 ? (
           <div className="px-6 py-12 text-center">
-            <p className="text-[14.5px] font-medium text-[#181C19]">
+            <p className="text-[14.5px] font-medium text-[var(--color-text-primary)]">
               No matching demonstration accounts
             </p>
-            <p className="mt-1 text-[13px] text-[#778078]">
+            <p className="mt-1 text-[13px] text-[var(--color-text-muted)]">
               Try adjusting your search query or clearing the active plan and
               status filters.
             </p>
@@ -268,10 +268,10 @@ export const UserTable: React.FC<UserTableProps> = ({
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto overscroll-x-contain">
             <table className="w-full min-w-[740px] border-collapse text-left">
               <thead>
-                <tr className="border-b border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] text-[11.5px] font-medium uppercase tracking-[0.05em] text-[#778078]">
+                <tr className="border-b border-[var(--color-divider)] bg-[var(--color-surface-subtle)] text-[11.5px] font-medium uppercase tracking-[0.05em] text-[var(--color-text-muted)]">
                   <th scope="col" className="px-4 py-3">
                     User
                   </th>
@@ -292,7 +292,7 @@ export const UserTable: React.FC<UserTableProps> = ({
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(24,28,25,0.08)] text-[13.5px]">
+              <tbody className="divide-y divide-[var(--color-divider)] text-[13.5px]">
                 {filteredUsers.map((user) => (
                   <tr
                     key={user.id}
@@ -300,38 +300,38 @@ export const UserTable: React.FC<UserTableProps> = ({
                       setSelectedUserId(user.id);
                       setIsChangingPlan(false);
                     }}
-                    className="cursor-pointer transition-colors duration-150 hover:bg-[#FAFAF8]"
+                    className="cursor-pointer transition-colors duration-150 hover:bg-[var(--color-surface-hover)]"
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] text-[11.5px] font-semibold text-[#181C19]">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[11.5px] font-semibold text-[var(--color-text-primary)]">
                           {user.initials}
                         </span>
                         <div className="min-w-0">
-                          <p className="truncate font-medium text-[#181C19]">
+                          <p className="truncate font-medium text-[var(--color-text-primary)]">
                             {user.name}
                           </p>
-                          <p className="truncate text-[12px] text-[#778078]">
+                          <p className="truncate text-[12px] text-[var(--color-text-muted)]">
                             {user.email}
                           </p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 font-medium text-[#181C19]">
+                    <td className="px-4 py-3 font-medium text-[var(--color-text-primary)]">
                       {user.plan}
                     </td>
-                    <td className="px-4 py-3 text-right font-medium text-[#424A43] tabular-nums">
+                    <td className="px-4 py-3 text-right font-medium text-[var(--color-text-secondary)] tabular-nums">
                       {user.credits.toLocaleString('en-US')}
                     </td>
-                    <td className="px-4 py-3 text-[#424A43] tabular-nums">
+                    <td className="px-4 py-3 text-[var(--color-text-secondary)] tabular-nums">
                       {user.joinedDate}
                     </td>
                     <td className="px-4 py-3">
                       <span
                         className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11.5px] font-medium ${
                           user.status === 'Active'
-                            ? 'border-[#576A5A]/25 bg-[#DEE5DD]/45 text-[#576A5A]'
-                            : 'border-[#B91C1C]/25 bg-[#DC2626]/5 text-[#B91C1C]'
+                            ? 'border-[var(--color-accent)]/25 bg-[var(--color-accent-tint)] text-[var(--color-accent)]'
+                            : 'border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] text-[var(--color-danger)]'
                         }`}
                       >
                         {user.status}
@@ -345,7 +345,7 @@ export const UserTable: React.FC<UserTableProps> = ({
                           setSelectedUserId(user.id);
                           setIsChangingPlan(false);
                         }}
-                        className="cursor-pointer rounded-lg border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] px-3 py-1.5 text-[12px] font-medium text-[#181C19] whitespace-nowrap transition-colors duration-150 hover:border-[#576A5A] hover:text-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                        className="cursor-pointer rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-[12px] font-medium text-[var(--color-text-primary)] whitespace-nowrap transition-colors duration-150 hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                       >
                         Manage user
                       </button>
@@ -373,7 +373,7 @@ export const UserTable: React.FC<UserTableProps> = ({
               exit={shouldReduceMotion ? undefined : { opacity: 0 }}
               transition={{ duration: 0.18, ease: easeMinimal }}
               onClick={() => setSelectedUserId(null)}
-              className="fixed inset-0 bg-[#181C19]/30"
+              className="fixed inset-0 bg-[var(--color-scrim)]"
             />
 
             <motion.aside
@@ -381,22 +381,22 @@ export const UserTable: React.FC<UserTableProps> = ({
               animate={{ x: 0 }}
               exit={shouldReduceMotion ? undefined : { x: 420 }}
               transition={{ duration: 0.24, ease: easeMinimal }}
-              className="relative z-10 flex h-full w-full max-w-[460px] flex-col border-l border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] shadow-[-16px_0_40px_-24px_rgba(24,28,25,0.20)]"
+              className="relative z-10 flex h-full w-full max-w-[460px] flex-col border-l border-[var(--color-border)] bg-[var(--color-surface-elevated)] shadow-[var(--color-shadow-popover)]"
             >
               {/* Drawer Header */}
-              <div className="flex items-start justify-between gap-3 border-b border-[rgba(24,28,25,0.08)] px-6 py-5">
+              <div className="flex items-start justify-between gap-3 border-b border-[var(--color-divider)] px-4 py-4 sm:px-6 sm:py-5">
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#576A5A]/25 bg-[#DEE5DD]/55 text-[14px] font-semibold text-[#181C19]">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--color-accent)]/25 bg-[var(--color-accent-tint)] text-[14px] font-semibold text-[var(--color-text-primary)]">
                     {selectedUser.initials}
                   </span>
                   <div className="min-w-0">
                     <h2
                       id="user-detail-drawer-title"
-                      className="truncate text-[17px] font-semibold text-[#181C19]"
+                      className="truncate text-[17px] font-semibold text-[var(--color-text-primary)]"
                     >
                       {selectedUser.name}
                     </h2>
-                    <p className="truncate text-[13px] text-[#778078]">
+                    <p className="truncate text-[13px] text-[var(--color-text-muted)]">
                       {selectedUser.email}
                     </p>
                   </div>
@@ -406,37 +406,37 @@ export const UserTable: React.FC<UserTableProps> = ({
                   type="button"
                   onClick={() => setSelectedUserId(null)}
                   aria-label="Close user details"
-                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#778078] transition-colors hover:bg-[#FAFAF8] hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                 >
                   <X className="h-4 w-4" strokeWidth={1.85} />
                 </button>
               </div>
 
               {/* Drawer Body */}
-              <div className="flex-1 space-y-6 overflow-y-auto p-6">
-                <div className="rounded-lg border border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] px-3.5 py-2.5 text-[12px] text-[#778078]">
+              <div className="flex-1 space-y-6 overflow-y-auto overscroll-y-contain p-4 sm:p-6">
+                <div className="rounded-lg border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-3.5 py-2.5 text-[12px] text-[var(--color-text-muted)]">
                   Sample demonstration record · Changes affect local UI state
                   only and are logged in the local Activity Log.
                 </div>
 
                 {/* Key Attributes */}
-                <dl className="grid grid-cols-2 gap-4 rounded-xl border border-[rgba(24,28,25,0.08)] bg-[#FFFFFF] p-4 text-[13px]">
+                <dl className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3.5 sm:gap-4 rounded-xl border border-[var(--color-divider)] bg-[var(--color-surface)] p-4 text-[13px]">
                   <div>
-                    <dt className="text-[11.5px] text-[#778078]">User ID</dt>
-                    <dd className="mt-0.5 font-mono text-[12.5px] text-[#181C19]">
+                    <dt className="text-[11.5px] text-[var(--color-text-muted)]">User ID</dt>
+                    <dd className="mt-0.5 font-mono text-[12.5px] text-[var(--color-text-primary)]">
                       {selectedUser.id}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[11.5px] text-[#778078]">
+                    <dt className="text-[11.5px] text-[var(--color-text-muted)]">
                       Account Status
                     </dt>
                     <dd className="mt-1">
                       <span
                         className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11.5px] font-medium ${
                           selectedUser.status === 'Active'
-                            ? 'border-[#576A5A]/25 bg-[#DEE5DD]/45 text-[#576A5A]'
-                            : 'border-[#B91C1C]/25 bg-[#DC2626]/5 text-[#B91C1C]'
+                            ? 'border-[var(--color-accent)]/25 bg-[var(--color-accent-tint)] text-[var(--color-accent)]'
+                            : 'border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] text-[var(--color-danger)]'
                         }`}
                       >
                         {selectedUser.status}
@@ -444,67 +444,67 @@ export const UserTable: React.FC<UserTableProps> = ({
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[11.5px] text-[#778078]">
+                    <dt className="text-[11.5px] text-[var(--color-text-muted)]">
                       Current Plan
                     </dt>
-                    <dd className="mt-0.5 font-semibold text-[#181C19]">
+                    <dd className="mt-0.5 font-semibold text-[var(--color-text-primary)]">
                       {selectedUser.plan}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[11.5px] text-[#778078]">
+                    <dt className="text-[11.5px] text-[var(--color-text-muted)]">
                       Credit Balance (Demo)
                     </dt>
-                    <dd className="mt-0.5 font-semibold text-[#181C19] tabular-nums">
+                    <dd className="mt-0.5 font-semibold text-[var(--color-text-primary)] tabular-nums">
                       {selectedUser.credits.toLocaleString('en-US')} credits
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[11.5px] text-[#778078]">
+                    <dt className="text-[11.5px] text-[var(--color-text-muted)]">
                       Registration Date
                     </dt>
-                    <dd className="mt-0.5 text-[#181C19] tabular-nums">
+                    <dd className="mt-0.5 text-[var(--color-text-primary)] tabular-nums">
                       {selectedUser.joinedDate}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[11.5px] text-[#778078]">
+                    <dt className="text-[11.5px] text-[var(--color-text-muted)]">
                       Sample Websites
                     </dt>
-                    <dd className="mt-0.5 text-[#181C19] tabular-nums">
+                    <dd className="mt-0.5 text-[var(--color-text-primary)] tabular-nums">
                       {selectedUser.websitesCount}
                     </dd>
                   </div>
                 </dl>
 
                 {/* Subscription Details */}
-                <div className="rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] p-4">
-                  <h3 className="text-[13px] font-semibold text-[#181C19]">
+                <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4">
+                  <h3 className="text-[13px] font-semibold text-[var(--color-text-primary)]">
                     Subscription Details (Sample)
                   </h3>
-                  <div className="mt-2.5 space-y-1.5 text-[12.5px] text-[#424A43]">
+                  <div className="mt-2.5 space-y-1.5 text-[12.5px] text-[var(--color-text-secondary)]">
                     <p>
                       Billing cycle:{' '}
-                      <span className="font-medium text-[#181C19]">
+                      <span className="font-medium text-[var(--color-text-primary)]">
                         {selectedUser.billingCycle}
                       </span>{' '}
                       · Currency:{' '}
-                      <span className="font-medium text-[#181C19]">
+                      <span className="font-medium text-[var(--color-text-primary)]">
                         {selectedUser.billingCurrency}
                       </span>
                     </p>
-                    <p className="text-[#778078]">{selectedUser.renewalLabel}</p>
+                    <p className="text-[var(--color-text-muted)]">{selectedUser.renewalLabel}</p>
                   </div>
                 </div>
 
                 {/* Change Plan Section (Upgrade / Downgrade) */}
-                <div className="border-t border-[rgba(24,28,25,0.08)] pt-5">
-                  <div className="flex items-center justify-between gap-2">
+                <div className="border-t border-[var(--color-divider)] pt-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h3 className="text-[14px] font-semibold text-[#181C19]">
+                      <h3 className="text-[14px] font-semibold text-[var(--color-text-primary)]">
                         Plan Assignment
                       </h3>
-                      <p className="mt-0.5 text-[12px] text-[#778078]">
+                      <p className="mt-0.5 text-[12px] text-[var(--color-text-muted)]">
                         Uses Mavly’s official plan tiers (Free, Starter, Pro,
                         Agency, Custom).
                       </p>
@@ -524,7 +524,7 @@ export const UserTable: React.FC<UserTableProps> = ({
                   </div>
 
                   {isChangingPlan && (
-                    <div className="mt-4 space-y-3 rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] p-4">
+                    <div className="mt-4 space-y-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4">
                       <div className="grid grid-cols-1 gap-2">
                         {ADMIN_MAVLY_PLANS.map((planOption) => {
                           const isCurrent = selectedUser.plan === planOption.id;
@@ -534,29 +534,29 @@ export const UserTable: React.FC<UserTableProps> = ({
                               key={planOption.id}
                               type="button"
                               onClick={() => setDraftPlan(planOption.id)}
-                              className={`flex cursor-pointer items-center justify-between rounded-lg border px-3 py-2.5 text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+                              className={`flex cursor-pointer items-center justify-between rounded-lg border px-3 py-2.5 text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                                 isSelected
-                                  ? 'border-[#576A5A] bg-[#FFFFFF]'
-                                  : 'border-[rgba(24,28,25,0.08)] bg-[#FFFFFF]/70 hover:border-[#576A5A]/45'
+                                  ? 'border-[var(--color-accent)] bg-[var(--color-surface-elevated)]'
+                                  : 'border-[var(--color-divider)] bg-[var(--color-surface)] hover:border-[var(--color-accent)]/45'
                               }`}
                             >
                               <div>
                                 <div className="flex items-center gap-2">
-                                  <span className="text-[13px] font-semibold text-[#181C19]">
+                                  <span className="text-[13px] font-semibold text-[var(--color-text-primary)]">
                                     {planOption.name}
                                   </span>
                                   {isCurrent && (
-                                    <span className="text-[11px] font-medium text-[#576A5A]">
+                                    <span className="text-[11px] font-medium text-[var(--color-accent)]">
                                       · Current
                                     </span>
                                   )}
                                 </div>
-                                <p className="mt-0.5 text-[11.5px] text-[#778078]">
+                                <p className="mt-0.5 text-[11.5px] text-[var(--color-text-muted)]">
                                   {planOption.monthlyUsdLabel}
                                 </p>
                               </div>
                               {isSelected && (
-                                <Check className="h-4 w-4 text-[#576A5A]" />
+                                <Check className="h-4 w-4 text-[var(--color-accent)]" />
                               )}
                             </button>
                           );
@@ -564,20 +564,20 @@ export const UserTable: React.FC<UserTableProps> = ({
                       </div>
 
                       {draftPlan !== selectedUser.plan && (
-                        <div className="flex items-center justify-between rounded-lg border border-[#576A5A]/25 bg-[#DEE5DD]/45 px-3 py-2 text-[12px] text-[#181C19]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--color-accent)]/25 bg-[var(--color-accent-tint)] px-3 py-2 text-[12px] text-[var(--color-text-primary)]">
                           <span className="inline-flex items-center gap-1.5 font-medium">
                             {draftDirection === 'Upgrade' ? (
-                              <ArrowUpRight className="h-3.5 w-3.5 text-[#576A5A]" />
+                              <ArrowUpRight className="h-3.5 w-3.5 text-[var(--color-accent)]" />
                             ) : (
-                              <ArrowDownRight className="h-3.5 w-3.5 text-[#B45309]" />
+                              <ArrowDownRight className="h-3.5 w-3.5 text-[var(--color-warning)]" />
                             )}
                             {draftDirection}: {selectedUser.plan} → {draftPlan}
                           </span>
-                          <span className="text-[#778078]">Demo preview</span>
+                          <span className="text-[var(--color-text-muted)]">Demo preview</span>
                         </div>
                       )}
 
-                      <div className="flex items-center justify-end gap-2 pt-1">
+                      <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
                         <MavlyButton
                           variant="secondary"
                           size="sm"
@@ -604,11 +604,11 @@ export const UserTable: React.FC<UserTableProps> = ({
                 </div>
 
                 {/* Account Status Management */}
-                <div className="border-t border-[rgba(24,28,25,0.08)] pt-5">
-                  <h3 className="text-[14px] font-semibold text-[#181C19]">
+                <div className="border-t border-[var(--color-divider)] pt-5">
+                  <h3 className="text-[14px] font-semibold text-[var(--color-text-primary)]">
                     Account Status Controls
                   </h3>
-                  <p className="mt-0.5 text-[12px] text-[#778078]">
+                  <p className="mt-0.5 text-[12px] text-[var(--color-text-muted)]">
                     Suspending or reactivating updates only the local frontend
                     demonstration list.
                   </p>
@@ -623,7 +623,7 @@ export const UserTable: React.FC<UserTableProps> = ({
                             nextStatus: 'Suspended',
                           })
                         }
-                        className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[#B91C1C]/30 bg-[#FFFFFF] px-3.5 text-[13px] font-medium text-[#B91C1C] transition-colors duration-150 hover:border-[#B91C1C] hover:bg-[#DC2626]/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C]/30"
+                        className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-surface)] px-3.5 text-[13px] font-medium text-[var(--color-danger)] transition-colors duration-150 hover:border-[var(--color-danger)] hover:bg-[var(--color-danger-bg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-danger)]/30"
                       >
                         <ShieldAlert className="h-4 w-4" strokeWidth={1.85} />
                         <span>Suspend Account</span>

@@ -27,12 +27,12 @@ export const SendButton: React.FC<SendButtonProps> = ({
       disabled={isDisabled}
       aria-label={ariaLabel ?? (isStreaming ? "Stop generation" : "Send message")}
       className={cn(
-        "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] cursor-pointer",
+        "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] cursor-pointer",
         isStreaming
-          ? "bg-[#181C19] text-white hover:bg-[#181C19]/90"
+          ? "bg-[var(--color-text-primary)] text-[var(--color-background)] hover:opacity-90"
           : state === "typing"
-            ? "bg-[#576A5A] text-white hover:bg-[#4C5E4F]"
-            : "bg-[#DEE5DD]/70 text-[#778078] cursor-not-allowed opacity-60",
+            ? "bg-[var(--color-accent)] text-[var(--color-accent-contrast)] hover:bg-[var(--color-accent-hover)]"
+            : "bg-[var(--color-accent-tint)] text-[var(--color-text-muted)] cursor-not-allowed opacity-60",
         className
       )}
     >

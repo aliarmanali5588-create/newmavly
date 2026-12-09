@@ -29,10 +29,10 @@ export const AdminPaymentsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-[22px] font-semibold leading-[1.2] tracking-[-0.025em] text-[#181C19] sm:text-[24px]">
+        <h2 className="text-[22px] font-semibold leading-[1.2] tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[24px]">
           Payments &amp; Transactions
         </h2>
-        <p className="mt-1 text-[13.5px] text-[#424A43]">
+        <p className="mt-1 text-[13.5px] text-[var(--color-text-secondary)]">
           Inspect sample USD and INR payment records, statuses, and refund
           details. Read-only prototype.
         </p>

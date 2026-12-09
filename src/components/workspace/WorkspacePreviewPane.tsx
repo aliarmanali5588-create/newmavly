@@ -43,8 +43,8 @@ export const WorkspacePreviewPane: React.FC<WorkspacePreviewPaneProps> = ({
 
   return (
     <div
-      className={`flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain ${
-        device === 'desktop' ? 'bg-[#FFFFFF]' : 'bg-[#FAFAF8]'
+      className={`flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain ${
+        device === 'desktop' ? 'bg-[#FFFFFF]' : 'bg-[var(--color-background)]'
       }`}
     >
       <motion.div
@@ -60,10 +60,10 @@ export const WorkspacePreviewPane: React.FC<WorkspacePreviewPaneProps> = ({
             ? { duration: 0 }
             : { duration: 0.26, ease: easeMinimal }
         }
-        className={`mx-auto w-full min-h-full bg-[#FFFFFF] ${
+        className={`mx-auto w-full min-w-0 min-h-full bg-[#FFFFFF] ${
           device === 'desktop'
             ? ''
-            : 'border-x border-[rgba(24,28,25,0.10)] shadow-sm'
+            : 'border-x border-[var(--color-border)] shadow-sm'
         }`}
       >
         <IllustrativeWebsitePreview

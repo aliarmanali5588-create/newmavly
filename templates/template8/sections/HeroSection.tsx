@@ -74,8 +74,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </Button>
             </div>
 
-            <div className="mt-10 grid grid-cols-3 gap-4 border-t border-[#172B3A]/12 pt-6">
-              <div>
+            <div className="mt-10 grid grid-cols-1 gap-4 border-t border-[#172B3A]/12 pt-6 min-[400px]:grid-cols-3">
+              <div className="min-w-0">
                 <span className="t8-tabular block text-lg font-semibold text-[#172B3A]">
                   06
                 </span>
@@ -83,7 +83,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   Advisory Practices
                 </span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="t8-tabular block text-lg font-semibold text-[#172B3A]">
                   06
                 </span>
@@ -91,7 +91,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   Core Sectors
                 </span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="t8-tabular block text-lg font-semibold text-[#172B3A]">
                   100%
                 </span>

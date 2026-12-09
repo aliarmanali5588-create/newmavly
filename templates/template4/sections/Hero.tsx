@@ -53,20 +53,20 @@ export const Hero: React.FC<HeroProps> = ({
               </Button>
             </div>
 
-            <div className="mt-10 grid grid-cols-3 gap-4 border-t border-[#30251F]/12 pt-6">
-              <div>
+            <div className="mt-10 grid grid-cols-1 gap-4 border-t border-[#30251F]/12 pt-6 min-[400px]:grid-cols-3">
+              <div className="min-w-0">
                 <span className="t4-serif block text-xl text-[#30251F]">07</span>
                 <span className="mt-0.5 block text-[10.5px] uppercase tracking-[0.16em] text-[#8E857C]">
                   Formulations
                 </span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="t4-serif block text-xl text-[#30251F]">100%</span>
                 <span className="mt-0.5 block text-[10.5px] uppercase tracking-[0.16em] text-[#8E857C]">
                   Recyclable Glass
                 </span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="t4-serif block text-xl text-[#30251F]">Cold</span>
                 <span className="mt-0.5 block text-[10.5px] uppercase tracking-[0.16em] text-[#8E857C]">
                   Processed Extract

@@ -60,10 +60,10 @@ export const CaseStudyCard: React.FC<CaseStudyCardProps> = ({
         </div>
       </div>
 
-      <div className="border-t border-[#172B3A]/10 bg-[#F7F7F3]/70 px-6 py-4 sm:px-7">
-        <div className="grid grid-cols-3 gap-3 border-b border-[#172B3A]/10 pb-3.5">
+      <div className="border-t border-[#172B3A]/10 bg-[#F7F7F3]/70 px-5 py-4 sm:px-7">
+        <div className="grid grid-cols-1 gap-3 border-b border-[#172B3A]/10 pb-3.5 min-[380px]:grid-cols-3">
           {study.demoResults.map((res) => (
-            <div key={res.label}>
+            <div key={res.label} className="min-w-0">
               <span className="t8-tabular block text-base font-semibold text-[#172B3A]">
                 {res.metric}
               </span>

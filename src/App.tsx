@@ -28,6 +28,7 @@ import {
 } from './components/workspace/workspaceData';
 import { AdminRouter } from './components/admin/AdminRouter';
 import { useAdaptiveFavicon } from './utils/adaptiveFavicon';
+import { ThemeProvider } from './context/ThemeContext';
 
 const OBSERVED_SECTION_IDS: HomepageSectionId[] = [
   'website-showcase',
@@ -40,7 +41,7 @@ function isHomepageSectionId(value: string): value is HomepageSectionId {
   return (OBSERVED_SECTION_IDS as string[]).includes(value);
 }
 
-export default function App() {
+function AppRoutes() {
   useAdaptiveFavicon();
 
   const [pathname, setPathname] = useState(() =>
@@ -370,7 +371,10 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div id="top" className="min-h-screen w-full bg-[#FAFAF8] text-[#181C19]">
+      <div
+        id="top"
+        className="min-h-[100dvh] w-full bg-[var(--color-background)] text-[var(--color-text-primary)]"
+      >
         <Navbar
           activeSection={activeSection}
           onNavigateToSection={navigateToSection}
@@ -409,5 +413,13 @@ export default function App() {
         />
       </div>
     </MotionConfig>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <AppRoutes />
+    </ThemeProvider>
   );
 }

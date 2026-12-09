@@ -93,12 +93,12 @@ const FeatureCardShell: React.FC<FeatureCardShellProps> = ({
       }}
       className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border p-6 sm:p-7 ${
         featured
-          ? 'bg-gradient-to-b from-[#FFFFFF] via-[#FFFFFF] to-[#FAFAF8]/85'
-          : 'bg-gradient-to-b from-[#FFFFFF] to-[#FAFAF8]/55'
+          ? 'bg-gradient-to-b from-[var(--color-surface)] via-[var(--color-surface)] to-[var(--color-surface-subtle)]'
+          : 'bg-gradient-to-b from-[var(--color-surface)] to-[var(--color-surface-subtle)]'
       } ${
         isHovered && canHoverPointer
-          ? 'border-[#576A5A]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_20px_42px_-24px_rgba(24,28,25,0.16),0_4px_14px_-6px_rgba(87,106,90,0.09)]'
-          : 'border-[rgba(24,28,25,0.09)] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(24,28,25,0.04),0_10px_28px_-20px_rgba(24,28,25,0.10)]'
+          ? 'border-[var(--color-accent)]/45 shadow-[var(--color-shadow-card)]'
+          : 'border-[var(--color-border)] shadow-[var(--color-shadow-card)]'
       } ${className}`}
     >
       {/* Subtle top hairline highlight */}
@@ -106,7 +106,7 @@ const FeatureCardShell: React.FC<FeatureCardShellProps> = ({
         aria-hidden="true"
         className={`pointer-events-none absolute inset-x-8 top-0 h-px transition-opacity duration-300 ${
           isHovered && canHoverPointer ? 'opacity-100' : 'opacity-45'
-        } bg-gradient-to-r from-transparent via-[#576A5A]/30 to-transparent`}
+        } bg-gradient-to-r from-transparent via-[var(--color-accent)]/35 to-transparent`}
       />
 
       {/* Restrained pointer-responsive Forest Green ambient surface light */}
@@ -119,7 +119,7 @@ const FeatureCardShell: React.FC<FeatureCardShellProps> = ({
           }`}
           style={{
             background:
-              'radial-gradient(380px circle at var(--pointer-x, 50%) var(--pointer-y, 50%), rgba(87, 106, 90, 0.055), transparent 68%)',
+              'radial-gradient(380px circle at var(--pointer-x, 50%) var(--pointer-y, 50%), var(--color-accent-tint-soft), transparent 68%)',
           }}
         />
       )}
@@ -127,14 +127,14 @@ const FeatureCardShell: React.FC<FeatureCardShellProps> = ({
       <div className="relative z-10 flex h-full flex-col justify-between gap-6">
         <div>
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[12px] font-medium tracking-[0.02em] text-[#576A5A]">
+            <span className="text-[12px] font-medium tracking-[0.02em] text-[var(--color-accent)]">
               {eyebrow}
             </span>
           </div>
-          <h3 className="mt-2.5 text-[20px] font-semibold leading-[1.2] tracking-[-0.022em] text-[#181C19] sm:text-[22px]">
+          <h3 className="mt-2.5 text-[20px] font-semibold leading-[1.2] tracking-[-0.022em] text-[var(--color-text-primary)] sm:text-[22px]">
             {title}
           </h3>
-          <p className="mt-2 max-w-[46ch] text-[14.5px] leading-[1.6] text-[#424A43]">
+          <p className="mt-2 max-w-[46ch] text-[14.5px] leading-[1.6] text-[var(--color-text-secondary)]">
             {description}
           </p>
         </div>
@@ -217,7 +217,7 @@ const PromptToWebsiteVisual: React.FC<{
   return (
     <div
       ref={ref}
-      className="rounded-xl border border-[rgba(24,28,25,0.08)] bg-[#F5F6F3]/85 p-3.5 shadow-[inset_0_1px_2px_rgba(24,28,25,0.03)] sm:p-4"
+      className="rounded-xl border border-[var(--color-divider)] bg-[var(--color-surface-muted)] p-3.5 sm:p-4"
     >
       {/* Interactive Preset Selector Bar */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -235,10 +235,10 @@ const PromptToWebsiteVisual: React.FC<{
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleSelectPreset(idx)}
-                className={`relative cursor-pointer rounded-md px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/30 whitespace-nowrap ${
+                className={`relative cursor-pointer rounded-md px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/30 whitespace-nowrap ${
                   active
-                    ? 'text-[#181C19]'
-                    : 'text-[#778078] hover:text-[#424A43]'
+                    ? 'text-[var(--color-text-primary)]'
+                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
                 }`}
               >
                 {active && (
@@ -249,7 +249,7 @@ const PromptToWebsiteVisual: React.FC<{
                         ? { duration: 0 }
                         : { duration: 0.22, ease: easeMinimal }
                     }
-                    className="absolute inset-0 rounded-md border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(24,28,25,0.05)]"
+                    className="absolute inset-0 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-elevated)] shadow-xs"
                   />
                 )}
                 <span className="relative z-10">{preset.label}</span>
@@ -258,20 +258,20 @@ const PromptToWebsiteVisual: React.FC<{
           })}
         </div>
 
-        <span className="text-[11px] font-medium text-[#778078] tabular-nums">
+        <span className="text-[11px] font-medium text-[var(--color-text-muted)] tabular-nums">
           {typedChars}/{activePreset.text.length} chars
         </span>
       </div>
 
       {/* Elevated Composer Card */}
       <div
-        className={`rounded-lg border bg-[#FFFFFF] p-3.5 transition-all duration-300 shadow-[0_2px_8px_-4px_rgba(24,28,25,0.06)] sm:p-4 ${
+        className={`rounded-lg border bg-[var(--color-surface)] p-3.5 transition-all duration-300 shadow-[var(--color-shadow-card)] sm:p-4 ${
           isDone || isCardHovered
-            ? 'border-[#576A5A]/40'
-            : 'border-[rgba(24,28,25,0.09)]'
+            ? 'border-[var(--color-accent)]/45'
+            : 'border-[var(--color-border)]'
         }`}
       >
-        <p className="min-h-[48px] text-[13.5px] leading-[1.6] text-[#181C19] sm:text-[14px]">
+        <p className="min-h-[48px] text-[13.5px] leading-[1.6] text-[var(--color-text-primary)] sm:text-[14px]">
           <span>{activePreset.text.slice(0, typedChars)}</span>
           {!shouldReduceMotion && isSectionVisible && (
             <motion.span
@@ -287,32 +287,32 @@ const PromptToWebsiteVisual: React.FC<{
                     }
                   : { duration: 0.08 }
               }
-              className="ml-[2px] inline-block h-[0.95em] w-[1.5px] align-[-0.1em] bg-[#576A5A]"
+              className="ml-[2px] inline-block h-[0.95em] w-[1.5px] align-[-0.1em] bg-[var(--color-accent)]"
             />
           )}
         </p>
 
-        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(24,28,25,0.07)] pt-3">
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-divider)] pt-3">
           <div className="flex items-center gap-1.5 text-[12px] font-medium">
             {isDone ? (
               <motion.span
                 initial={shouldReduceMotion ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.25, ease: easeMinimal }}
-                className="inline-flex items-center gap-1.5 text-[#576A5A]"
+                className="inline-flex items-center gap-1.5 text-[var(--color-accent)]"
               >
                 <Check className="h-3.5 w-3.5" strokeWidth={2.2} />
                 <span>Prompt ready</span>
               </motion.span>
             ) : (
-              <span className="text-[#778078]">Composing brief…</span>
+              <span className="text-[var(--color-text-muted)]">Composing brief…</span>
             )}
           </div>
 
           <button
             type="button"
             onClick={() => onUsePrompt(activePreset.text)}
-            className="group/btn inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[rgba(24,28,25,0.12)] bg-[#FAFAF8] px-3 py-1.5 text-[12px] font-medium text-[#181C19] transition-all duration-150 hover:border-[#576A5A] hover:bg-[#576A5A] hover:text-[#FFFFFF] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/30 whitespace-nowrap"
+            className="group/btn inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3 py-1.5 text-[12px] font-medium text-[var(--color-text-primary)] transition-all duration-150 hover:border-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-[var(--color-accent-contrast)] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/30 whitespace-nowrap"
           >
             <span>Try prompt</span>
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover/btn:translate-x-[1px] group-hover/btn:-translate-y-[1px]" />
@@ -373,26 +373,26 @@ const GenerationWorkspaceVisual: React.FC<{ isCardHovered: boolean }> = ({
   return (
     <div
       ref={ref}
-      className="rounded-xl border border-[rgba(24,28,25,0.08)] bg-[#F5F6F3]/85 p-3.5 shadow-[inset_0_1px_2px_rgba(24,28,25,0.03)] sm:p-4"
+      className="rounded-xl border border-[var(--color-divider)] bg-[var(--color-surface-muted)] p-3.5 sm:p-4"
     >
       {/* Header & Progress Bar */}
-      <div className="flex items-center justify-between gap-3 border-b border-[rgba(24,28,25,0.08)] pb-2.5">
-        <span className="text-[11.5px] font-medium text-[#424A43]">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--color-divider)] pb-2.5">
+        <span className="text-[11.5px] font-medium text-[var(--color-text-secondary)]">
           {sequenceComplete ? 'Structure ready · 4 modules' : 'Illustrative structure'}
         </span>
         <div className="flex items-center gap-2">
-          <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#DEE5DD]">
+          <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[var(--color-accent-tint)]">
             <motion.div
               initial={shouldReduceMotion ? false : { scaleX: 0 }}
               animate={
                 isInView || shouldReduceMotion ? { scaleX: 1 } : { scaleX: 0 }
               }
               transition={{ duration: 0.85, delay: 0.15, ease: easeMinimal }}
-              className="h-full w-full origin-left bg-[#576A5A]"
+              className="h-full w-full origin-left bg-[var(--color-accent)]"
             />
           </div>
           {sequenceComplete && (
-            <Check className="h-3.5 w-3.5 text-[#576A5A]" strokeWidth={2.2} />
+            <Check className="h-3.5 w-3.5 text-[var(--color-accent)]" strokeWidth={2.2} />
           )}
         </div>
       </div>
@@ -417,25 +417,25 @@ const GenerationWorkspaceVisual: React.FC<{ isCardHovered: boolean }> = ({
                 ease: easeMinimal,
               }}
               onClick={() => setSelectedIdx(idx)}
-              className={`flex w-full cursor-pointer items-center justify-between rounded-lg border px-3 py-2 text-left transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/30 ${
+              className={`flex w-full cursor-pointer items-center justify-between rounded-lg border px-3 py-2 text-left transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/30 ${
                 isSelected
-                  ? 'border-[#576A5A]/35 bg-[#FFFFFF] shadow-[0_2px_8px_-4px_rgba(24,28,25,0.08)]'
-                  : 'border-[rgba(24,28,25,0.07)] bg-[#FFFFFF]/80 hover:border-[rgba(24,28,25,0.16)] hover:bg-[#FFFFFF]'
+                  ? 'border-[var(--color-accent)]/40 bg-[var(--color-surface-elevated)] shadow-xs'
+                  : 'border-[var(--color-divider)] bg-[var(--color-surface)]/80 hover:border-[var(--color-border-strong)] hover:bg-[var(--color-surface-elevated)]'
               }`}
             >
               <div className="flex min-w-0 items-center gap-2">
                 <FileCode2
                   className={`h-3.5 w-3.5 shrink-0 transition-colors ${
                     isSelected || isCardHovered
-                      ? 'text-[#576A5A]'
-                      : 'text-[#778078]'
+                      ? 'text-[var(--color-accent)]'
+                      : 'text-[var(--color-text-muted)]'
                   }`}
                 />
-                <span className="truncate text-[12.5px] font-medium text-[#181C19]">
+                <span className="truncate text-[12.5px] font-medium text-[var(--color-text-primary)]">
                   {mod.name}
                 </span>
               </div>
-              <span className="ml-2 whitespace-nowrap text-[11px] text-[#778078]">
+              <span className="ml-2 whitespace-nowrap text-[11px] text-[var(--color-text-muted)]">
                 {mod.detail}
               </span>
             </motion.button>
@@ -444,7 +444,7 @@ const GenerationWorkspaceVisual: React.FC<{ isCardHovered: boolean }> = ({
       </div>
 
       {/* Selected Module Role */}
-      <div className="mt-2.5 flex items-center justify-between px-1 text-[11px] text-[#778078]">
+      <div className="mt-2.5 flex items-center justify-between px-1 text-[11px] text-[var(--color-text-muted)]">
         <span className="truncate">{GENERATED_MODULES[selectedIdx].summary}</span>
       </div>
     </div>
@@ -465,7 +465,7 @@ const LivePreviewVisual: React.FC<{ isCardHovered: boolean }> = ({
   return (
     <div
       ref={ref}
-      className="relative overflow-hidden rounded-xl border border-[rgba(24,28,25,0.08)] bg-[#F5F6F3]/85 p-3.5 shadow-[inset_0_1px_2px_rgba(24,28,25,0.03)] sm:p-4"
+      className="relative overflow-hidden rounded-xl border border-[var(--color-divider)] bg-[var(--color-surface-muted)] p-3.5 sm:p-4"
     >
       {/* Subtle architectural hairline grid background */}
       <div
@@ -473,34 +473,34 @@ const LivePreviewVisual: React.FC<{ isCardHovered: boolean }> = ({
         className="pointer-events-none absolute inset-0 opacity-50"
         style={{
           backgroundImage:
-            'radial-gradient(rgba(87, 106, 90, 0.14) 1px, transparent 1px)',
+            'radial-gradient(var(--color-border-strong) 1px, transparent 1px)',
           backgroundSize: '16px 16px',
         }}
       />
 
       {/* Browser Toolbar with Interactive Viewport Toggle */}
-      <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[rgba(24,28,25,0.08)] pb-2.5">
+      <div className="relative z-10 flex items-center justify-between gap-2 border-b border-[var(--color-divider)] pb-2.5">
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="h-2 w-2 rounded-full bg-[rgba(24,28,25,0.18)]" />
-            <span className="h-2 w-2 rounded-full bg-[rgba(24,28,25,0.18)]" />
-            <span className="h-2 w-2 rounded-full bg-[rgba(24,28,25,0.18)]" />
+            <span className="h-2 w-2 rounded-full bg-[var(--color-border-strong)]" />
+            <span className="h-2 w-2 rounded-full bg-[var(--color-border-strong)]" />
+            <span className="h-2 w-2 rounded-full bg-[var(--color-border-strong)]" />
           </div>
-          <span className="hidden text-[11px] font-medium text-[#778078] sm:inline">
+          <span className="hidden text-[11px] font-medium text-[var(--color-text-muted)] sm:inline">
             studio-horizon.mavly.xyz
           </span>
         </div>
 
-        <div className="inline-flex items-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-0.5 shadow-[0_1px_2px_rgba(24,28,25,0.04)]">
+        <div className="inline-flex items-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-0.5 shadow-xs">
           <button
             type="button"
             onClick={() => setViewportMode('desktop')}
             aria-pressed={viewportMode === 'desktop'}
             aria-label="Desktop preview"
-            className={`relative inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/30 ${
+            className={`relative inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/30 ${
               viewportMode === 'desktop'
-                ? 'text-[#181C19]'
-                : 'text-[#778078] hover:text-[#181C19]'
+                ? 'text-[var(--color-text-primary)]'
+                : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
             }`}
           >
             {viewportMode === 'desktop' && (
@@ -511,7 +511,7 @@ const LivePreviewVisual: React.FC<{ isCardHovered: boolean }> = ({
                     ? { duration: 0 }
                     : { duration: 0.2, ease: easeMinimal }
                 }
-                className="absolute inset-0 rounded-md bg-[#DEE5DD]/75"
+                className="absolute inset-0 rounded-md bg-[var(--color-accent-tint)]"
               />
             )}
             <Monitor className="relative z-10 h-3 w-3" />
@@ -523,10 +523,10 @@ const LivePreviewVisual: React.FC<{ isCardHovered: boolean }> = ({
             onClick={() => setViewportMode('mobile')}
             aria-pressed={viewportMode === 'mobile'}
             aria-label="Mobile preview"
-            className={`relative inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/30 ${
+            className={`relative inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/30 ${
               viewportMode === 'mobile'
-                ? 'text-[#181C19]'
-                : 'text-[#778078] hover:text-[#181C19]'
+                ? 'text-[var(--color-text-primary)]'
+                : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
             }`}
           >
             {viewportMode === 'mobile' && (
@@ -537,7 +537,7 @@ const LivePreviewVisual: React.FC<{ isCardHovered: boolean }> = ({
                     ? { duration: 0 }
                     : { duration: 0.2, ease: easeMinimal }
                 }
-                className="absolute inset-0 rounded-md bg-[#DEE5DD]/75"
+                className="absolute inset-0 rounded-md bg-[var(--color-accent-tint)]"
               />
             )}
             <Smartphone className="relative z-10 h-3 w-3" />
@@ -563,36 +563,36 @@ const LivePreviewVisual: React.FC<{ isCardHovered: boolean }> = ({
                 shouldReduceMotion ? undefined : { opacity: 0, scale: 0.985 }
               }
               transition={{ duration: 0.22, ease: easeMinimal }}
-              className={`w-full rounded-lg border bg-[#FFFFFF] p-3.5 transition-colors duration-300 shadow-[0_6px_18px_-10px_rgba(24,28,25,0.12)] ${
+              className={`w-full rounded-lg border bg-[var(--color-surface)] p-3.5 transition-colors duration-300 shadow-[var(--color-shadow-card)] ${
                 isCardHovered
-                  ? 'border-[#576A5A]/35'
-                  : 'border-[rgba(24,28,25,0.09)]'
+                  ? 'border-[var(--color-accent)]/40'
+                  : 'border-[var(--color-border)]'
               }`}
             >
-              <div className="flex items-center justify-between border-b border-[rgba(24,28,25,0.06)] pb-2">
-                <span className="text-[10.5px] font-semibold tracking-[0.02em] text-[#181C19]">
+              <div className="flex items-center justify-between border-b border-[var(--color-divider)] pb-2">
+                <span className="text-[10.5px] font-semibold tracking-[0.02em] text-[var(--color-text-primary)]">
                   Nordic Studio
                 </span>
-                <div className="flex items-center gap-3 text-[9.5px] text-[#778078]">
+                <div className="flex items-center gap-3 text-[9.5px] text-[var(--color-text-muted)]">
                   <span className="hidden sm:inline">Projects</span>
-                  <span className="rounded bg-[#576A5A] px-2 py-0.5 text-[9px] font-medium text-[#FFFFFF]">
+                  <span className="rounded bg-[var(--color-accent)] px-2 py-0.5 text-[9px] font-medium text-[var(--color-accent-contrast)]">
                     Inquire
                   </span>
                 </div>
               </div>
-              <div className="mt-3 grid grid-cols-[1.2fr_1fr] items-center gap-3">
-                <div className="space-y-1.5">
-                  <span className="block text-[9px] font-medium tracking-[0.06em] uppercase text-[#576A5A]">
+              <div className="mt-3 grid grid-cols-1 items-center gap-3 min-[360px]:grid-cols-[1.2fr_1fr]">
+                <div className="min-w-0 space-y-1.5">
+                  <span className="block text-[9px] font-medium tracking-[0.06em] uppercase text-[var(--color-accent)]">
                     Monograph 04
                   </span>
-                  <p className="text-[11.5px] font-semibold leading-tight text-[#181C19]">
+                  <p className="text-[11.5px] font-semibold leading-tight text-[var(--color-text-primary)]">
                     Spaces built for calm focus.
                   </p>
-                  <p className="text-[9.5px] leading-snug text-[#778078]">
+                  <p className="text-[9.5px] leading-snug text-[var(--color-text-muted)]">
                     Balanced proportion &amp; daylight.
                   </p>
                 </div>
-                <div className="overflow-hidden rounded-md border border-[rgba(24,28,25,0.08)] bg-[#DEE5DD]/35">
+                <div className="overflow-hidden rounded-md border border-[var(--color-divider)] bg-[var(--color-accent-tint-soft)]">
                   <div className="aspect-[16/10] w-full overflow-hidden">
                     <img
                       src={architectureStudioImg}
@@ -616,22 +616,22 @@ const LivePreviewVisual: React.FC<{ isCardHovered: boolean }> = ({
               animate={{ opacity: 1, scale: 1 }}
               exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.97 }}
               transition={{ duration: 0.22, ease: easeMinimal }}
-              className="w-[186px] rounded-xl border border-[rgba(24,28,25,0.14)] bg-[#FFFFFF] p-2.5 shadow-[0_8px_20px_-10px_rgba(24,28,25,0.16)]"
+              className="w-[186px] rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-2.5 shadow-[var(--color-shadow-card)]"
             >
               <div
                 aria-hidden="true"
-                className="mx-auto mb-2 h-1 w-8 rounded-full bg-[rgba(24,28,25,0.14)]"
+                className="mx-auto mb-2 h-1 w-8 rounded-full bg-[var(--color-border-strong)]"
               />
-              <div className="flex items-center justify-between border-b border-[rgba(24,28,25,0.06)] pb-1.5">
-                <span className="text-[10px] font-semibold text-[#181C19]">
+              <div className="flex items-center justify-between border-b border-[var(--color-divider)] pb-1.5">
+                <span className="text-[10px] font-semibold text-[var(--color-text-primary)]">
                   Nordic Studio
                 </span>
-                <span className="rounded bg-[#576A5A] px-1.5 py-0.5 text-[8.5px] font-medium text-[#FFFFFF]">
+                <span className="rounded bg-[var(--color-accent)] px-1.5 py-0.5 text-[8.5px] font-medium text-[var(--color-accent-contrast)]">
                   Menu
                 </span>
               </div>
               <div className="mt-2 space-y-2">
-                <div className="aspect-[16/9] w-full overflow-hidden rounded border border-[rgba(24,28,25,0.07)] bg-[#DEE5DD]/35">
+                <div className="aspect-[16/9] w-full overflow-hidden rounded border border-[var(--color-divider)] bg-[var(--color-accent-tint-soft)]">
                   <img
                     src={architectureStudioImg}
                     alt="Mobile architectural pavilion preview"
@@ -640,7 +640,7 @@ const LivePreviewVisual: React.FC<{ isCardHovered: boolean }> = ({
                     className="h-full w-full object-cover"
                   />
                 </div>
-                <p className="text-[10.5px] font-semibold leading-tight text-[#181C19]">
+                <p className="text-[10.5px] font-semibold leading-tight text-[var(--color-text-primary)]">
                   Spaces built for calm focus.
                 </p>
               </div>
@@ -763,10 +763,10 @@ const CODE_FILES: Record<string, CodeFileSpec> = {
 const FILE_NAMES = Object.keys(CODE_FILES);
 
 const TOKEN_CLASSES: Record<CodeToken['tone'], string> = {
-  keyword: 'font-medium text-[#576A5A]',
-  symbol: 'font-medium text-[#181C19]',
-  string: 'text-[#4C5E4F]',
-  plain: 'text-[#778078]',
+  keyword: 'font-medium text-[var(--color-accent)]',
+  symbol: 'font-medium text-[var(--color-text-primary)]',
+  string: 'text-[var(--color-accent-hover)]',
+  plain: 'text-[var(--color-text-muted)]',
 };
 
 const EditableCodebaseVisual: React.FC<{ isSectionVisible: boolean }> = ({
@@ -782,20 +782,20 @@ const EditableCodebaseVisual: React.FC<{ isSectionVisible: boolean }> = ({
   return (
     <div
       ref={ref}
-      className="overflow-hidden rounded-xl border border-[rgba(24,28,25,0.09)] bg-[#F5F6F3]/85 shadow-[inset_0_1px_2px_rgba(24,28,25,0.03)]"
+      className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-muted)]"
     >
       {/* Top Editor Chrome */}
-      <div className="flex items-center justify-between border-b border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] px-3.5 py-2 text-[11px]">
-        <span className="font-mono font-medium text-[#424A43]">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-3.5 py-2 text-[11px]">
+        <span className="min-w-0 truncate font-mono font-medium text-[var(--color-text-secondary)]">
           {spec.path}
         </span>
-        <span className="text-[#778078]">{spec.language}</span>
+        <span className="shrink-0 text-[var(--color-text-muted)]">{spec.language}</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-[152px_1fr]">
         {/* File Explorer */}
-        <div className="border-b border-[rgba(24,28,25,0.08)] bg-[#FAFAF8]/70 p-2.5 sm:border-b-0 sm:border-r">
-          <div className="mb-1.5 px-2 text-[10.5px] font-medium tracking-[0.04em] uppercase text-[#778078]">
+        <div className="border-b border-[var(--color-divider)] bg-[var(--color-surface-subtle)]/70 p-2.5 sm:border-b-0 sm:border-r">
+          <div className="mb-1.5 px-2 text-[10.5px] font-medium tracking-[0.04em] uppercase text-[var(--color-text-muted)]">
             Explorer
           </div>
           <div className="space-y-0.5">
@@ -815,10 +815,10 @@ const EditableCodebaseVisual: React.FC<{ isSectionVisible: boolean }> = ({
                     ease: easeMinimal,
                   }}
                   onClick={() => setActiveFile(fileName)}
-                  className={`relative flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[12px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/30 ${
+                  className={`relative flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[12px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/30 ${
                     isSelected
-                      ? 'text-[#181C19]'
-                      : 'text-[#424A43] hover:bg-[#DEE5DD]/35 hover:text-[#181C19]'
+                      ? 'text-[var(--color-text-primary)]'
+                      : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)]'
                   }`}
                 >
                   {isSelected && (
@@ -829,12 +829,14 @@ const EditableCodebaseVisual: React.FC<{ isSectionVisible: boolean }> = ({
                           ? { duration: 0 }
                           : { duration: 0.2, ease: easeMinimal }
                       }
-                      className="absolute inset-0 rounded-md border border-[rgba(24,28,25,0.08)] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(24,28,25,0.04)]"
+                      className="absolute inset-0 rounded-md border border-[var(--color-divider)] bg-[var(--color-surface-elevated)] shadow-xs"
                     />
                   )}
                   <FileCode2
                     className={`relative z-10 h-3.5 w-3.5 shrink-0 ${
-                      isSelected ? 'text-[#576A5A]' : 'text-[#778078]'
+                      isSelected
+                        ? 'text-[var(--color-accent)]'
+                        : 'text-[var(--color-text-muted)]'
                     }`}
                   />
                   <span className="relative z-10 truncate">{fileName}</span>
@@ -845,7 +847,7 @@ const EditableCodebaseVisual: React.FC<{ isSectionVisible: boolean }> = ({
         </div>
 
         {/* Code Panel */}
-        <div className="overflow-x-auto bg-[#FFFFFF] px-3 py-3 font-mono text-[11.5px] leading-[1.68]">
+        <div className="overflow-x-auto bg-[var(--color-surface)] px-3 py-3 font-mono text-[11.5px] leading-[1.68]">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeFile}
@@ -860,10 +862,10 @@ const EditableCodebaseVisual: React.FC<{ isSectionVisible: boolean }> = ({
                   <div
                     key={`${activeFile}-${i}`}
                     className={`flex items-center gap-3 rounded px-1.5 whitespace-pre ${
-                      isActiveLine ? 'bg-[#DEE5DD]/25' : ''
+                      isActiveLine ? 'bg-[var(--color-accent-tint-soft)]' : ''
                     }`}
                   >
-                    <span className="w-4 select-none text-right text-[10.5px] text-[#778078]/65 tabular-nums">
+                    <span className="w-4 select-none text-right text-[10.5px] text-[var(--color-text-muted)] opacity-65 tabular-nums">
                       {i + 1}
                     </span>
                     <span>
@@ -882,7 +884,7 @@ const EditableCodebaseVisual: React.FC<{ isSectionVisible: boolean }> = ({
                             times: [0, 0.49, 0.5, 1],
                             ease: 'linear',
                           }}
-                          className="ml-[2px] inline-block h-[0.95em] w-[1.5px] align-[-0.12em] bg-[#576A5A]"
+                          className="ml-[2px] inline-block h-[0.95em] w-[1.5px] align-[-0.12em] bg-[var(--color-accent)]"
                         />
                       )}
                     </span>
@@ -942,8 +944,8 @@ const TemplatesVisual: React.FC<{
   const current = TEMPLATE_PRESETS[selectedIdx];
 
   return (
-    <div className="rounded-xl border border-[rgba(24,28,25,0.08)] bg-[#F5F6F3]/85 p-3.5 shadow-[inset_0_1px_2px_rgba(24,28,25,0.03)] sm:p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(24,28,25,0.08)] pb-2.5">
+    <div className="rounded-xl border border-[var(--color-divider)] bg-[var(--color-surface-muted)] p-3.5 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-divider)] pb-2.5">
         <div
           role="tablist"
           aria-label="Template categories"
@@ -958,10 +960,10 @@ const TemplatesVisual: React.FC<{
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setSelectedIdx(idx)}
-                className={`relative cursor-pointer rounded-md px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/30 whitespace-nowrap ${
+                className={`relative cursor-pointer rounded-md px-2.5 py-1 text-[11.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/30 whitespace-nowrap ${
                   isSelected
-                    ? 'text-[#181C19]'
-                    : 'text-[#778078] hover:text-[#181C19]'
+                    ? 'text-[var(--color-text-primary)]'
+                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
                 }`}
               >
                 {isSelected && (
@@ -972,7 +974,7 @@ const TemplatesVisual: React.FC<{
                         ? { duration: 0 }
                         : { duration: 0.22, ease: easeMinimal }
                     }
-                    className="absolute inset-0 rounded-md border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(24,28,25,0.05)]"
+                    className="absolute inset-0 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-elevated)] shadow-xs"
                   />
                 )}
                 <span className="relative z-10">{preset.label}</span>
@@ -984,7 +986,7 @@ const TemplatesVisual: React.FC<{
         <button
           type="button"
           onClick={() => onUsePrompt(current.prompt)}
-          className="group/btn inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-[11.5px] font-medium text-[#576A5A] transition-colors hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/25 whitespace-nowrap"
+          className="group/btn inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-[11.5px] font-medium text-[var(--color-accent)] transition-colors hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/25 whitespace-nowrap"
         >
           <span>Load starter</span>
           <ArrowUpRight className="h-3 w-3 transition-transform duration-150 group-hover/btn:translate-x-[1px] group-hover/btn:-translate-y-[1px]" />
@@ -998,10 +1000,10 @@ const TemplatesVisual: React.FC<{
           animate={{ opacity: 1, scale: 1 }}
           exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.99 }}
           transition={{ duration: 0.22, ease: easeMinimal }}
-          className="mt-3 overflow-hidden rounded-lg border border-[rgba(24,28,25,0.09)] bg-[#FFFFFF] shadow-[0_4px_14px_-8px_rgba(24,28,25,0.10)]"
+          className="mt-3 overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--color-shadow-card)]"
         >
           {current.image ? (
-            <div className="relative h-[106px] w-full overflow-hidden border-b border-[rgba(24,28,25,0.07)] bg-[#DEE5DD]/35">
+            <div className="relative h-[106px] w-full overflow-hidden border-b border-[var(--color-divider)] bg-[var(--color-accent-tint-soft)]">
               <img
                 src={current.image}
                 alt={current.imageAlt}
@@ -1015,41 +1017,41 @@ const TemplatesVisual: React.FC<{
               />
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#181C19]/15 via-transparent to-transparent"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#181C19]/20 via-transparent to-transparent"
               />
             </div>
           ) : (
-            <div className="flex h-[106px] flex-col justify-between border-b border-[rgba(24,28,25,0.07)] bg-[#FAFAF8] p-3.5">
-              <div className="flex items-center justify-between">
-                <span className="text-[10.5px] font-semibold tracking-[-0.01em] text-[#181C19]">
+            <div className="flex min-h-[106px] flex-col justify-between gap-2.5 border-b border-[var(--color-divider)] bg-[var(--color-surface-subtle)] p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[10.5px] font-semibold tracking-[-0.01em] text-[var(--color-text-primary)]">
                   Launch Platform
                 </span>
-                <span className="rounded bg-[#576A5A] px-2 py-0.5 text-[9px] font-medium text-[#FFFFFF]">
+                <span className="rounded bg-[var(--color-accent)] px-2 py-0.5 text-[9px] font-medium text-[var(--color-accent-contrast)]">
                   Get started
                 </span>
               </div>
-              <div className="grid grid-cols-3 gap-2">
-                <div className="rounded-md border border-[rgba(24,28,25,0.08)] bg-[#FFFFFF] px-2.5 py-2 shadow-[0_1px_2px_rgba(24,28,25,0.03)]">
-                  <span className="block text-[9.5px] font-medium text-[#181C19]">
+              <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-3">
+                <div className="min-w-0 rounded-md border border-[var(--color-divider)] bg-[var(--color-surface)] px-2.5 py-2">
+                  <span className="block text-[9.5px] font-medium text-[var(--color-text-primary)]">
                     Hero
                   </span>
-                  <span className="mt-0.5 block text-[8px] text-[#778078]">
+                  <span className="mt-0.5 block text-[8px] text-[var(--color-text-muted)]">
                     Value prop
                   </span>
                 </div>
-                <div className="rounded-md border border-[#576A5A]/25 bg-[#DEE5DD]/55 px-2.5 py-2">
-                  <span className="block text-[9.5px] font-medium text-[#576A5A]">
+                <div className="min-w-0 rounded-md border border-[var(--color-accent)]/30 bg-[var(--color-accent-tint)] px-2.5 py-2">
+                  <span className="block text-[9.5px] font-medium text-[var(--color-accent)]">
                     Features
                   </span>
-                  <span className="mt-0.5 block text-[8px] text-[#424A43]">
+                  <span className="mt-0.5 block text-[8px] text-[var(--color-text-secondary)]">
                     Bento grid
                   </span>
                 </div>
-                <div className="rounded-md border border-[rgba(24,28,25,0.08)] bg-[#FFFFFF] px-2.5 py-2 shadow-[0_1px_2px_rgba(24,28,25,0.03)]">
-                  <span className="block text-[9.5px] font-medium text-[#181C19]">
+                <div className="min-w-0 rounded-md border border-[var(--color-divider)] bg-[var(--color-surface)] px-2.5 py-2">
+                  <span className="block text-[9.5px] font-medium text-[var(--color-text-primary)]">
                     Pricing
                   </span>
-                  <span className="mt-0.5 block text-[8px] text-[#778078]">
+                  <span className="mt-0.5 block text-[8px] text-[var(--color-text-muted)]">
                     Transparent
                   </span>
                 </div>
@@ -1059,14 +1061,14 @@ const TemplatesVisual: React.FC<{
 
           <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
             <div>
-              <span className="block text-[12.5px] font-semibold text-[#181C19]">
+              <span className="block text-[12.5px] font-semibold text-[var(--color-text-primary)]">
                 {current.title}
               </span>
-              <span className="block text-[11px] text-[#778078]">
+              <span className="block text-[11px] text-[var(--color-text-muted)]">
                 {current.subtitle}
               </span>
             </div>
-            <span className="text-[11px] font-medium text-[#576A5A] whitespace-nowrap">
+            <span className="text-[11px] font-medium text-[var(--color-accent)] whitespace-nowrap">
               Starting point
             </span>
           </div>
@@ -1162,11 +1164,11 @@ const DeveloperProjectsVisual: React.FC = () => {
   return (
     <div
       ref={ref}
-      className="rounded-xl border border-[rgba(24,28,25,0.08)] bg-[#F5F6F3]/85 p-3.5 shadow-[inset_0_1px_2px_rgba(24,28,25,0.03)] sm:p-4"
+      className="rounded-xl border border-[var(--color-divider)] bg-[var(--color-surface-muted)] p-3.5 sm:p-4"
     >
-      <div className="flex items-center justify-between border-b border-[rgba(24,28,25,0.08)] pb-2.5 text-[11.5px] font-medium text-[#778078]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-divider)] pb-2.5 text-[11.5px] font-medium text-[var(--color-text-muted)]">
         <span>Project structure</span>
-        <span className="text-[#576A5A]">React · TypeScript</span>
+        <span className="text-[var(--color-accent)]">React · TypeScript</span>
       </div>
 
       <div className="mt-2.5 space-y-1">
@@ -1190,7 +1192,7 @@ const DeveloperProjectsVisual: React.FC = () => {
                 ease: easeMinimal,
               }}
               onClick={() => handleRowClick(node)}
-              className={`flex w-full cursor-pointer items-center gap-1.5 rounded-md py-1.5 pr-2.5 text-left text-[12px] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/30 ${
+              className={`flex w-full cursor-pointer items-center gap-1.5 rounded-md py-1.5 pr-2.5 text-left text-[12px] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/30 ${
                 node.depth === 0
                   ? 'pl-2'
                   : node.depth === 1
@@ -1198,35 +1200,37 @@ const DeveloperProjectsVisual: React.FC = () => {
                     : 'pl-8'
               } ${
                 isSelected
-                  ? 'bg-[#FFFFFF] text-[#181C19] shadow-[0_1px_2px_rgba(24,28,25,0.05)]'
-                  : 'text-[#424A43] hover:bg-[#FFFFFF]/70 hover:text-[#181C19]'
+                  ? 'bg-[var(--color-surface-elevated)] text-[var(--color-text-primary)] shadow-xs'
+                  : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-elevated)]/70 hover:text-[var(--color-text-primary)]'
               }`}
             >
               {node.kind === 'folder' ? (
                 <>
                   {isFolderOpen ? (
-                    <ChevronDown className="h-3 w-3 shrink-0 text-[#778078]" />
+                    <ChevronDown className="h-3 w-3 shrink-0 text-[var(--color-text-muted)]" />
                   ) : (
-                    <ChevronRight className="h-3 w-3 shrink-0 text-[#778078]" />
+                    <ChevronRight className="h-3 w-3 shrink-0 text-[var(--color-text-muted)]" />
                   )}
                   {isFolderOpen ? (
-                    <FolderOpen className="h-3.5 w-3.5 shrink-0 text-[#576A5A]" />
+                    <FolderOpen className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent)]" />
                   ) : (
-                    <Folder className="h-3.5 w-3.5 shrink-0 text-[#576A5A]" />
+                    <Folder className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent)]" />
                   )}
                 </>
               ) : (
                 <FileCode2
                   className={`ml-3.5 h-3.5 w-3.5 shrink-0 ${
-                    isSelected ? 'text-[#576A5A]' : 'text-[#778078]'
+                    isSelected
+                      ? 'text-[var(--color-accent)]'
+                      : 'text-[var(--color-text-muted)]'
                   }`}
                 />
               )}
               <span
                 className={`truncate ${
                   node.kind === 'folder' || isSelected
-                    ? 'font-medium text-[#181C19]'
-                    : 'text-[#424A43]'
+                    ? 'font-medium text-[var(--color-text-primary)]'
+                    : 'text-[var(--color-text-secondary)]'
                 }`}
               >
                 {node.label}
@@ -1237,7 +1241,7 @@ const DeveloperProjectsVisual: React.FC = () => {
       </div>
 
       {/* Selected Node Context */}
-      <div className="mt-3 rounded-lg border border-[rgba(24,28,25,0.07)] bg-[#FFFFFF] px-3 py-2 text-[11px] text-[#424A43]">
+      <div className="mt-3 rounded-lg border border-[var(--color-divider)] bg-[var(--color-surface)] px-3 py-2 text-[11px] text-[var(--color-text-secondary)]">
         {activeItem.note}
       </div>
     </div>
@@ -1269,7 +1273,7 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
       ref={sectionRef}
       id="features"
       aria-labelledby="features-section-heading"
-      className="w-full scroll-mt-[76px] border-t border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] px-6 py-24 sm:px-10 sm:py-32"
+      className="w-full scroll-mt-[68px] border-t border-[var(--color-border)] bg-[var(--color-background)] px-4 py-16 sm:scroll-mt-[76px] sm:px-10 sm:py-32"
     >
       <div className="mx-auto max-w-[1180px]">
         {/* Editorial Section Header */}
@@ -1281,12 +1285,12 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
             transition={{ duration: 0.5, ease: easeMinimal }}
             className="max-w-[540px]"
           >
-            <p className="text-[12px] font-medium tracking-[0.08em] uppercase text-[#576A5A]">
+            <p className="text-[12px] font-medium tracking-[0.08em] uppercase text-[var(--color-accent)]">
               WHAT MAKES MAVLY DIFFERENT
             </p>
             <h2
               id="features-section-heading"
-              className="mt-3 text-[clamp(1.9rem,3.5vw,2.8rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-[#181C19] [text-wrap:balance]"
+              className="mt-3 text-[clamp(1.68rem,3.5vw,2.8rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--color-text-primary)] [text-wrap:balance]"
             >
               Everything you need to build better.
             </h2>
@@ -1297,7 +1301,7 @@ export const FeaturesSection: React.FC<FeaturesSectionProps> = ({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.5, delay: 0.08, ease: easeMinimal }}
-            className="max-w-[44ch] text-[15.5px] leading-[1.65] text-[#424A43] sm:text-[16.5px] lg:pb-1"
+            className="max-w-[44ch] text-[15.5px] leading-[1.65] text-[var(--color-text-secondary)] sm:text-[16.5px] lg:pb-1"
           >
             From your first idea to a developer-ready website, Mavly brings your
             entire building experience together.

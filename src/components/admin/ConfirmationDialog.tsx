@@ -50,21 +50,21 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
           aria-labelledby="admin-confirm-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
         >
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={shouldReduceMotion ? undefined : { opacity: 0 }}
-            transition={{ duration: 0.16, ease: easeMinimal }}
-            onClick={onCancel}
-            className="fixed inset-0 bg-[#181C19]/35"
-          />
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+              transition={{ duration: 0.16, ease: easeMinimal }}
+              onClick={onCancel}
+              className="fixed inset-0 bg-[var(--color-scrim)]"
+            />
 
           <motion.div
             initial={shouldReduceMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={shouldReduceMotion ? undefined : { opacity: 0 }}
             transition={{ duration: 0.18, ease: easeMinimal }}
-            className="relative z-10 w-full max-w-[440px] rounded-xl border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] p-6 shadow-[0_18px_40px_-20px_rgba(24,28,25,0.22)]"
+            className="relative z-10 w-full max-w-[440px] max-h-[85dvh] overflow-y-auto overscroll-y-contain rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-5 shadow-[var(--color-shadow-popover)] sm:p-6"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
@@ -72,8 +72,8 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
                   <span
                     className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
                       tone === 'danger'
-                        ? 'border-[#DC2626]/20 bg-[#DC2626]/5 text-[#DC2626]'
-                        : 'border-[#D97706]/25 bg-[#D97706]/5 text-[#B45309]'
+                        ? 'border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] text-[var(--color-danger)]'
+                        : 'border-[var(--color-warning-border)] bg-[var(--color-warning-bg)] text-[var(--color-warning)]'
                     }`}
                   >
                     <AlertTriangle className="h-4 w-4" strokeWidth={1.85} />
@@ -82,11 +82,11 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
                 <div>
                   <h2
                     id="admin-confirm-title"
-                    className="text-[16px] font-semibold tracking-[-0.015em] text-[#181C19]"
+                    className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--color-text-primary)]"
                   >
                     {title}
                   </h2>
-                  <p className="mt-1.5 text-[13.5px] leading-[1.55] text-[#424A43]">
+                  <p className="mt-1.5 text-[13.5px] leading-[1.55] text-[var(--color-text-secondary)]">
                     {description}
                   </p>
                 </div>
@@ -96,17 +96,17 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
                 type="button"
                 onClick={onCancel}
                 aria-label="Close confirmation dialog"
-                className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#778078] transition-colors duration-150 hover:bg-[#FAFAF8] hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--color-text-muted)] transition-colors duration-150 hover:bg-[var(--color-surface-hover)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
               >
                 <X className="h-4 w-4" strokeWidth={1.85} />
               </button>
             </div>
 
-            <p className="mt-4 rounded-lg border border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] px-3 py-2 text-[12px] leading-[1.45] text-[#778078]">
+            <p className="mt-4 rounded-lg border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-3 py-2 text-[12px] leading-[1.45] text-[var(--color-text-muted)]">
               {demoNotice}
             </p>
 
-            <div className="mt-5 flex items-center justify-end gap-2.5">
+            <div className="mt-5 flex flex-wrap items-center justify-end gap-2.5">
               <MavlyButton variant="secondary" size="sm" onClick={onCancel}>
                 {cancelLabel}
               </MavlyButton>

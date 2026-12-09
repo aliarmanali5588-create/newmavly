@@ -23,7 +23,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({ project }) => {
         </div>
 
         {/* Material Palette & Typographic Specimen Plate */}
-        <div className="flex flex-col justify-between border border-[rgba(17,17,17,0.14)] bg-[#FBFAF7] p-7 lg:col-span-5">
+        <div className="flex min-w-0 flex-col justify-between border border-[rgba(17,17,17,0.14)] bg-[#FBFAF7] p-5 sm:p-7 lg:col-span-5">
           <div>
             <p className="t3-eyebrow text-[#77746D]">SPECIMEN &amp; MATERIAL SYSTEM</p>
             <h3 className="mt-3 t3-editorial text-[28px] font-medium leading-[1.1] text-[#111111]">
@@ -43,14 +43,14 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({ project }) => {
             <p className="mb-3 t3-mono text-[10.5px] uppercase tracking-[0.16em] text-[#77746D]">
               Surface Chromatic Calibration
             </p>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-3">
               {project.paletteSwatches.map((swatch) => (
-                <div key={swatch.name}>
+                <div key={swatch.name} className="min-w-0">
                   <div
                     className="h-12 w-full border border-[rgba(17,17,17,0.14)]"
                     style={{ backgroundColor: swatch.hex }}
                   />
-                  <p className="mt-1.5 text-[11.5px] font-medium text-[#111111]">
+                  <p className="mt-1.5 break-words text-[11.5px] font-medium text-[#111111]">
                     {swatch.name}
                   </p>
                   <p className="t3-mono text-[10.5px] text-[#77746D]">{swatch.hex}</p>
@@ -68,7 +68,7 @@ export const ProjectGallery: React.FC<ProjectGalleryProps> = ({ project }) => {
             <p className="t3-mono text-[10.5px] uppercase tracking-[0.2em] text-[#C6E56B]">
               Plate B · Typographic Proportion
             </p>
-            <p className="t3-editorial text-[34px] leading-[1.04]">
+            <p className="t3-editorial text-[clamp(1.75rem,4vw,2.125rem)] leading-[1.04]">
               {project.codeTitle}
             </p>
             <p className="text-[13.5px] leading-[1.65] text-[#E7E3DA]/75">

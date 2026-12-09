@@ -21,7 +21,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
   return (
     <div className="space-y-4">
       {/* Gallery / Interactive 3D Switch */}
-      <div className="flex items-center justify-between border-b border-[#30251F]/10 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#30251F]/10 pb-3">
         <span className="t4-tabular text-[11px] uppercase tracking-[0.18em] text-[#928575]">
           Formulation No. {product.code}
         </span>
@@ -78,7 +78,7 @@ export const ProductGallery: React.FC<ProductGalleryProps> = ({
       )}
 
       {/* Thumbnails */}
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 min-[380px]:grid-cols-3 sm:grid-cols-4 sm:gap-3">
         {product.galleryImages.map((img, idx) => {
           const isSelected = viewMode === 'gallery' && activeIndex === idx;
           return (

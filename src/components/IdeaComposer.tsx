@@ -122,7 +122,7 @@ export const TypewriterPlaceholder: React.FC<TypewriterPlaceholderProps> = React
       return (
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 select-none overflow-hidden text-left text-[#778078] ${textClassName}`}
+          className={`pointer-events-none absolute inset-0 select-none overflow-hidden text-left text-[var(--color-text-muted)] ${textClassName}`}
         >
           <span>{TYPEWRITER_PLACEHOLDERS[0]}</span>
         </div>
@@ -134,7 +134,7 @@ export const TypewriterPlaceholder: React.FC<TypewriterPlaceholderProps> = React
     return (
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 select-none overflow-hidden text-left text-[#778078] ${textClassName}`}
+        className={`pointer-events-none absolute inset-0 select-none overflow-hidden text-left text-[var(--color-text-muted)] ${textClassName}`}
       >
         <span>{activeText}</span>
         {isAnimating && (
@@ -146,7 +146,7 @@ export const TypewriterPlaceholder: React.FC<TypewriterPlaceholderProps> = React
               times: [0, 0.49, 0.5, 1],
               ease: 'linear',
             }}
-            className="ml-[1.5px] inline-block h-[1.05em] w-[1.5px] translate-y-[2.5px] bg-[#576A5A]"
+            className="ml-[1.5px] inline-block h-[1.05em] w-[1.5px] translate-y-[2.5px] bg-[var(--color-accent)]"
           />
         )}
       </div>
@@ -370,12 +370,12 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
   return (
     <div ref={containerRef} className="w-full max-w-[740px]">
       <form onSubmit={handleSubmit} noValidate>
-        {/* Clean White Input Surface matching Mavly & Workspace Composer */}
+        {/* Clean Surface matching Mavly & Workspace Composer */}
         <div
-          className={`relative rounded-2xl border bg-[#FFFFFF] px-5 pt-5 pb-3.5 transition-colors duration-150 sm:px-6 sm:pt-6 sm:pb-4 ${
+          className={`relative rounded-2xl border bg-[var(--color-surface)] px-4 pt-4 pb-3 transition-colors duration-150 sm:px-6 sm:pt-6 sm:pb-4 ${
             isFocused
-              ? 'border-[#576A5A] shadow-[0_0_0_3px_rgba(87,106,90,0.09),0_12px_32px_-18px_rgba(24,28,25,0.12)]'
-              : 'border-[rgba(24,28,25,0.12)] shadow-[0_8px_28px_-18px_rgba(24,28,25,0.09)] hover:border-[rgba(87,106,90,0.42)]'
+              ? 'border-[var(--color-accent)] shadow-[var(--color-shadow-card)]'
+              : 'border-[var(--color-border-strong)] shadow-[var(--color-shadow-card)] hover:border-[var(--color-accent)]/45'
           }`}
         >
           <ComposerStatusBars
@@ -412,7 +412,7 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
               onBlur={handleTextareaBlur}
               onKeyDown={handleKeyDown}
               placeholder=""
-              className="bg-transparent p-0 text-left text-[16px] leading-[1.6] text-[#181C19] focus:outline-none sm:text-[17px]"
+              className="bg-transparent p-0 text-left text-[16px] leading-[1.6] text-[var(--color-text-primary)] focus:outline-none sm:text-[17px]"
             />
           </div>
 
@@ -433,20 +433,20 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
       </form>
 
       {/* Quiet Prompt Starters & Clear Control below composer */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-[12.5px] text-[#778078]">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-[12.5px] text-[var(--color-text-muted)]">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="font-medium text-[#424A43]">Examples:</span>
+          <span className="font-medium text-[var(--color-text-secondary)]">Examples:</span>
           {PROMPT_STARTERS.map((starter, idx) => (
             <React.Fragment key={starter.label}>
               {idx > 0 && (
-                <span aria-hidden="true" className="text-[#778078]/60">
+                <span aria-hidden="true" className="text-[var(--color-text-muted)]/60">
                   ·
                 </span>
               )}
               <button
                 type="button"
                 onClick={() => handleSelectStarter(starter.text)}
-                className="cursor-pointer rounded px-1 py-0.5 text-[#778078] transition-colors duration-150 hover:text-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] whitespace-nowrap"
+                className="cursor-pointer rounded px-1 py-0.5 text-[var(--color-text-muted)] transition-colors duration-150 hover:text-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] whitespace-nowrap"
               >
                 {starter.label}
               </button>
@@ -463,7 +463,7 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
               setValidationError(null);
               textareaRef.current?.focus();
             }}
-            className="cursor-pointer rounded px-1.5 py-0.5 font-medium text-[#778078] transition-colors duration-150 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] whitespace-nowrap"
+            className="cursor-pointer rounded px-1.5 py-0.5 font-medium text-[var(--color-text-muted)] transition-colors duration-150 hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] whitespace-nowrap"
           >
             Clear
           </button>
@@ -479,7 +479,7 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
             exit={{ opacity: 0, y: -3 }}
             transition={{ duration: 0.16, ease: easeMinimal }}
             role="alert"
-            className="px-1 pt-2.5 text-left text-[13px] font-medium text-[#576A5A]"
+            className="px-1 pt-2.5 text-left text-[13px] font-medium text-[var(--color-accent)]"
           >
             {validationError}
           </motion.p>
@@ -494,11 +494,11 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 4 }}
             transition={{ duration: 0.22, ease: easeMinimal }}
-            className="mt-4 rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-5 text-left sm:p-6"
+            className="mt-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-left sm:p-6"
           >
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[rgba(24,28,25,0.08)] pb-4">
-              <div>
-                <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-[#576A5A]">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--color-divider)] pb-4">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-[var(--color-accent)]">
                   <Check className="h-3.5 w-3.5" />
                   <span>Architectural brief prepared</span>
                   <span aria-hidden="true">·</span>
@@ -506,35 +506,35 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
                   {submittedBrief.is3DMode && (
                     <>
                       <span aria-hidden="true">·</span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[#576A5A]/35 bg-[#DEE5DD] px-2 py-0.5 text-[11px] font-medium text-[#576A5A]">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[var(--color-accent)]/35 bg-[var(--color-accent-tint)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-accent)]">
                         <Box className="h-3 w-3" strokeWidth={1.85} />
                         <span>3D Mode</span>
                       </span>
                     </>
                   )}
                 </div>
-                <h2 className="mt-1 text-[18px] font-semibold tracking-[-0.02em] text-[#181C19]">
+                <h2 className="mt-1 text-[18px] font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]">
                   {submittedBrief.title}
                 </h2>
-                <p className="mt-1 text-[14px] text-[#424A43]">
+                <p className="mt-1 text-[14px] text-[var(--color-text-secondary)]">
                   {submittedBrief.direction}
                 </p>
                 {submittedBrief.is3DMode && (
-                  <p className="mt-1.5 text-[12px] text-[#778078]">
+                  <p className="mt-1.5 text-[12px] text-[var(--color-text-muted)]">
                     3D Mode is captured in this frontend brief preview. Live 3D
                     website rendering will be connected in a future backend
                     update.
                   </p>
                 )}
                 {submittedBrief.attachmentNames.length > 0 && (
-                  <p className="mt-1 text-[12px] text-[#778078]">
+                  <p className="mt-1 text-[12px] text-[var(--color-text-muted)]">
                     Attached references:{' '}
                     {submittedBrief.attachmentNames.join(', ')}
                   </p>
                 )}
               </div>
 
-              <div className="flex items-center gap-2.5 shrink-0">
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                 <MavlyButton
                   variant="subtle"
                   size="sm"
@@ -561,7 +561,7 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
               {submittedBrief.sections.map((section) => (
                 <div
                   key={section}
-                  className="rounded-lg border border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] px-3.5 py-2.5 text-[13px] font-medium text-[#424A43] tabular-nums"
+                  className="rounded-lg border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-3.5 py-2.5 text-[13px] font-medium text-[var(--color-text-secondary)] tabular-nums"
                 >
                   {section}
                 </div>

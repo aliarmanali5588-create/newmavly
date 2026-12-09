@@ -65,36 +65,36 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateHome }) => {
   const canAuthenticate = isAgeConfirmed && isTermsAccepted;
 
   return (
-    <main className="grid min-h-screen w-full grid-cols-1 bg-[#FAFAF8] md:grid-cols-2">
+    <main className="grid min-h-[100dvh] w-full grid-cols-1 bg-[var(--color-background)] md:grid-cols-2">
       {/* Left Side: Full-Height Visual Area */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.55, ease: easeMinimal }}
-        className="relative h-[36vh] min-h-[240px] w-full overflow-hidden border-b border-[rgba(24,28,25,0.10)] bg-[#DEE5DD]/30 md:h-auto md:min-h-screen md:border-b-0 md:border-r"
+        className="relative h-[28dvh] min-h-[180px] w-full overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-accent-tint-soft)] md:h-auto md:min-h-[100dvh] md:border-b-0 md:border-r"
       >
         <img
           src={homeBannerUrl}
           alt="Mavly architectural preview"
           decoding="async"
-          className="h-full w-full object-cover object-center"
+          className="mavly-banner-img h-full w-full object-cover object-center"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[#FAFAF8]/15"
+          className="pointer-events-none absolute inset-0 bg-[var(--color-background)]/20"
         />
       </motion.div>
 
       {/* Right Side: Framed Minimalist Login Card */}
       <section
         aria-label="Login options"
-        className="flex flex-1 items-center justify-center bg-[#FAFAF8] px-5 py-12 sm:px-10 md:min-h-screen"
+        className="flex flex-1 items-center justify-center bg-[var(--color-background)] px-4 py-10 sm:px-10 md:min-h-[100dvh]"
       >
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.45, delay: 0.06, ease: easeMinimal }}
-          className="w-full max-w-[400px] rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-7 shadow-[0_6px_24px_-14px_rgba(24,28,25,0.06)] sm:p-9"
+          className="w-full max-w-[400px] rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-[var(--color-shadow-card)] sm:p-9"
         >
           {/* Mavly Brand Logo */}
           <div className="mb-7 flex justify-center">
@@ -127,7 +127,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateHome }) => {
           </div>
 
           {/* Two Required Consent Checkboxes */}
-          <div className="mt-6 space-y-3.5 border-t border-[rgba(24,28,25,0.08)] pt-6">
+          <div className="mt-6 space-y-3.5 border-t border-[var(--color-divider)] pt-6">
             <label className="group flex cursor-pointer items-start gap-3 select-none">
               <span className="relative mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center">
                 <input
@@ -138,18 +138,21 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateHome }) => {
                 />
                 <span
                   aria-hidden="true"
-                  className={`flex h-[18px] w-[18px] items-center justify-center rounded-[5px] border transition-colors duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-[#576A5A]/25 peer-focus-visible:border-[#576A5A] ${
+                  className={`flex h-[18px] w-[18px] items-center justify-center rounded-[5px] border transition-colors duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--color-accent)]/25 peer-focus-visible:border-[var(--color-accent)] ${
                     isAgeConfirmed
-                      ? 'border-[#576A5A] bg-[#576A5A]'
-                      : 'border-[rgba(24,28,25,0.22)] bg-[#FFFFFF] group-hover:border-[#576A5A]/65'
+                      ? 'border-[var(--color-accent)] bg-[var(--color-accent)]'
+                      : 'border-[var(--color-border-strong)] bg-[var(--color-surface)] group-hover:border-[var(--color-accent)]/65'
                   }`}
                 >
                   {isAgeConfirmed && (
-                    <Check className="h-3 w-3 text-[#FFFFFF]" strokeWidth={2.75} />
+                    <Check
+                      className="h-3 w-3 text-[var(--color-accent-contrast)]"
+                      strokeWidth={2.75}
+                    />
                   )}
                 </span>
               </span>
-              <span className="text-[13.5px] leading-[1.45] text-[#181C19]/85">
+              <span className="text-[13.5px] leading-[1.45] text-[var(--color-text-secondary)]">
                 I confirm that I am 18 years or older.
               </span>
             </label>
@@ -164,20 +167,23 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigateHome }) => {
                 />
                 <span
                   aria-hidden="true"
-                  className={`flex h-[18px] w-[18px] items-center justify-center rounded-[5px] border transition-colors duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-[#576A5A]/25 peer-focus-visible:border-[#576A5A] ${
+                  className={`flex h-[18px] w-[18px] items-center justify-center rounded-[5px] border transition-colors duration-150 peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--color-accent)]/25 peer-focus-visible:border-[var(--color-accent)] ${
                     isTermsAccepted
-                      ? 'border-[#576A5A] bg-[#576A5A]'
-                      : 'border-[rgba(24,28,25,0.22)] bg-[#FFFFFF] group-hover:border-[#576A5A]/65'
+                      ? 'border-[var(--color-accent)] bg-[var(--color-accent)]'
+                      : 'border-[var(--color-border-strong)] bg-[var(--color-surface)] group-hover:border-[var(--color-accent)]/65'
                   }`}
                 >
                   {isTermsAccepted && (
-                    <Check className="h-3 w-3 text-[#FFFFFF]" strokeWidth={2.75} />
+                    <Check
+                      className="h-3 w-3 text-[var(--color-accent-contrast)]"
+                      strokeWidth={2.75}
+                    />
                   )}
                 </span>
               </span>
-              <span className="text-[13.5px] leading-[1.45] text-[#181C19]/85">
+              <span className="text-[13.5px] leading-[1.45] text-[var(--color-text-secondary)]">
                 I have read and agree to Mavly&apos;s{' '}
-                <span className="font-medium text-[#181C19]">
+                <span className="font-medium text-[var(--color-text-primary)]">
                   Terms and Conditions
                 </span>
                 .

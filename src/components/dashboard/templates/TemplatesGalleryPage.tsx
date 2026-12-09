@@ -54,17 +54,17 @@ export const TemplatesGalleryPage: React.FC<TemplatesGalleryPageProps> = ({
       initial={shouldReduceMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.24, ease: easeMinimal }}
-      className="mx-auto w-full max-w-[1200px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10"
+      className="mx-auto w-full max-w-[1200px] px-4 pb-14 pt-6 sm:px-8 sm:pb-16 sm:pt-10"
     >
       {/* Page Header */}
-      <div className="max-w-3xl border-b border-[rgba(24,28,25,0.08)] pb-6">
-        <span className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#576A5A]">
+      <div className="max-w-3xl border-b border-[var(--color-divider)] pb-6">
+        <span className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[var(--color-accent)]">
           DESIGN LIBRARY
         </span>
-        <h1 className="mt-2 text-[26px] font-semibold leading-[1.15] tracking-[-0.025em] text-[#181C19] sm:text-[32px]">
+        <h1 className="mt-2 text-[26px] font-semibold leading-[1.15] tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[32px]">
           Templates
         </h1>
-        <p className="mt-2 text-[14.5px] leading-[1.6] text-[#424A43]">
+        <p className="mt-2 text-[14.5px] leading-[1.6] text-[var(--color-text-secondary)]">
           Explore professionally crafted website templates and find the right starting point for your next project.
         </p>
       </div>
@@ -74,7 +74,7 @@ export const TemplatesGalleryPage: React.FC<TemplatesGalleryPageProps> = ({
         {/* Search Input */}
         <div className="relative w-full lg:max-w-[320px]">
           <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#778078]"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-muted)]"
             strokeWidth={1.8}
           />
           <input
@@ -83,14 +83,14 @@ export const TemplatesGalleryPage: React.FC<TemplatesGalleryPageProps> = ({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search website templates..."
             aria-label="Search website templates"
-            className="h-10 w-full rounded-xl border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] pl-10 pr-9 text-[13.5px] text-[#181C19] placeholder:text-[#778078] transition-colors duration-150 focus:border-[#576A5A] focus:outline-none"
+            className="h-10 w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] pl-10 pr-9 text-[13.5px] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] transition-colors duration-150 focus:border-[var(--color-accent)] focus:outline-none"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-[#778078] transition-colors hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+              className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -112,10 +112,10 @@ export const TemplatesGalleryPage: React.FC<TemplatesGalleryPageProps> = ({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setSelectedCategory(cat)}
-                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+                className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                   isActive
-                    ? 'bg-[#576A5A] text-[#FFFFFF]'
-                    : 'border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] text-[#424A43] hover:border-[#576A5A]/55 hover:text-[#181C19]'
+                    ? 'bg-[var(--color-accent)] text-[var(--color-accent-contrast)]'
+                    : 'border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text-secondary)] hover:border-[var(--color-accent)]/55 hover:text-[var(--color-text-primary)]'
                 }`}
               >
                 {cat}
@@ -130,18 +130,18 @@ export const TemplatesGalleryPage: React.FC<TemplatesGalleryPageProps> = ({
         {filteredTemplates.map((template: LazyTemplateEntry) => (
           <article
             key={template.id}
-            className="group flex flex-col justify-between rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-5 transition-colors duration-200 hover:border-[#576A5A]/60"
+            className="group flex flex-col justify-between rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 transition-colors duration-200 hover:border-[var(--color-accent)]/60 sm:p-5"
           >
             <div>
               {/* Unique Template Poster with Hover-to-Preview Overlay */}
-              <div className="relative aspect-[16/10.8] w-full overflow-hidden rounded-xl border border-[rgba(24,28,25,0.08)] bg-[#FAFAF8]">
+              <div className="relative aspect-[16/10.8] w-full overflow-hidden rounded-xl border border-[var(--color-divider)] bg-[var(--color-background)]">
                 <img
                   src={template.previewPoster}
                   alt={`${template.name} preview poster`}
                   className="h-full w-full object-cover transition-opacity duration-200 md:group-hover:opacity-90"
                   loading="lazy"
                 />
-                <span className="absolute left-3 top-3 rounded-full border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF]/95 px-2.5 py-0.5 text-[11px] font-medium text-[#181C19]">
+                <span className="absolute left-3 top-3 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-elevated)]/95 px-2.5 py-0.5 text-[11px] font-medium text-[var(--color-text-primary)]">
                   {template.category}
                 </span>
 
@@ -151,7 +151,7 @@ export const TemplatesGalleryPage: React.FC<TemplatesGalleryPageProps> = ({
                     type="button"
                     onClick={() => onSelectTemplate(template.id)}
                     aria-label={`Preview ${template.name}`}
-                    className="pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#FFFFFF] px-3.5 py-2 text-[12.5px] font-medium text-[#181C19] shadow-sm transition-colors duration-150 hover:bg-[#576A5A] hover:text-[#FFFFFF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                    className="pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--color-surface-elevated)] px-3.5 py-2 text-[12.5px] font-medium text-[var(--color-text-primary)] shadow-sm transition-colors duration-150 hover:bg-[var(--color-accent)] hover:text-[var(--color-accent-contrast)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                   >
                     <span>Preview</span>
                     <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.85} />
@@ -161,27 +161,27 @@ export const TemplatesGalleryPage: React.FC<TemplatesGalleryPageProps> = ({
 
               <div className="mt-4">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-[#181C19]">
+                  <h2 className="text-[17px] font-semibold tracking-[-0.01em] text-[var(--color-text-primary)]">
                     {template.name}
                   </h2>
-                  <span className="shrink-0 text-[11px] font-medium text-[#778078]">
+                  <span className="shrink-0 text-[11px] font-medium text-[var(--color-text-muted)]">
                     {template.styleLabel}
                   </span>
                 </div>
-                <p className="mt-1.5 line-clamp-2 text-[13.5px] leading-[1.55] text-[#424A43]">
+                <p className="mt-1.5 line-clamp-2 text-[13.5px] leading-[1.55] text-[var(--color-text-secondary)]">
                   {template.shortDescription}
                 </p>
               </div>
             </div>
 
-            <div className="mt-5 flex items-center justify-between border-t border-[rgba(24,28,25,0.08)] pt-4">
-              <span className="text-[11.5px] font-medium text-[#778078]">
+            <div className="mt-5 flex items-center justify-between border-t border-[var(--color-divider)] pt-4">
+              <span className="text-[11.5px] font-medium text-[var(--color-text-muted)]">
                 {template.pagesList.length} pages · 3D Hero
               </span>
               <button
                 type="button"
                 onClick={() => onSelectTemplate(template.id)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[rgba(24,28,25,0.12)] bg-[#FAFAF8] px-3.5 py-1.5 text-[12.5px] font-medium text-[#181C19] opacity-100 transition-[opacity,background-color,border-color,color] duration-200 hover:border-[#576A5A] hover:bg-[#DEE5DD]/45 hover:text-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-background)] px-3.5 py-1.5 text-[12.5px] font-medium text-[var(--color-text-primary)] opacity-100 transition-[opacity,background-color,border-color,color] duration-200 hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
               >
                 <span>Preview</span>
                 <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.85} />
@@ -192,11 +192,11 @@ export const TemplatesGalleryPage: React.FC<TemplatesGalleryPageProps> = ({
       </div>
 
       {filteredTemplates.length === 0 && (
-        <div className="mt-12 rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-6 py-16 text-center">
-          <p className="text-[15px] font-semibold text-[#181C19]">
+        <div className="mt-12 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-16 text-center">
+          <p className="text-[15px] font-semibold text-[var(--color-text-primary)]">
             No matching templates found.
           </p>
-          <p className="mt-1.5 text-[13.5px] text-[#778078]">
+          <p className="mt-1.5 text-[13.5px] text-[var(--color-text-muted)]">
             Try clearing your search or switching to a different category.
           </p>
           {(searchQuery || selectedCategory !== 'All') && (
@@ -206,7 +206,7 @@ export const TemplatesGalleryPage: React.FC<TemplatesGalleryPageProps> = ({
                 setSearchQuery('');
                 setSelectedCategory('All');
               }}
-              className="mt-4 cursor-pointer rounded-lg border border-[rgba(24,28,25,0.12)] bg-[#FAFAF8] px-4 py-2 text-[12.5px] font-medium text-[#576A5A] transition-colors hover:border-[#576A5A]"
+              className="mt-4 cursor-pointer rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-background)] px-4 py-2 text-[12.5px] font-medium text-[var(--color-accent)] transition-colors hover:border-[var(--color-accent)]"
             >
               Reset filters
             </button>

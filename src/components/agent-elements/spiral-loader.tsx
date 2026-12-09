@@ -14,7 +14,7 @@ export function SpiralLoader({ size = 16, className }: SpiralLoaderProps) {
       style={{ width: size, height: size }}
     >
       <div
-        className="size-full rounded-full border-[1.5px] border-[#576A5A]/30 border-t-[#576A5A] animate-spin"
+        className="size-full rounded-full border-[1.5px] border-[var(--color-accent)]/30 border-t-[var(--color-accent)] animate-spin"
         style={{ width: size, height: size }}
       />
     </div>

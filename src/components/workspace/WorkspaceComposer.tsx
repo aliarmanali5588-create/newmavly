@@ -51,16 +51,16 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
   };
 
   return (
-    <div className="shrink-0 border-t border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-3.5">
+    <div className="shrink-0 border-t border-[var(--color-border)] bg-[var(--color-surface)] p-3 sm:p-3.5">
       <form
         onSubmit={(e) => {
           e.preventDefault();
           submitMessage();
         }}
-        className="rounded-xl border border-[rgba(24,28,25,0.12)] bg-[#FAFAF8] p-3 transition-colors duration-150 focus-within:border-[#576A5A] focus-within:bg-[#FFFFFF]"
+        className="rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] p-2.5 sm:p-3 transition-colors duration-150 focus-within:border-[var(--color-accent)] focus-within:bg-[var(--color-surface-elevated)]"
       >
         {attachmentName && (
-          <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-2.5 py-1.5 text-[12px] text-[#424A43]">
+          <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-2.5 py-1.5 text-[12px] text-[var(--color-text-secondary)]">
             <span className="truncate font-medium">
               Attachment preview: {attachmentName}
             </span>
@@ -68,7 +68,7 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
               type="button"
               onClick={() => setAttachmentName(null)}
               aria-label="Remove attachment"
-              className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[#778078] hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+              className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
             >
               <X className="h-3 w-3" />
             </button>
@@ -76,7 +76,7 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
         )}
 
         {voiceActive && (
-          <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-[#576A5A]/30 bg-[#DEE5DD]/45 px-2.5 py-1.5 text-[11.5px] text-[#424A43]">
+          <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-[var(--color-accent)]/30 bg-[var(--color-accent-tint-soft)] px-2.5 py-1.5 text-[11.5px] text-[var(--color-text-secondary)]">
             <span>
               Voice input preview — live audio transcription is not connected in
               this prototype.
@@ -85,7 +85,7 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
               type="button"
               onClick={() => setVoiceActive(false)}
               aria-label="Dismiss voice preview"
-              className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[#576A5A] hover:text-[#181C19]"
+              className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[var(--color-accent)] hover:text-[var(--color-text-primary)]"
             >
               <X className="h-3 w-3" />
             </button>
@@ -103,7 +103,7 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
           placeholder="Ask Mavly..."
-          className="bg-transparent text-[13.5px] leading-[1.55] text-[#181C19] placeholder:text-[#778078] focus:outline-none"
+          className="bg-transparent text-[13.5px] leading-[1.55] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none"
         />
 
         <div className="mt-2 flex items-center justify-between gap-2 pt-1">
@@ -120,7 +120,7 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
               onClick={() => fileInputRef.current?.click()}
               aria-label="Attach file"
               title="Attach file (local preview)"
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#778078] transition-colors duration-150 hover:bg-[#DEE5DD]/50 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--color-text-muted)] transition-colors duration-150 hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
             >
               <Paperclip className="h-4 w-4" strokeWidth={1.8} />
             </button>
@@ -131,10 +131,10 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
               onClick={() => setVoiceActive((prev) => !prev)}
               aria-label="Voice input preview"
               title="Voice input preview"
-              className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+              className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                 voiceActive
-                  ? 'bg-[#DEE5DD] text-[#576A5A]'
-                  : 'text-[#778078] hover:bg-[#DEE5DD]/50 hover:text-[#181C19]'
+                  ? 'bg-[var(--color-accent-tint)] text-[var(--color-accent)]'
+                  : 'text-[var(--color-text-muted)] hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)]'
               }`}
             >
               <Mic className="h-4 w-4" strokeWidth={1.8} />
@@ -142,17 +142,17 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="hidden text-[11px] text-[#778078] sm:inline">
+            <span className="hidden text-[11px] text-[var(--color-text-muted)] sm:inline">
               Enter to send
             </span>
             <button
               type="submit"
               disabled={!canSubmit}
               aria-label="Send message"
-              className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+              className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                 canSubmit
-                  ? 'cursor-pointer bg-[#576A5A] text-[#FFFFFF] hover:bg-[#4C5E4F]'
-                  : 'cursor-not-allowed border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] text-[#778078] opacity-55'
+                  ? 'cursor-pointer bg-[var(--color-accent)] text-[var(--color-accent-contrast)] hover:bg-[var(--color-accent-hover)]'
+                  : 'cursor-not-allowed border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)] opacity-55'
               }`}
             >
               <ArrowUp className="h-4 w-4" strokeWidth={2} />

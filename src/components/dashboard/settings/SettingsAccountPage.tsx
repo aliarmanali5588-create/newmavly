@@ -108,10 +108,10 @@ export const SettingsAccountPage: React.FC<SettingsAccountPageProps> = ({
     <div className="space-y-6">
       {/* Page Header */}
       <div>
-        <h1 className="text-[22px] font-semibold leading-[1.2] tracking-[-0.025em] text-[#181C19] sm:text-[25px]">
+        <h1 className="text-[22px] font-semibold leading-[1.2] tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[25px]">
           Account Settings
         </h1>
-        <p className="mt-1.5 text-[14.5px] text-[#424A43]">
+        <p className="mt-1.5 text-[14.5px] text-[var(--color-text-secondary)]">
           Manage your personal information and profile preferences.
         </p>
       </div>
@@ -122,27 +122,27 @@ export const SettingsAccountPage: React.FC<SettingsAccountPageProps> = ({
         initial={shouldReduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.28, ease: easeMinimal }}
-        className="rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-6 sm:p-7"
+        className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-7"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(24,28,25,0.08)] pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-divider)] pb-4">
           <div>
             <h2
               id="profile-details-heading"
-              className="text-[16px] font-semibold tracking-[-0.015em] text-[#181C19]"
+              className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--color-text-primary)]"
             >
               Profile Details
             </h2>
-            <p className="mt-0.5 text-[13px] text-[#778078]">
+            <p className="mt-0.5 text-[13px] text-[var(--color-text-muted)]">
               Changes remain local to your browser session in this frontend preview.
             </p>
           </div>
 
           {hasUnsavedChanges ? (
-            <span className="rounded-md bg-[#DEE5DD] px-2.5 py-1 text-[11.5px] font-medium text-[#576A5A]">
+            <span className="rounded-md bg-[var(--color-accent-tint)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--color-accent)]">
               Unsaved local preview
             </span>
           ) : savedNotice ? (
-            <span className="inline-flex items-center gap-1 rounded-md bg-[#DEE5DD]/70 px-2.5 py-1 text-[11.5px] font-medium text-[#576A5A]">
+            <span className="inline-flex items-center gap-1 rounded-md bg-[var(--color-accent-tint)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--color-accent)]">
               <Check className="h-3 w-3" strokeWidth={2.2} />
               <span>Preview updated</span>
             </span>
@@ -157,19 +157,19 @@ export const SettingsAccountPage: React.FC<SettingsAccountPageProps> = ({
                 <img
                   src={draftAvatarUrl}
                   alt={draftName || profile.name}
-                  className="h-16 w-16 shrink-0 rounded-full border border-[rgba(24,28,25,0.12)] object-cover"
+                  className="h-16 w-16 shrink-0 rounded-full border border-[var(--color-border-strong)] object-cover"
                 />
               ) : (
-                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[rgba(24,28,25,0.10)] bg-[#DEE5DD] text-[18px] font-semibold text-[#181C19]">
+                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-accent-tint)] text-[18px] font-semibold text-[var(--color-text-primary)]">
                   {previewInitials}
                 </span>
               )}
 
               <div>
-                <p className="text-[14px] font-medium text-[#181C19]">
+                <p className="text-[14px] font-medium text-[var(--color-text-primary)]">
                   Profile Photo
                 </p>
-                <p className="mt-0.5 text-[12.5px] text-[#778078]">
+                <p className="mt-0.5 text-[12.5px] text-[var(--color-text-muted)]">
                   Local image preview only · No file is uploaded to a server.
                 </p>
               </div>
@@ -198,7 +198,7 @@ export const SettingsAccountPage: React.FC<SettingsAccountPageProps> = ({
                 type="button"
                 disabled={!draftAvatarUrl}
                 onClick={handleRemovePhoto}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-3 py-1.5 text-[13px] font-medium text-[#778078] transition-colors duration-150 hover:border-[#576A5A]/45 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-[13px] font-medium text-[var(--color-text-muted)] transition-colors duration-150 hover:border-[var(--color-accent)]/45 hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
                 <span>Remove Photo</span>
@@ -207,17 +207,17 @@ export const SettingsAccountPage: React.FC<SettingsAccountPageProps> = ({
           </div>
 
           {photoError && (
-            <p role="alert" className="text-[12.5px] font-medium text-[#576A5A]">
+            <p role="alert" className="text-[12.5px] font-medium text-[var(--color-accent)]">
               {photoError}
             </p>
           )}
 
           {/* Form Inputs */}
-          <div className="grid grid-cols-1 gap-5 border-t border-[rgba(24,28,25,0.08)] pt-6 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 border-t border-[var(--color-divider)] pt-6 sm:grid-cols-2">
             <div>
               <label
                 htmlFor="account-full-name"
-                className="block text-[13px] font-medium text-[#181C19]"
+                className="block text-[13px] font-medium text-[var(--color-text-primary)]"
               >
                 Full Name
               </label>
@@ -230,14 +230,14 @@ export const SettingsAccountPage: React.FC<SettingsAccountPageProps> = ({
                   setSavedNotice(false);
                 }}
                 placeholder="Enter your name"
-                className="mt-2 h-11 w-full rounded-xl border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] px-3.5 text-[14px] text-[#181C19] transition-colors duration-150 focus:border-[#576A5A] focus:outline-none"
+                className="mt-2 h-11 w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3.5 text-[14px] text-[var(--color-text-primary)] transition-colors duration-150 focus:border-[var(--color-accent)] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="account-email-address"
-                className="block text-[13px] font-medium text-[#181C19]"
+                className="block text-[13px] font-medium text-[var(--color-text-primary)]"
               >
                 Email Address
               </label>
@@ -246,16 +246,16 @@ export const SettingsAccountPage: React.FC<SettingsAccountPageProps> = ({
                 type="email"
                 readOnly
                 value={profile.email}
-                className="mt-2 h-11 w-full cursor-default rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] px-3.5 text-[14px] text-[#778078] focus:outline-none"
+                className="mt-2 h-11 w-full cursor-default rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-3.5 text-[14px] text-[var(--color-text-muted)] focus:outline-none"
               />
-              <p className="mt-1.5 text-[11.5px] text-[#778078]">
+              <p className="mt-1.5 text-[11.5px] text-[var(--color-text-muted)]">
                 Read-only sample address in this frontend preview.
               </p>
             </div>
           </div>
 
           {/* Local Save / Reset Actions */}
-          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[rgba(24,28,25,0.08)] pt-5">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[var(--color-divider)] pt-5">
             {hasUnsavedChanges && (
               <MavlyButton
                 type="button"
@@ -284,27 +284,27 @@ export const SettingsAccountPage: React.FC<SettingsAccountPageProps> = ({
         initial={shouldReduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.28, delay: 0.05, ease: easeMinimal }}
-        className="rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-6 sm:p-7"
+        className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-7"
       >
-        <div className="border-b border-[rgba(24,28,25,0.08)] pb-4">
+        <div className="border-b border-[var(--color-divider)] pb-4">
           <h2
             id="account-preferences-heading"
-            className="text-[16px] font-semibold tracking-[-0.015em] text-[#181C19]"
+            className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--color-text-primary)]"
           >
             Account Preferences
           </h2>
-          <p className="mt-0.5 text-[13px] text-[#778078]">
+          <p className="mt-0.5 text-[13px] text-[var(--color-text-muted)]">
             Supported interface preferences stored locally for this preview.
           </p>
         </div>
 
-        <div className="divide-y divide-[rgba(24,28,25,0.08)]">
+        <div className="divide-y divide-[var(--color-divider)]">
           <div className="flex items-center justify-between gap-4 py-4">
             <div>
-              <p className="text-[14px] font-medium text-[#181C19]">
+              <p className="text-[14px] font-medium text-[var(--color-text-primary)]">
                 Composer keyboard hints
               </p>
-              <p className="mt-0.5 text-[13px] text-[#778078]">
+              <p className="mt-0.5 text-[13px] text-[var(--color-text-muted)]">
                 Show ⌘ Enter submission shortcut cues inside the prompt composer.
               </p>
             </div>
@@ -313,15 +313,17 @@ export const SettingsAccountPage: React.FC<SettingsAccountPageProps> = ({
               role="switch"
               aria-checked={showShortcutHints}
               onClick={() => setShowShortcutHints((prev) => !prev)}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                 showShortcutHints
-                  ? 'border-[#576A5A] bg-[#576A5A]'
-                  : 'border-[rgba(24,28,25,0.15)] bg-[#DEE5DD]'
+                  ? 'border-[var(--color-accent)] bg-[var(--color-accent)]'
+                  : 'border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)]'
               }`}
             >
               <span
-                className={`inline-block h-4 w-4 rounded-full bg-[#FFFFFF] transition-transform duration-150 ${
-                  showShortcutHints ? 'translate-x-5' : 'translate-x-1'
+                className={`inline-block h-4 w-4 rounded-full transition-transform duration-150 ${
+                  showShortcutHints
+                    ? 'translate-x-5 bg-[var(--color-accent-contrast)]'
+                    : 'translate-x-1 bg-[var(--color-text-muted)]'
                 }`}
               />
             </button>
@@ -329,10 +331,10 @@ export const SettingsAccountPage: React.FC<SettingsAccountPageProps> = ({
 
           <div className="flex items-center justify-between gap-4 pt-4">
             <div>
-              <p className="text-[14px] font-medium text-[#181C19]">
+              <p className="text-[14px] font-medium text-[var(--color-text-primary)]">
                 Prefer compact navigation on launch
               </p>
-              <p className="mt-0.5 text-[13px] text-[#778078]">
+              <p className="mt-0.5 text-[13px] text-[var(--color-text-muted)]">
                 Preview preference for starting with a collapsed dashboard sidebar.
               </p>
             </div>
@@ -341,15 +343,17 @@ export const SettingsAccountPage: React.FC<SettingsAccountPageProps> = ({
               role="switch"
               aria-checked={compactSidebarDefault}
               onClick={() => setCompactSidebarDefault((prev) => !prev)}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                 compactSidebarDefault
-                  ? 'border-[#576A5A] bg-[#576A5A]'
-                  : 'border-[rgba(24,28,25,0.15)] bg-[#DEE5DD]'
+                  ? 'border-[var(--color-accent)] bg-[var(--color-accent)]'
+                  : 'border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)]'
               }`}
             >
               <span
-                className={`inline-block h-4 w-4 rounded-full bg-[#FFFFFF] transition-transform duration-150 ${
-                  compactSidebarDefault ? 'translate-x-5' : 'translate-x-1'
+                className={`inline-block h-4 w-4 rounded-full transition-transform duration-150 ${
+                  compactSidebarDefault
+                    ? 'translate-x-5 bg-[var(--color-accent-contrast)]'
+                    : 'translate-x-1 bg-[var(--color-text-muted)]'
                 }`}
               />
             </button>

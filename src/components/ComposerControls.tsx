@@ -337,7 +337,7 @@ export const ComposerStatusBars: React.FC<ComposerStatusBarsProps> = ({
           {attachments.map((file) => (
             <div
               key={file.id}
-              className="inline-flex max-w-full items-center gap-2 rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] px-2.5 py-1.5 text-[12px] text-[#181C19]"
+              className="inline-flex max-w-full items-center gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-2.5 py-1.5 text-[12px] text-[var(--color-text-primary)]"
             >
               {file.previewUrl ? (
                 <img
@@ -346,21 +346,21 @@ export const ComposerStatusBars: React.FC<ComposerStatusBarsProps> = ({
                   className="h-5 w-5 shrink-0 rounded object-cover"
                 />
               ) : file.kind === 'image' ? (
-                <ImageIcon className="h-3.5 w-3.5 shrink-0 text-[#576A5A]" />
+                <ImageIcon className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent)]" />
               ) : (
-                <FileText className="h-3.5 w-3.5 shrink-0 text-[#576A5A]" />
+                <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent)]" />
               )}
               <span className="max-w-[160px] truncate font-medium">
                 {file.name}
               </span>
-              <span className="shrink-0 text-[11px] text-[#778078] tabular-nums">
+              <span className="shrink-0 text-[11px] text-[var(--color-text-muted)] tabular-nums">
                 {file.sizeLabel}
               </span>
               <button
                 type="button"
                 onClick={() => onRemoveAttachment(file.id)}
                 aria-label={`Remove ${file.name}`}
-                className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[#778078] transition-colors hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
               >
                 <X className="h-3 w-3" />
               </button>
@@ -372,14 +372,14 @@ export const ComposerStatusBars: React.FC<ComposerStatusBarsProps> = ({
       {attachmentError && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-2 rounded-lg border border-[#B91C1C]/25 bg-[#DC2626]/5 px-2.5 py-1.5 text-[12px] text-[#B91C1C]"
+          className="flex items-center justify-between gap-2 rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-2.5 py-1.5 text-[12px] text-[var(--color-danger)]"
         >
           <span>{attachmentError}</span>
           <button
             type="button"
             onClick={onDismissAttachmentError}
             aria-label="Dismiss attachment error"
-            className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[#B91C1C] hover:opacity-75"
+            className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[var(--color-danger)] hover:opacity-75"
           >
             <X className="h-3 w-3" />
           </button>
@@ -389,9 +389,9 @@ export const ComposerStatusBars: React.FC<ComposerStatusBarsProps> = ({
       {isListening && (
         <div
           role="status"
-          className="flex items-center justify-between gap-2 rounded-lg border border-[#576A5A]/30 bg-[#DEE5DD]/55 px-2.5 py-1.5 text-[12px] text-[#181C19]"
+          className="flex items-center justify-between gap-2 rounded-lg border border-[var(--color-accent)]/30 bg-[var(--color-accent-tint)] px-2.5 py-1.5 text-[12px] text-[var(--color-text-primary)]"
         >
-          <span className="inline-flex items-center gap-2 font-medium text-[#576A5A]">
+          <span className="inline-flex items-center gap-2 font-medium text-[var(--color-accent)]">
             <Mic className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} />
             <span>
               Listening… speak to dictate into your prompt (click mic to stop).
@@ -400,7 +400,7 @@ export const ComposerStatusBars: React.FC<ComposerStatusBarsProps> = ({
           <button
             type="button"
             onClick={onStopListening}
-            className="shrink-0 cursor-pointer rounded px-1.5 py-0.5 text-[11.5px] font-medium text-[#576A5A] hover:bg-[#FFFFFF]/60 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+            className="shrink-0 cursor-pointer rounded px-1.5 py-0.5 text-[11.5px] font-medium text-[var(--color-accent)] hover:bg-[var(--color-surface)]/60 hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
           >
             Stop
           </button>
@@ -410,14 +410,14 @@ export const ComposerStatusBars: React.FC<ComposerStatusBarsProps> = ({
       {voiceMessage && !isListening && (
         <div
           role="status"
-          className="flex items-center justify-between gap-2 rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] px-2.5 py-1.5 text-[12px] text-[#424A43]"
+          className="flex items-center justify-between gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-2.5 py-1.5 text-[12px] text-[var(--color-text-secondary)]"
         >
           <span>{voiceMessage}</span>
           <button
             type="button"
             onClick={onDismissVoiceMessage}
             aria-label="Dismiss voice message"
-            className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[#778078] hover:text-[#181C19]"
+            className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
           >
             <X className="h-3 w-3" />
           </button>
@@ -452,7 +452,7 @@ export const ComposerBottomToolbar: React.FC<ComposerBottomToolbarProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   return (
-    <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[rgba(24,28,25,0.08)] pt-2.5">
+    <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[var(--color-divider)] pt-2.5">
       {/* LEFT SIDE: Paperclip, Microphone, 3D Mode */}
       <div className="flex min-w-0 items-center gap-1">
         <input
@@ -473,7 +473,7 @@ export const ComposerBottomToolbar: React.FC<ComposerBottomToolbarProps> = ({
           onClick={() => fileInputRef.current?.click()}
           aria-label="Attach file"
           title="Attach reference file"
-          className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#778078] transition-colors duration-150 hover:bg-[#DEE5DD]/50 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+          className="flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--color-text-muted)] transition-colors duration-150 hover:bg-[var(--color-accent-tint)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
         >
           <Paperclip className="h-4 w-4" strokeWidth={1.8} />
         </button>
@@ -484,10 +484,10 @@ export const ComposerBottomToolbar: React.FC<ComposerBottomToolbarProps> = ({
           onClick={onToggleListening}
           aria-label={isListening ? 'Stop voice dictation' : 'Start voice dictation'}
           title={isListening ? 'Stop listening' : 'Voice dictation'}
-          className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+          className={`flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
             isListening
-              ? 'bg-[#DEE5DD] text-[#576A5A]'
-              : 'text-[#778078] hover:bg-[#DEE5DD]/50 hover:text-[#181C19]'
+              ? 'bg-[var(--color-accent-tint)] text-[var(--color-accent)]'
+              : 'text-[var(--color-text-muted)] hover:bg-[var(--color-accent-tint)] hover:text-[var(--color-text-primary)]'
           }`}
         >
           <Mic className="h-4 w-4" strokeWidth={1.8} />
@@ -499,15 +499,15 @@ export const ComposerBottomToolbar: React.FC<ComposerBottomToolbarProps> = ({
           onClick={onToggle3DMode}
           aria-label="Toggle 3D Mode"
           title="Toggle 3D Mode"
-          className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+          className={`inline-flex h-9 sm:h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 sm:px-3 text-[12px] font-medium whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
             is3DMode
-              ? 'border-[#576A5A]/40 bg-[#DEE5DD] text-[#576A5A]'
-              : 'border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] text-[#181C19] hover:border-[#576A5A]/45 hover:bg-[#FFFFFF]'
+              ? 'border-[var(--color-accent)]/40 bg-[var(--color-accent-tint)] text-[var(--color-accent)]'
+              : 'border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-primary)] hover:border-[var(--color-accent)]/45 hover:bg-[var(--color-surface-elevated)]'
           }`}
         >
           <Box
             className={`h-3.5 w-3.5 shrink-0 transition-colors duration-150 ${
-              is3DMode ? 'text-[#576A5A]' : 'text-[#778078]'
+              is3DMode ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]'
             }`}
             strokeWidth={1.85}
           />
@@ -515,9 +515,9 @@ export const ComposerBottomToolbar: React.FC<ComposerBottomToolbarProps> = ({
         </button>
       </div>
 
-      {/* RIGHT SIDE: Enter to send hint + Forest Green ArrowUp Submit Button */}
+      {/* RIGHT SIDE: Enter to send hint + Accent ArrowUp Submit Button */}
       <div className="flex shrink-0 items-center gap-2">
-        <span className="hidden text-[11px] text-[#778078] whitespace-nowrap sm:inline">
+        <span className="hidden text-[11px] text-[var(--color-text-muted)] whitespace-nowrap sm:inline">
           Enter to send
         </span>
 
@@ -525,10 +525,10 @@ export const ComposerBottomToolbar: React.FC<ComposerBottomToolbarProps> = ({
           type="submit"
           disabled={!canSubmit}
           aria-label={submitLabel}
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+          className={`flex h-9 w-9 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
             canSubmit
-              ? 'cursor-pointer bg-[#576A5A] text-[#FFFFFF] hover:bg-[#4C5E4F]'
-              : 'cursor-not-allowed border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] text-[#778078] opacity-55'
+              ? 'cursor-pointer bg-[var(--color-accent)] text-[var(--color-accent-contrast)] hover:bg-[var(--color-accent-hover)]'
+              : 'cursor-not-allowed border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] opacity-55'
           }`}
         >
           <ArrowUp className="h-4 w-4" strokeWidth={2} />

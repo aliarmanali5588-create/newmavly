@@ -24,7 +24,7 @@ export function MessageList({
   const ToolComp = slots?.ToolRenderer;
 
   return (
-    <div className={`flex flex-col overflow-y-auto px-4 py-6 space-y-6 ${className ?? ''}`}>
+    <div className={`flex flex-col overflow-y-auto px-3 py-4 space-y-5 sm:px-4 sm:py-6 sm:space-y-6 ${className ?? ''}`}>
       {messages.map((msg, idx) => {
         const isUser = msg.role === 'user';
         return (
@@ -32,7 +32,7 @@ export function MessageList({
             {isUser ? (
               <UserMessage message={msg} />
             ) : (
-              <div className="max-w-[85%] rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-4 py-3.5 text-[14px] text-[#181C19] shadow-sm leading-relaxed">
+              <div className="max-w-[92%] sm:max-w-[85%] rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-3.5 py-3 sm:px-4 sm:py-3.5 text-[14px] text-[var(--color-text-primary)] shadow-[var(--color-shadow-card)] leading-relaxed">
                 {msg.parts?.map((part, pIdx) => {
                   if (part.type === 'text') {
                     return (
@@ -55,7 +55,7 @@ export function MessageList({
       {status === 'streaming' || status === 'submitted' ? (
         <div className="flex items-center gap-2.5 py-2">
           <SpiralLoader />
-          <span className="text-[13px] text-[#778078]">Mavly is building...</span>
+          <span className="text-[13px] text-[var(--color-text-muted)]">Mavly is building...</span>
         </div>
       ) : null}
     </div>

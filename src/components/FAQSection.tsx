@@ -82,7 +82,7 @@ export const FAQSection: React.FC = () => {
     <section
       id="faq"
       aria-labelledby="faq-section-heading"
-      className="w-full scroll-mt-[76px] border-t border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] px-6 py-24 sm:px-10 sm:py-32"
+      className="w-full scroll-mt-[68px] sm:scroll-mt-[76px] border-t border-[var(--color-border)] bg-[var(--color-background)] px-4 py-16 sm:px-10 sm:py-32"
     >
       <div className="mx-auto max-w-[880px]">
         {/* Section Introduction */}
@@ -93,16 +93,16 @@ export const FAQSection: React.FC = () => {
           transition={{ duration: 0.5, ease: easeMinimal }}
           className="mx-auto max-w-[580px] text-center"
         >
-          <p className="text-[12px] font-medium tracking-[0.08em] uppercase text-[#576A5A]">
+          <p className="text-[12px] font-medium tracking-[0.08em] uppercase text-[var(--color-accent)]">
             FREQUENTLY ASKED QUESTIONS
           </p>
           <h2
             id="faq-section-heading"
-            className="mt-3 text-[clamp(1.85rem,3.4vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.028em] text-[#181C19]"
+            className="mt-3 text-[clamp(1.68rem,3.4vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.028em] text-[var(--color-text-primary)]"
           >
             Questions? We&apos;ve got answers.
           </h2>
-          <p className="mt-4 text-[16px] leading-[1.6] text-[#424A43] sm:text-[17px]">
+          <p className="mt-4 text-[16px] leading-[1.6] text-[var(--color-text-secondary)] sm:text-[17px]">
             Everything you need to know about building with Mavly.
           </p>
         </motion.div>
@@ -113,7 +113,7 @@ export const FAQSection: React.FC = () => {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.5, delay: 0.08, ease: easeMinimal }}
-          className="mt-14 border-t border-[rgba(24,28,25,0.10)] sm:mt-16"
+          className="mt-14 border-t border-[var(--color-border)] sm:mt-16"
         >
           {FAQ_ITEMS.map((item) => {
             const isOpen = openFaqId === item.id;
@@ -123,7 +123,7 @@ export const FAQSection: React.FC = () => {
             return (
               <div
                 key={item.id}
-                className="border-b border-[rgba(24,28,25,0.10)] transition-colors duration-200"
+                className="border-b border-[var(--color-border)] transition-colors duration-200"
               >
                 <button
                   id={triggerId}
@@ -131,14 +131,14 @@ export const FAQSection: React.FC = () => {
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => toggleItem(item.id)}
-                  className="group flex w-full cursor-pointer items-center justify-between gap-6 py-6 text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAFAF8] sm:py-7"
+                  className="group flex w-full cursor-pointer items-center justify-between gap-6 py-6 text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-background)] sm:py-7"
                 >
                   <div className="flex items-baseline gap-4 sm:gap-6">
                     <span
                       className={`shrink-0 text-[13px] font-medium tracking-[0.02em] tabular-nums transition-colors duration-150 ${
                         isOpen
-                          ? 'text-[#576A5A]'
-                          : 'text-[#778078] group-hover:text-[#576A5A]'
+                          ? 'text-[var(--color-accent)]'
+                          : 'text-[var(--color-text-muted)] group-hover:text-[var(--color-accent)]'
                       }`}
                     >
                       {item.number}
@@ -146,8 +146,8 @@ export const FAQSection: React.FC = () => {
                     <span
                       className={`text-[16px] font-medium leading-[1.4] tracking-[-0.015em] transition-colors duration-150 sm:text-[17.5px] ${
                         isOpen
-                          ? 'text-[#181C19]'
-                          : 'text-[#181C19] group-hover:text-[#576A5A]'
+                          ? 'text-[var(--color-text-primary)]'
+                          : 'text-[var(--color-text-primary)] group-hover:text-[var(--color-accent)]'
                       }`}
                     >
                       {item.question}
@@ -165,8 +165,8 @@ export const FAQSection: React.FC = () => {
                     }
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors duration-150 ${
                       isOpen
-                        ? 'border-[#576A5A]/35 bg-[#DEE5DD]/55 text-[#576A5A]'
-                        : 'border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] text-[#778078] group-hover:border-[#576A5A]/40 group-hover:text-[#576A5A]'
+                        ? 'border-[var(--color-accent)]/40 bg-[var(--color-accent-tint)] text-[var(--color-accent)]'
+                        : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] group-hover:border-[var(--color-accent)]/45 group-hover:text-[var(--color-accent)]'
                     }`}
                   >
                     <ChevronDown className="h-4 w-4" strokeWidth={1.75} />
@@ -201,8 +201,8 @@ export const FAQSection: React.FC = () => {
                       }
                       className="overflow-hidden"
                     >
-                      <div className="pb-6 pl-8 pr-10 sm:pb-7 sm:pl-11 sm:pr-14">
-                        <p className="max-w-[66ch] text-[15px] leading-[1.65] text-[#424A43] sm:text-[15.5px]">
+                      <div className="pb-6 pl-6 pr-2 sm:pb-7 sm:pl-11 sm:pr-14">
+                        <p className="max-w-[66ch] text-[15px] leading-[1.65] text-[var(--color-text-secondary)] sm:text-[15.5px]">
                           {item.answer}
                         </p>
                       </div>

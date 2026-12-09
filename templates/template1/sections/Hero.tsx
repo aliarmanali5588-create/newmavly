@@ -66,16 +66,16 @@ export const Hero: React.FC<HeroProps> = ({
             </div>
 
             {/* Quiet Architectural Disciplines Strip */}
-            <div className="mt-12 grid grid-cols-3 gap-4 border-t border-[#C1B8A9]/60 pt-6 text-[12px] text-[#8B8478]">
-              <div>
+            <div className="mt-12 grid grid-cols-1 gap-4 border-t border-[#C1B8A9]/60 pt-6 text-[12px] text-[#8B8478] min-[400px]:grid-cols-3">
+              <div className="min-w-0">
                 <p className="font-medium text-[#20231F]">Copenhagen · Oslo</p>
                 <p className="mt-0.5">Nordic Practice</p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="font-medium text-[#20231F]">Stone · Timber</p>
                 <p className="mt-0.5">Natural Materiality</p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="font-medium text-[#20231F]">Est. 2016</p>
                 <p className="mt-0.5">Selected Commissions</p>
               </div>

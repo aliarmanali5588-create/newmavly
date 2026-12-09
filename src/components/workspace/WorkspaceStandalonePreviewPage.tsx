@@ -65,12 +65,12 @@ export const WorkspaceStandalonePreviewPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#FAFAF8]">
+    <div className="min-h-[100dvh] w-full bg-[var(--color-background)]">
       {/* Subtle honest preview notice bar */}
-      <div className="flex items-center justify-between gap-3 border-b border-[rgba(24,28,25,0.08)] bg-[#FFFFFF] px-4 py-2 text-[11.5px] text-[#778078] sm:px-6">
-        <span className="truncate font-medium text-[#424A43]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-divider)] bg-[var(--color-surface)] px-3 py-2 text-[11.5px] text-[var(--color-text-muted)] sm:px-6">
+        <span className="truncate font-medium text-[var(--color-text-secondary)]">
           Illustrative website preview ·{' '}
-          <span className="capitalize text-[#181C19]">{activePage}</span>
+          <span className="capitalize text-[var(--color-text-primary)]">{activePage}</span>
         </span>
         <span className="shrink-0">Not published live</span>
       </div>

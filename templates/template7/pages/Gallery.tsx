@@ -128,18 +128,18 @@ export const Gallery: React.FC<GalleryProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-5xl border border-[#F8F6F0]/20 bg-[#F8F6F0]"
+            className="relative flex max-h-[90dvh] w-full max-w-5xl flex-col overflow-hidden border border-[#F8F6F0]/20 bg-[#F8F6F0]"
           >
-            <div className="flex items-center justify-between border-b border-[#303C32]/14 px-5 py-3.5">
-              <div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#303C32]/14 px-4 py-3 sm:px-5 sm:py-3.5">
+              <div className="min-w-0">
                 <p className="text-[10.5px] uppercase tracking-[0.18em] text-[#697A64]">
                   {lightboxItem.category}
                 </p>
-                <h2 className="t7-serif text-xl text-[#303C32]">
+                <h2 className="t7-serif truncate text-xl text-[#303C32]">
                   {lightboxItem.title}
                 </h2>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
                   onClick={() => stepLightbox(-1)}
@@ -167,16 +167,16 @@ export const Gallery: React.FC<GalleryProps> = ({
               </div>
             </div>
 
-            <div className="max-h-[72vh] overflow-hidden bg-[#292C28]">
+            <div className="max-h-[65dvh] overflow-hidden bg-[#292C28]">
               <img
                 src={lightboxItem.image}
                 alt={lightboxItem.alt}
                 referrerPolicy="no-referrer"
-                className="mx-auto max-h-[72vh] w-full object-contain"
+                className="mx-auto max-h-[65dvh] w-full object-contain"
               />
             </div>
 
-            <div className="border-t border-[#303C32]/14 px-5 py-3 text-xs text-[#545850]">
+            <div className="border-t border-[#303C32]/14 px-4 py-3 text-xs text-[#545850] sm:px-5">
               {lightboxItem.caption}
             </div>
           </div>

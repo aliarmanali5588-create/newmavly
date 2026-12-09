@@ -64,9 +64,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 w-full border-b border-[rgba(24,28,25,0.08)] bg-[#FAFAF8]/95 backdrop-blur-sm"
+      className="sticky top-0 z-40 w-full border-b border-[var(--color-divider)] bg-[var(--color-background)]/95 backdrop-blur-sm"
     >
-      <div className="mx-auto flex h-[76px] max-w-[1200px] items-center justify-between gap-8 px-6 sm:px-10">
+      <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-4 px-4 sm:h-[76px] sm:gap-6 sm:px-6 lg:gap-8 lg:px-10">
         {/* Left: Mavly Logo */}
         <motion.div
           initial={shouldReduceMotion ? false : { opacity: 0, y: -4 }}
@@ -83,7 +83,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Center: Direct Section Navigation Links */}
         <nav
-          className="hidden md:flex items-center gap-9 lg:gap-11"
+          className="hidden md:flex items-center gap-5 lg:gap-9 xl:gap-11"
           aria-label="Primary navigation"
         >
           {NAV_LINKS.map((link, index) => {
@@ -103,10 +103,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                   href={link.href}
                   onClick={(e) => handleLinkClick(e, link.sectionId)}
                   aria-current={isActive ? 'location' : undefined}
-                  className={`mavly-underline-link py-1 text-[14px] font-medium whitespace-nowrap shrink-0 rounded-sm transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] focus-visible:ring-offset-4 focus-visible:ring-offset-[#FAFAF8] ${
+                  className={`mavly-underline-link py-1 text-[14px] font-medium whitespace-nowrap shrink-0 rounded-sm transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--color-background)] ${
                     isActive
-                      ? 'text-[#576A5A]'
-                      : 'text-[#424A43] hover:text-[#576A5A]'
+                      ? 'text-[var(--color-accent)]'
+                      : 'text-[var(--color-text-secondary)] hover:text-[var(--color-accent)]'
                   }`}
                 >
                   {link.label}
@@ -147,7 +147,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] text-[#181C19] transition-colors duration-150 hover:border-[#576A5A]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+            className="flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] transition-colors duration-150 hover:border-[var(--color-accent)]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
           >
             {mobileOpen ? (
               <X className="h-4.5 w-4.5" />
@@ -166,7 +166,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             animate={{ opacity: 1 }}
             exit={shouldReduceMotion ? undefined : { opacity: 0 }}
             transition={{ duration: 0.18, ease: easeMinimal }}
-            className="md:hidden border-t border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] px-6 py-5"
+            className="md:hidden max-h-[calc(100dvh-68px)] overflow-y-auto overscroll-y-contain border-t border-[var(--color-divider)] bg-[var(--color-background)] px-4 py-5 sm:px-6"
           >
             <nav className="space-y-1" aria-label="Mobile navigation">
               {NAV_LINKS.map((link) => {
@@ -177,10 +177,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                     href={link.href}
                     onClick={(e) => handleLinkClick(e, link.sectionId)}
                     aria-current={isActive ? 'location' : undefined}
-                    className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+                    className={`flex min-h-[44px] w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-[15px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                       isActive
-                        ? 'bg-[#DEE5DD]/55 text-[#576A5A]'
-                        : 'text-[#181C19] hover:bg-[#DEE5DD]/30 hover:text-[#576A5A]'
+                        ? 'bg-[var(--color-accent-tint)] text-[var(--color-accent)]'
+                        : 'text-[var(--color-text-primary)] hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-accent)]'
                     }`}
                   >
                     <span>{link.label}</span>
@@ -189,7 +189,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               })}
             </nav>
 
-            <div className="mt-5 grid grid-cols-2 gap-3 border-t border-[rgba(24,28,25,0.08)] pt-4">
+            <div className="mt-5 grid grid-cols-1 gap-2.5 border-t border-[var(--color-divider)] pt-4 min-[360px]:grid-cols-2 min-[360px]:gap-3">
               <MavlyButton
                 variant="secondary"
                 size="md"

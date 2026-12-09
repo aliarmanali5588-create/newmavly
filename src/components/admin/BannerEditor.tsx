@@ -92,20 +92,26 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
   const previewToneClasses =
     type === 'Warning'
       ? {
-          container: 'border-[#D97706]/30 bg-[#FEF7EC] text-[#181C19]',
-          iconWrap: 'border-[#D97706]/25 bg-[#FFFFFF] text-[#B45309]',
-          badge: 'text-[#B45309]',
+          container:
+            'border-[var(--color-warning-border)] bg-[var(--color-warning-bg)] text-[var(--color-text-primary)]',
+          iconWrap:
+            'border-[var(--color-warning-border)] bg-[var(--color-surface)] text-[var(--color-warning)]',
+          badge: 'text-[var(--color-warning)]',
         }
       : type === 'Maintenance'
       ? {
-          container: 'border-[#181C19]/20 bg-[#F2F4F1] text-[#181C19]',
-          iconWrap: 'border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] text-[#181C19]',
-          badge: 'text-[#424A43]',
+          container:
+            'border-[var(--color-border-strong)] bg-[var(--color-surface-hover)] text-[var(--color-text-primary)]',
+          iconWrap:
+            'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)]',
+          badge: 'text-[var(--color-text-secondary)]',
         }
       : {
-          container: 'border-[#576A5A]/30 bg-[#DEE5DD]/55 text-[#181C19]',
-          iconWrap: 'border-[#576A5A]/25 bg-[#FFFFFF] text-[#576A5A]',
-          badge: 'text-[#576A5A]',
+          container:
+            'border-[var(--color-accent)]/30 bg-[var(--color-accent-tint)] text-[var(--color-text-primary)]',
+          iconWrap:
+            'border-[var(--color-accent)]/25 bg-[var(--color-surface)] text-[var(--color-accent)]',
+          badge: 'text-[var(--color-accent)]',
         };
 
   const PreviewIcon =
@@ -153,21 +159,21 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
     <div className="space-y-6">
       {/* Page Introduction */}
       <div>
-        <h2 className="text-[22px] font-semibold leading-[1.2] tracking-[-0.025em] text-[#181C19] sm:text-[24px]">
+        <h2 className="text-[22px] font-semibold leading-[1.2] tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[24px]">
           Platform Controls
         </h2>
-        <p className="mt-1 text-[13.5px] text-[#424A43]">
+        <p className="mt-1 text-[13.5px] text-[var(--color-text-secondary)]">
           Manage platform announcements and maintenance notifications.
         </p>
       </div>
 
       {/* Explicit Prototype & Scope Distinction Notice */}
-      <div className="rounded-xl border border-[#576A5A]/25 bg-[#DEE5DD]/35 px-4 py-3 text-[12.5px] leading-[1.5] text-[#424A43]">
-        <span className="font-semibold text-[#181C19]">
+      <div className="rounded-xl border border-[var(--color-accent)]/25 bg-[var(--color-accent-tint-soft)] px-4 py-3 text-[12.5px] leading-[1.5] text-[var(--color-text-secondary)]">
+        <span className="font-semibold text-[var(--color-text-primary)]">
           Announcement Banner Prototype Only:
         </span>{' '}
         This controls illustrative notice banners only and does{' '}
-        <span className="font-medium text-[#181C19]">not</span> disable Mavly
+        <span className="font-medium text-[var(--color-text-primary)]">not</span> disable Mavly
         services, enable platform maintenance downtime, or publish banners to
         production.
       </div>
@@ -180,16 +186,16 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
             animate={{ opacity: 1 }}
             exit={shouldReduceMotion ? undefined : { opacity: 0 }}
             transition={{ duration: 0.18, ease: easeMinimal }}
-            className="flex items-center justify-between gap-3 rounded-xl border border-[#576A5A]/30 bg-[#FFFFFF] px-4 py-2.5 text-[12.5px] text-[#181C19]"
+            className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-accent)]/30 bg-[var(--color-surface-elevated)] px-4 py-2.5 text-[12.5px] text-[var(--color-text-primary)]"
           >
             <span className="flex items-center gap-2">
-              <Check className="h-4 w-4 text-[#576A5A]" />
+              <Check className="h-4 w-4 text-[var(--color-accent)]" />
               <span>{statusFeedback}</span>
             </span>
             <button
               type="button"
               onClick={() => setStatusFeedback(null)}
-              className="cursor-pointer text-[12px] font-medium text-[#778078] hover:text-[#181C19]"
+              className="cursor-pointer text-[12px] font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
             >
               Dismiss
             </button>
@@ -200,17 +206,17 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
       {/* B. Banner Overview Card or Empty State */}
       <section
         aria-label="Current maintenance banner overview"
-        className="rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-5 sm:p-6"
+        className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6"
       >
         {!banner ? (
           <div className="flex flex-col items-center justify-center py-6 text-center">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] text-[#576A5A]">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-accent)]">
               <Megaphone className="h-5 w-5" strokeWidth={1.75} />
             </span>
-            <h3 className="mt-3 text-[16px] font-semibold text-[#181C19]">
+            <h3 className="mt-3 text-[16px] font-semibold text-[var(--color-text-primary)]">
               No active announcement banner
             </h3>
-            <p className="mt-1 max-w-[440px] text-[13px] leading-[1.55] text-[#778078]">
+            <p className="mt-1 max-w-[440px] text-[13px] leading-[1.55] text-[var(--color-text-muted)]">
               Create a local demonstration banner to preview how informational,
               warning, or maintenance announcements appear across Mavly.
             </p>
@@ -240,14 +246,14 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[#778078]">
+                <span className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
                   Banner Status
                 </span>
                 <span
                   className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11.5px] font-medium ${
                     banner.isPublishedLocally && banner.isActive
-                      ? 'border-[#576A5A]/25 bg-[#DEE5DD]/55 text-[#576A5A]'
-                      : 'border-[rgba(24,28,25,0.14)] bg-[#FAFAF8] text-[#778078]'
+                      ? 'border-[var(--color-accent)]/25 bg-[var(--color-accent-tint)] text-[var(--color-accent)]'
+                      : 'border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-muted)]'
                   }`}
                 >
                   {banner.isPublishedLocally && banner.isActive
@@ -258,10 +264,10 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
                 </span>
               </div>
 
-              <h3 className="mt-2 truncate text-[16px] font-semibold text-[#181C19]">
+              <h3 className="mt-2 truncate text-[16px] font-semibold text-[var(--color-text-primary)]">
                 {banner.heading}
               </h3>
-              <p className="mt-1 text-[12px] text-[#778078]">
+              <p className="mt-1 text-[12px] text-[var(--color-text-muted)]">
                 {banner.type} · {banner.placement} · Last local edit:{' '}
                 <span className="tabular-nums">{banner.lastEditedAt}</span>
               </p>
@@ -301,7 +307,7 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
               <button
                 type="button"
                 onClick={() => setConfirmRemoveOpen(true)}
-                className="inline-flex h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#B91C1C]/30 bg-[#FFFFFF] px-3 text-[13px] font-medium text-[#B91C1C] transition-colors duration-150 hover:border-[#B91C1C] hover:bg-[#DC2626]/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C]/30"
+                className="inline-flex h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-surface)] px-3 text-[13px] font-medium text-[var(--color-danger)] transition-colors duration-150 hover:border-[var(--color-danger)] hover:bg-[var(--color-danger-bg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-danger)]/30"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Remove Banner</span>
@@ -317,13 +323,13 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
           {/* Banner Editor Form */}
           <form
             onSubmit={handleFormSubmit}
-            className="space-y-4 rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-5 sm:p-6"
+            className="space-y-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6"
           >
-            <div className="border-b border-[rgba(24,28,25,0.08)] pb-3.5">
-              <h3 className="text-[15.5px] font-semibold text-[#181C19]">
+            <div className="border-b border-[var(--color-divider)] pb-3.5">
+              <h3 className="text-[15.5px] font-semibold text-[var(--color-text-primary)]">
                 {banner ? 'Edit Banner' : 'Create New Banner'}
               </h3>
-              <p className="mt-0.5 text-[12px] text-[#778078]">
+              <p className="mt-0.5 text-[12px] text-[var(--color-text-muted)]">
                 Changes preview live on the right and save strictly to local
                 state.
               </p>
@@ -332,7 +338,7 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
             <div>
               <label
                 htmlFor="banner-heading-input"
-                className="block text-[12.5px] font-medium text-[#181C19]"
+                className="block text-[12.5px] font-medium text-[var(--color-text-primary)]"
               >
                 Banner Heading
               </label>
@@ -342,14 +348,14 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
                 required
                 value={heading}
                 onChange={(e) => setHeading(e.target.value)}
-                className="mt-1.5 h-9 w-full rounded-lg border border-[rgba(24,28,25,0.14)] bg-[#FFFFFF] px-3 text-[13.5px] text-[#181C19] focus:border-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/20"
+                className="mt-1.5 h-9 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[13.5px] text-[var(--color-text-primary)] focus:border-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/20"
               />
             </div>
 
             <div>
               <label
                 htmlFor="banner-message-input"
-                className="block text-[12.5px] font-medium text-[#181C19]"
+                className="block text-[12.5px] font-medium text-[var(--color-text-primary)]"
               >
                 Banner Message
               </label>
@@ -359,7 +365,7 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
                 required
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-[rgba(24,28,25,0.14)] bg-[#FFFFFF] px-3 py-2 text-[13.5px] leading-[1.5] text-[#181C19] focus:border-[#576A5A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]/20"
+                className="mt-1.5 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[13.5px] leading-[1.5] text-[var(--color-text-primary)] focus:border-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/20"
               />
             </div>
 
@@ -367,7 +373,7 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
               <div>
                 <label
                   htmlFor="banner-type-select"
-                  className="block text-[12.5px] font-medium text-[#181C19]"
+                  className="block text-[12.5px] font-medium text-[var(--color-text-primary)]"
                 >
                   Banner Type
                 </label>
@@ -375,7 +381,7 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
                   id="banner-type-select"
                   value={type}
                   onChange={(e) => setType(e.target.value as BannerType)}
-                  className="mt-1.5 h-9 w-full cursor-pointer rounded-lg border border-[rgba(24,28,25,0.14)] bg-[#FFFFFF] px-3 text-[13px] text-[#181C19] focus:border-[#576A5A] focus:outline-none"
+                  className="mt-1.5 h-9 w-full cursor-pointer rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[13px] text-[var(--color-text-primary)] focus:border-[var(--color-accent)] focus:outline-none"
                 >
                   {BANNER_TYPES.map((t) => (
                     <option key={t} value={t}>
@@ -388,7 +394,7 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
               <div>
                 <label
                   htmlFor="banner-placement-select"
-                  className="block text-[12.5px] font-medium text-[#181C19]"
+                  className="block text-[12.5px] font-medium text-[var(--color-text-primary)]"
                 >
                   Display Placement
                 </label>
@@ -398,7 +404,7 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
                   onChange={(e) =>
                     setPlacement(e.target.value as BannerPlacement)
                   }
-                  className="mt-1.5 h-9 w-full cursor-pointer rounded-lg border border-[rgba(24,28,25,0.14)] bg-[#FFFFFF] px-3 text-[13px] text-[#181C19] focus:border-[#576A5A] focus:outline-none"
+                  className="mt-1.5 h-9 w-full cursor-pointer rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[13px] text-[var(--color-text-primary)] focus:border-[var(--color-accent)] focus:outline-none"
                 >
                   {BANNER_PLACEMENTS.map((p) => (
                     <option key={p} value={p}>
@@ -413,7 +419,7 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
               <div>
                 <label
                   htmlFor="banner-start-date"
-                  className="block text-[12.5px] font-medium text-[#181C19]"
+                  className="block text-[12.5px] font-medium text-[var(--color-text-primary)]"
                 >
                   Start Date (optional)
                 </label>
@@ -422,14 +428,14 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="mt-1.5 h-9 w-full rounded-lg border border-[rgba(24,28,25,0.14)] bg-[#FFFFFF] px-3 text-[13px] text-[#181C19] tabular-nums focus:border-[#576A5A] focus:outline-none"
+                  className="mt-1.5 h-9 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[13px] text-[var(--color-text-primary)] tabular-nums focus:border-[var(--color-accent)] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="banner-end-date"
-                  className="block text-[12.5px] font-medium text-[#181C19]"
+                  className="block text-[12.5px] font-medium text-[var(--color-text-primary)]"
                 >
                   End Date (optional)
                 </label>
@@ -438,18 +444,18 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
                   type="date"
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="mt-1.5 h-9 w-full rounded-lg border border-[rgba(24,28,25,0.14)] bg-[#FFFFFF] px-3 text-[13px] text-[#181C19] tabular-nums focus:border-[#576A5A] focus:outline-none"
+                  className="mt-1.5 h-9 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[13px] text-[var(--color-text-primary)] tabular-nums focus:border-[var(--color-accent)] focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Active / Inactive Toggle */}
-            <div className="flex items-center justify-between rounded-lg border border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] px-3.5 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-nowrap rounded-lg border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-3.5 py-2.5">
               <div>
-                <p className="text-[13px] font-medium text-[#181C19]">
+                <p className="text-[13px] font-medium text-[var(--color-text-primary)]">
                   Banner Active State
                 </p>
-                <p className="text-[11.5px] text-[#778078]">
+                <p className="text-[11.5px] text-[var(--color-text-muted)]">
                   Toggle whether the banner is marked active locally.
                 </p>
               </div>
@@ -458,23 +464,23 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
                 role="switch"
                 aria-checked={isActive}
                 onClick={() => setIsActive((prev) => !prev)}
-                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                   isActive
-                    ? 'border-[#576A5A] bg-[#576A5A]'
-                    : 'border-[rgba(24,28,25,0.18)] bg-[#FFFFFF]'
+                    ? 'border-[var(--color-accent)] bg-[var(--color-accent)]'
+                    : 'border-[var(--color-border-strong)] bg-[var(--color-surface-muted)]'
                 }`}
               >
                 <span
                   className={`inline-block h-4 w-4 rounded-full transition-transform duration-200 ${
                     isActive
-                      ? 'translate-x-5 bg-[#FFFFFF]'
-                      : 'translate-x-1 bg-[#778078]'
+                      ? 'translate-x-5 bg-[var(--color-accent-contrast)]'
+                      : 'translate-x-1 bg-[var(--color-text-muted)]'
                   }`}
                 />
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[rgba(24,28,25,0.08)] pt-4">
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--color-divider)] pt-4">
               {!banner && (
                 <MavlyButton
                   type="button"
@@ -494,25 +500,25 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
           {/* D. Live Banner Preview */}
           <section
             aria-label="Live banner preview"
-            className="flex flex-col justify-between rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-5 sm:p-6"
+            className="flex flex-col justify-between rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6"
           >
             <div>
-              <div className="flex items-center justify-between gap-2 border-b border-[rgba(24,28,25,0.08)] pb-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-divider)] pb-3.5">
                 <div>
-                  <h3 className="text-[15.5px] font-semibold text-[#181C19]">
+                  <h3 className="text-[15.5px] font-semibold text-[var(--color-text-primary)]">
                     Live Banner Preview
                   </h3>
-                  <p className="mt-0.5 text-[12px] text-[#778078]">
+                  <p className="mt-0.5 text-[12px] text-[var(--color-text-muted)]">
                     Updates immediately · Target: {placement}
                   </p>
                 </div>
-                <span className="text-[11.5px] font-medium text-[#576A5A]">
+                <span className="text-[11.5px] font-medium text-[var(--color-accent)]">
                   {isActive ? 'Active' : 'Inactive'}
                 </span>
               </div>
 
-              <div className="mt-5 rounded-xl border border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] p-4">
-                <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.06em] text-[#778078]">
+              <div className="mt-5 rounded-xl border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] p-4">
+                <p className="mb-3 text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--color-text-muted)]">
                   Surface Preview ({placement})
                 </p>
 
@@ -537,20 +543,20 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
                           {type}
                         </span>
                         {!isActive && (
-                          <span className="text-[11px] text-[#778078]">
+                          <span className="text-[11px] text-[var(--color-text-muted)]">
                             · Currently inactive
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 text-[14px] font-semibold leading-[1.3] text-[#181C19]">
+                      <p className="mt-1 text-[14px] font-semibold leading-[1.3] text-[var(--color-text-primary)]">
                         {heading.trim() || 'Banner Heading'}
                       </p>
-                      <p className="mt-1 text-[13px] leading-[1.5] text-[#424A43]">
+                      <p className="mt-1 text-[13px] leading-[1.5] text-[var(--color-text-secondary)]">
                         {message.trim() ||
                           'Your banner message will appear here.'}
                       </p>
                       {(startDate || endDate) && (
-                        <p className="mt-2 text-[11.5px] text-[#778078] tabular-nums">
+                        <p className="mt-2 text-[11.5px] text-[var(--color-text-muted)] tabular-nums">
                           Schedule: {startDate || 'Immediate'} →{' '}
                           {endDate || 'Ongoing'}
                         </p>
@@ -561,7 +567,7 @@ export const BannerEditor: React.FC<BannerEditorProps> = ({
               </div>
             </div>
 
-            <p className="mt-4 text-[12px] leading-[1.5] text-[#778078]">
+            <p className="mt-4 text-[12px] leading-[1.5] text-[var(--color-text-muted)]">
               Frontend prototype preview only. Public homepage and user
               dashboard surfaces are not modified in this mode.
             </p>

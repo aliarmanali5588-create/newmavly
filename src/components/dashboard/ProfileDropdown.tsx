@@ -125,28 +125,28 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
           animate={{ opacity: 1 }}
           exit={shouldReduceMotion ? undefined : { opacity: 0 }}
           transition={{ duration: 0.16, ease: easeMinimal }}
-          className="absolute bottom-full left-3 right-3 z-50 mb-2 min-w-[228px] rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-1.5 shadow-[0_14px_34px_-16px_rgba(24,28,25,0.16)]"
+          className="absolute bottom-full left-3 right-3 z-50 mb-2 min-w-[228px] rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-1.5 shadow-[var(--color-shadow-popover)]"
         >
           {/* User Identity */}
-          <div className="flex items-center gap-2.5 border-b border-[rgba(24,28,25,0.08)] px-2.5 py-2.5">
+          <div className="flex items-center gap-2.5 border-b border-[var(--color-divider)] px-2.5 py-2.5">
             {userProfile.avatarDataUrl ? (
               <img
                 src={userProfile.avatarDataUrl}
                 alt={userProfile.name}
-                className="h-8 w-8 shrink-0 rounded-full border border-[rgba(24,28,25,0.10)] object-cover"
+                className="h-8 w-8 shrink-0 rounded-full border border-[var(--color-border)] object-cover"
               />
             ) : (
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#DEE5DD] text-[12px] font-semibold text-[#181C19]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-accent-tint)] text-[12px] font-semibold text-[var(--color-text-primary)]">
                 {userProfile.initials}
               </span>
             )}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <p className="truncate text-[13px] font-semibold text-[#181C19]">
+                <p className="truncate text-[13px] font-semibold text-[var(--color-text-primary)]">
                   {userProfile.name}
                 </p>
               </div>
-              <p className="truncate text-[11.5px] text-[#778078]">
+              <p className="truncate text-[11.5px] text-[var(--color-text-muted)]">
                 {userProfile.email}
               </p>
             </div>
@@ -160,22 +160,22 @@ export const ProfileDropdown: React.FC<ProfileDropdownProps> = ({
               return (
                 <React.Fragment key={item.id}>
                   {isSignOut && (
-                    <div className="my-1 border-t border-[rgba(24,28,25,0.08)]" />
+                    <div className="my-1 border-t border-[var(--color-divider)]" />
                   )}
                   <button
                     key={`${item.id}-${idx}`}
                     type="button"
                     role="menuitem"
                     onClick={item.action}
-                    className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium transition-colors duration-150 focus:outline-none focus-visible:bg-[#DEE5DD]/55 focus-visible:text-[#181C19] ${
+                    className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium transition-colors duration-150 focus:outline-none focus-visible:bg-[var(--color-accent-tint)] focus-visible:text-[var(--color-text-primary)] ${
                       item.isActive
-                        ? 'bg-[#DEE5DD]/65 text-[#181C19]'
-                        : 'text-[#424A43] hover:bg-[#DEE5DD]/45 hover:text-[#181C19]'
+                        ? 'bg-[var(--color-accent-tint)] text-[var(--color-text-primary)]'
+                        : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)]'
                     }`}
                   >
                     <Icon
                       className={`h-4 w-4 shrink-0 ${
-                        item.isActive ? 'text-[#576A5A]' : 'text-[#778078]'
+                        item.isActive ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]'
                       }`}
                       strokeWidth={1.75}
                     />

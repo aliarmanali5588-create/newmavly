@@ -92,7 +92,7 @@ export const IllustrativeWebsitePreview: React.FC<
     >
       {/* Preview Website Header */}
       <header
-        className="border-b px-5 py-3.5"
+        className="border-b px-4 py-3 sm:px-5 sm:py-3.5"
         style={{
           backgroundColor: palette.surface,
           borderColor: palette.border,
@@ -211,9 +211,9 @@ export const IllustrativeWebsitePreview: React.FC<
       </header>
 
       {/* Main Content By Active Page */}
-      <main className="mx-auto max-w-4xl px-5 py-8 sm:px-7 sm:py-10">
+      <main className="mx-auto max-w-4xl px-4 py-6 sm:px-7 sm:py-10">
         {activePage === 'home' && (
-          <div className="space-y-10">
+          <div className="space-y-8 sm:space-y-10">
             {/* Hero Section */}
             <section
               className={`grid gap-6 ${
@@ -233,7 +233,9 @@ export const IllustrativeWebsitePreview: React.FC<
                 </span>
                 <h1
                   className={`mt-4 font-semibold leading-[1.1] ${
-                    isMobileDevice ? 'text-[26px]' : 'text-[32px]'
+                    isMobileDevice
+                      ? 'text-[24px]'
+                      : 'text-[clamp(1.5rem,4vw,2rem)]'
                   }`}
                   style={headingStyle}
                 >
@@ -284,7 +286,7 @@ export const IllustrativeWebsitePreview: React.FC<
                 <img
                   src={pavilionImg}
                   alt="Architectural pavilion illustration"
-                  className="h-[220px] w-full object-cover"
+                  className="h-[180px] sm:h-[220px] w-full object-cover"
                 />
                 <div
                   className="border-t px-4 py-2.5 text-[11.5px]"

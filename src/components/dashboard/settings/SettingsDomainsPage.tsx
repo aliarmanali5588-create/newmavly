@@ -80,10 +80,10 @@ export const SettingsDomainsPage: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-[22px] font-semibold leading-[1.2] tracking-[-0.025em] text-[#181C19] sm:text-[25px]">
+          <h1 className="text-[22px] font-semibold leading-[1.2] tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[25px]">
             Domains
           </h1>
-          <p className="mt-1.5 text-[14.5px] text-[#424A43]">
+          <p className="mt-1.5 text-[14.5px] text-[var(--color-text-secondary)]">
             Manage website addresses and explore domain connection options.
           </p>
         </div>
@@ -105,11 +105,11 @@ export const SettingsDomainsPage: React.FC = () => {
       {previewNotice && (
         <div
           role="status"
-          className="flex items-start justify-between gap-3 rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] px-4 py-3 text-[13px] leading-[1.55] text-[#424A43]"
+          className="flex items-start justify-between gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[13px] leading-[1.55] text-[var(--color-text-secondary)]"
         >
           <div className="flex items-start gap-2.5">
             <Info
-              className="mt-0.5 h-4 w-4 shrink-0 text-[#576A5A]"
+              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-accent)]"
               strokeWidth={1.85}
             />
             <span>{previewNotice}</span>
@@ -118,7 +118,7 @@ export const SettingsDomainsPage: React.FC = () => {
             type="button"
             onClick={() => setPreviewNotice(null)}
             aria-label="Dismiss notice"
-            className="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded text-[#778078] transition-colors hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+            className="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -134,17 +134,17 @@ export const SettingsDomainsPage: React.FC = () => {
             animate={{ opacity: 1 }}
             exit={shouldReduceMotion ? undefined : { opacity: 0 }}
             transition={{ duration: 0.2, ease: easeMinimal }}
-            className="rounded-2xl border border-[#576A5A]/45 bg-[#FFFFFF] p-6"
+            className="rounded-2xl border border-[var(--color-accent)]/45 bg-[var(--color-surface)] p-4 sm:p-6"
           >
-            <div className="flex items-start justify-between gap-3 border-b border-[rgba(24,28,25,0.08)] pb-4">
+            <div className="flex items-start justify-between gap-3 border-b border-[var(--color-divider)] pb-4">
               <div>
                 <h2
                   id="add-domain-heading"
-                  className="text-[15.5px] font-semibold text-[#181C19]"
+                  className="text-[15.5px] font-semibold text-[var(--color-text-primary)]"
                 >
                   Add Domain (Frontend Preview)
                 </h2>
-                <p className="mt-0.5 text-[13px] text-[#778078]">
+                <p className="mt-0.5 text-[13px] text-[var(--color-text-muted)]">
                   Preview how a custom domain maps to a project. No DNS changes
                   or live connection will occur.
                 </p>
@@ -153,7 +153,7 @@ export const SettingsDomainsPage: React.FC = () => {
                 type="button"
                 onClick={() => setShowAddForm(false)}
                 aria-label="Close add domain panel"
-                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[#778078] transition-colors hover:bg-[#DEE5DD]/40 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -166,7 +166,7 @@ export const SettingsDomainsPage: React.FC = () => {
               <div>
                 <label
                   htmlFor="custom-domain-input"
-                  className="block text-[12.5px] font-medium text-[#181C19]"
+                  className="block text-[12.5px] font-medium text-[var(--color-text-primary)]"
                 >
                   Domain name
                 </label>
@@ -179,14 +179,14 @@ export const SettingsDomainsPage: React.FC = () => {
                     if (formError) setFormError(null);
                   }}
                   placeholder="example.com"
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] px-3.5 text-[13.5px] text-[#181C19] focus:border-[#576A5A] focus:outline-none"
+                  className="mt-1.5 h-10 w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3.5 text-[13.5px] text-[var(--color-text-primary)] focus:border-[var(--color-accent)] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="custom-domain-project"
-                  className="block text-[12.5px] font-medium text-[#181C19]"
+                  className="block text-[12.5px] font-medium text-[var(--color-text-primary)]"
                 >
                   Associated project
                 </label>
@@ -194,7 +194,7 @@ export const SettingsDomainsPage: React.FC = () => {
                   id="custom-domain-project"
                   value={selectedProject}
                   onChange={(e) => setSelectedProject(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] px-3 text-[13.5px] text-[#181C19] focus:border-[#576A5A] focus:outline-none"
+                  className="mt-1.5 h-10 w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-3 text-[13.5px] text-[var(--color-text-primary)] focus:border-[var(--color-accent)] focus:outline-none"
                 >
                   {INITIAL_DEMO_WEBSITES.map((site) => (
                     <option key={site.id} value={site.name}>
@@ -212,7 +212,7 @@ export const SettingsDomainsPage: React.FC = () => {
             {formError && (
               <p
                 role="alert"
-                className="mt-3 text-[12.5px] font-medium text-[#576A5A]"
+                className="mt-3 text-[12.5px] font-medium text-[var(--color-accent)]"
               >
                 {formError}
               </p>
@@ -227,56 +227,56 @@ export const SettingsDomainsPage: React.FC = () => {
         initial={shouldReduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.28, ease: easeMinimal }}
-        className="overflow-hidden rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF]"
+        className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(24,28,25,0.08)] px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-divider)] px-4 py-4 sm:px-6">
           <div>
             <h2
               id="mavly-subdomains-heading"
-              className="text-[15.5px] font-semibold tracking-[-0.015em] text-[#181C19]"
+              className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--color-text-primary)]"
             >
               Mavly Subdomains
             </h2>
-            <p className="mt-0.5 text-[12.5px] text-[#778078]">
+            <p className="mt-0.5 text-[12.5px] text-[var(--color-text-muted)]">
               Illustrative addresses using the{' '}
-              <span className="font-medium text-[#424A43]">
+              <span className="font-medium text-[var(--color-text-secondary)]">
                 your-project.mavly.xyz
               </span>{' '}
               format (sample demo data).
             </p>
           </div>
-          <span className="rounded-md bg-[#DEE5DD] px-2 py-0.5 text-[11px] font-medium text-[#576A5A]">
+          <span className="rounded-md bg-[var(--color-accent-tint)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-accent)]">
             Sample data
           </span>
         </div>
 
-        <div className="divide-y divide-[rgba(24,28,25,0.07)]">
+        <div className="divide-y divide-[var(--color-divider)]">
           {INITIAL_DEMO_SUBDOMAINS.map((entry) => (
             <div
               key={entry.id}
-              className="flex flex-col justify-between gap-3 px-6 py-4 transition-colors duration-150 hover:bg-[#FAFAF8] sm:flex-row sm:items-center"
+              className="flex flex-col justify-between gap-3 px-4 py-4 transition-colors duration-150 hover:bg-[var(--color-surface-hover)] sm:flex-row sm:items-center sm:px-6"
             >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <Globe
-                    className="h-4 w-4 shrink-0 text-[#576A5A]"
+                    className="h-4 w-4 shrink-0 text-[var(--color-accent)]"
                     strokeWidth={1.8}
                   />
-                  <span className="truncate text-[14px] font-semibold text-[#181C19]">
+                  <span className="truncate text-[14px] font-semibold text-[var(--color-text-primary)]">
                     {entry.domain}
                   </span>
-                  <span className="rounded-md border border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] px-2 py-0.5 text-[11px] font-medium text-[#778078]">
+                  <span className="rounded-md border border-[var(--color-divider)] bg-[var(--color-background)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-text-muted)]">
                     {entry.statusLabel}
                   </span>
                 </div>
-                <p className="mt-1 pl-6 text-[12.5px] text-[#778078]">
+                <p className="mt-1 pl-0 text-[12.5px] text-[var(--color-text-muted)] min-[360px]:pl-6">
                   Project:{' '}
-                  <span className="text-[#424A43]">{entry.projectName}</span> ·{' '}
+                  <span className="text-[var(--color-text-secondary)]">{entry.projectName}</span> ·{' '}
                   {entry.type}
                 </p>
               </div>
 
-              <div className="pl-6 sm:pl-0">
+              <div className="pl-0 min-[360px]:pl-6 sm:pl-0">
                 <MavlyButton
                   type="button"
                   variant="secondary"
@@ -298,66 +298,66 @@ export const SettingsDomainsPage: React.FC = () => {
         initial={shouldReduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.28, delay: 0.05, ease: easeMinimal }}
-        className="overflow-hidden rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF]"
+        className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(24,28,25,0.08)] px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-divider)] px-4 py-4 sm:px-6">
           <div>
             <h2
               id="custom-domains-heading"
-              className="text-[15.5px] font-semibold tracking-[-0.015em] text-[#181C19]"
+              className="text-[15.5px] font-semibold tracking-[-0.015em] text-[var(--color-text-primary)]"
             >
               Custom Domains
             </h2>
-            <p className="mt-0.5 text-[12.5px] text-[#778078]">
+            <p className="mt-0.5 text-[12.5px] text-[var(--color-text-muted)]">
               External domain connections require hosting and DNS integration.
             </p>
           </div>
-          <span className="rounded-md border border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] px-2 py-0.5 text-[11px] font-medium text-[#778078]">
+          <span className="rounded-md border border-[var(--color-divider)] bg-[var(--color-background)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-text-muted)]">
             Frontend preview
           </span>
         </div>
 
         {customDomains.length === 0 ? (
-          <div className="px-6 py-11 text-center">
-            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] text-[#576A5A]">
+          <div className="px-4 py-11 text-center sm:px-6">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-accent)]">
               <Globe className="h-4 w-4" strokeWidth={1.8} />
             </div>
-            <h3 className="mt-3.5 text-[14.5px] font-semibold text-[#181C19]">
+            <h3 className="mt-3.5 text-[14.5px] font-semibold text-[var(--color-text-primary)]">
               No custom domains connected.
             </h3>
-            <p className="mx-auto mt-1 max-w-[420px] text-[13px] leading-[1.55] text-[#778078]">
+            <p className="mx-auto mt-1 max-w-[420px] text-[13px] leading-[1.55] text-[var(--color-text-muted)]">
               Use &ldquo;Connect Custom Domain&rdquo; to preview adding your own
               domain. DNS verification and SSL provisioning are not active yet.
             </p>
           </div>
         ) : (
-          <div className="divide-y divide-[rgba(24,28,25,0.07)]">
+          <div className="divide-y divide-[var(--color-divider)]">
             {customDomains.map((entry) => (
               <div
                 key={entry.id}
-                className="flex flex-col justify-between gap-3 px-6 py-4 transition-colors duration-150 hover:bg-[#FAFAF8] sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-3 px-4 py-4 transition-colors duration-150 hover:bg-[var(--color-surface-hover)] sm:flex-row sm:items-center sm:px-6"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <Globe
-                      className="h-4 w-4 shrink-0 text-[#576A5A]"
+                      className="h-4 w-4 shrink-0 text-[var(--color-accent)]"
                       strokeWidth={1.8}
                     />
-                    <span className="truncate text-[14px] font-semibold text-[#181C19]">
+                    <span className="truncate text-[14px] font-semibold text-[var(--color-text-primary)]">
                       {entry.domain}
                     </span>
-                    <span className="rounded-md bg-[#DEE5DD]/70 px-2 py-0.5 text-[11px] font-medium text-[#576A5A]">
+                    <span className="rounded-md bg-[var(--color-accent-tint)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-accent)]">
                       {entry.statusLabel}
                     </span>
                   </div>
-                  <p className="mt-1 pl-6 text-[12.5px] text-[#778078]">
+                  <p className="mt-1 pl-0 text-[12.5px] text-[var(--color-text-muted)] min-[360px]:pl-6">
                     Project:{' '}
-                    <span className="text-[#424A43]">{entry.projectName}</span>{' '}
+                    <span className="text-[var(--color-text-secondary)]">{entry.projectName}</span>{' '}
                     · {entry.type}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 pl-6 sm:pl-0">
+                <div className="flex flex-wrap items-center gap-2 pl-0 min-[360px]:pl-6 sm:pl-0">
                   <MavlyButton
                     type="button"
                     variant="secondary"
@@ -371,7 +371,7 @@ export const SettingsDomainsPage: React.FC = () => {
                     type="button"
                     onClick={() => handleRemovePreviewDomain(entry.id)}
                     aria-label={`Remove ${entry.domain} from preview`}
-                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] text-[#778078] transition-colors hover:border-[#576A5A]/45 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                    className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-accent)]/45 hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                   >
                     <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
                   </button>
@@ -398,7 +398,7 @@ export const SettingsDomainsPage: React.FC = () => {
               exit={shouldReduceMotion ? undefined : { opacity: 0 }}
               transition={{ duration: 0.16, ease: easeMinimal }}
               onClick={() => setActiveDetails(null)}
-              className="fixed inset-0 bg-[#181C19]/25"
+              className="fixed inset-0 bg-[var(--color-scrim)]"
             />
 
             <motion.div
@@ -406,16 +406,16 @@ export const SettingsDomainsPage: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={shouldReduceMotion ? undefined : { opacity: 0 }}
               transition={{ duration: 0.18, ease: easeMinimal }}
-              className="relative z-10 w-full max-w-[480px] rounded-2xl border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] p-6 shadow-[0_18px_40px_-20px_rgba(24,28,25,0.18)]"
+              className="relative z-10 max-h-[85dvh] w-full max-w-[480px] overflow-y-auto overscroll-y-contain rounded-2xl border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] p-5 shadow-[var(--color-shadow-popover)] sm:p-6"
             >
-              <div className="flex items-start justify-between gap-3 border-b border-[rgba(24,28,25,0.08)] pb-4">
-                <div>
-                  <p className="text-[11px] font-medium tracking-[0.06em] uppercase text-[#576A5A]">
+              <div className="flex items-start justify-between gap-3 border-b border-[var(--color-divider)] pb-4">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-medium tracking-[0.06em] uppercase text-[var(--color-accent)]">
                     DOMAIN DETAILS PREVIEW
                   </p>
                   <h2
                     id="domain-details-modal-title"
-                    className="mt-1 text-[17px] font-semibold text-[#181C19]"
+                    className="mt-1 break-all text-[17px] font-semibold text-[var(--color-text-primary)]"
                   >
                     {activeDetails.domain}
                   </h2>
@@ -425,34 +425,34 @@ export const SettingsDomainsPage: React.FC = () => {
                   type="button"
                   onClick={() => setActiveDetails(null)}
                   aria-label="Close domain details"
-                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-[#778078] transition-colors hover:bg-[#DEE5DD]/40 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               <dl className="mt-4 space-y-3 text-[13.5px]">
-                <div className="flex items-center justify-between gap-4">
-                  <dt className="text-[#778078]">Associated project</dt>
-                  <dd className="font-medium text-[#181C19]">
+                <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+                  <dt className="text-[var(--color-text-muted)]">Associated project</dt>
+                  <dd className="font-medium text-[var(--color-text-primary)]">
                     {activeDetails.projectName}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-4">
-                  <dt className="text-[#778078]">Domain type</dt>
-                  <dd className="font-medium text-[#181C19]">
+                <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+                  <dt className="text-[var(--color-text-muted)]">Domain type</dt>
+                  <dd className="font-medium text-[var(--color-text-primary)]">
                     {activeDetails.type}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between gap-4">
-                  <dt className="text-[#778078]">Status</dt>
-                  <dd className="rounded-md bg-[#DEE5DD]/70 px-2 py-0.5 text-[12px] font-medium text-[#576A5A]">
+                <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+                  <dt className="text-[var(--color-text-muted)]">Status</dt>
+                  <dd className="rounded-md bg-[var(--color-accent-tint)] px-2 py-0.5 text-[12px] font-medium text-[var(--color-accent)]">
                     {activeDetails.statusLabel}
                   </dd>
                 </div>
               </dl>
 
-              <p className="mt-5 rounded-xl border border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] p-3.5 text-[12.5px] leading-[1.55] text-[#424A43]">
+              <p className="mt-5 rounded-xl border border-[var(--color-divider)] bg-[var(--color-background)] p-3.5 text-[12.5px] leading-[1.55] text-[var(--color-text-secondary)]">
                 Frontend preview only. DNS routing, live domain verification,
                 and SSL certificate provisioning are not connected in Phase 2.
               </p>

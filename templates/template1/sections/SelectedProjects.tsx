@@ -90,9 +90,9 @@ export const SelectedProjects: React.FC<SelectedProjectsProps> = ({
               exit={shouldReduceMotion ? undefined : { opacity: 0, y: 8 }}
               transition={{ duration: 0.24 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[90vh] w-full max-w-[820px] overflow-y-auto border border-[#C1B8A9] bg-[#FBFAF7] text-[#20231F]"
+              className="relative max-h-[85dvh] w-full max-w-[820px] overflow-y-auto overscroll-y-contain border border-[#C1B8A9] bg-[#FBFAF7] text-[#20231F]"
             >
-              <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#C1B8A9]/55 bg-[#FBFAF7]/95 px-6 py-4">
+              <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#C1B8A9]/55 bg-[#FBFAF7]/95 px-4 py-3.5 sm:px-6 sm:py-4">
                 <span className="t1-eyebrow">
                   Monograph {activeProject.index} · {activeProject.typology}
                 </span>
@@ -100,13 +100,13 @@ export const SelectedProjects: React.FC<SelectedProjectsProps> = ({
                   type="button"
                   onClick={() => setActiveProject(null)}
                   aria-label="Close project monograph"
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center border border-[#C1B8A9]/70 text-[#20231F] transition-colors hover:border-[#20231F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38483D]"
+                  className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center border border-[#C1B8A9]/70 text-[#20231F] transition-colors hover:border-[#20231F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38483D]"
                 >
                   <X className="h-4 w-4" strokeWidth={1.7} />
                 </button>
               </div>
 
-              <div className="p-6 sm:p-8">
+              <div className="p-4 sm:p-8">
                 <div className="aspect-[16/10] w-full overflow-hidden bg-[#D8D1C5]">
                   <img
                     src={activeProject.image}

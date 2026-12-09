@@ -69,7 +69,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         }`}
       >
         <ResponsiveContainer>
-          <div className="flex h-[70px] items-center justify-between gap-6">
+          <div className="flex h-[70px] items-center justify-between gap-3 sm:gap-6">
             {/* Left: FormaFlow Wordmark */}
             <button
               type="button"
@@ -248,7 +248,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[420px] rounded-2xl border border-white/15 bg-[#17191F] p-6 text-[#F5F5F3]"
+              className="max-h-[85dvh] w-full max-w-[420px] overflow-y-auto overscroll-y-contain rounded-2xl border border-white/15 bg-[#17191F] p-5 text-[#F5F5F3] sm:p-6"
             >
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <h2

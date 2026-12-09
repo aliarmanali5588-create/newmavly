@@ -124,19 +124,19 @@ export const InputBar = memo(function InputBar({
   const suggestionItems = Array.isArray(suggestions) ? suggestions : (suggestions?.items ?? []);
 
   return (
-    <div className={cn("shrink-0 px-3 pb-3", className)}>
+    <div className={cn("shrink-0 px-2.5 pb-2.5 sm:px-3 sm:pb-3", className)}>
       <div className="mx-auto max-w-an">
         <div
           className={cn(
-            "relative cursor-text rounded-2xl border bg-white shadow-[0_8px_28px_-20px_rgba(24,28,25,0.10)] transition-colors duration-150 focus-within:border-[#576A5A]",
+            "relative cursor-text rounded-2xl border bg-[var(--color-surface-elevated)] shadow-[var(--color-shadow-card)] transition-colors duration-150 focus-within:border-[var(--color-accent)]",
             isDragOver
-              ? "border-[#576A5A] bg-[#DEE5DD]/20"
-              : "border-[rgba(24,28,25,0.12)] hover:border-[rgba(87,106,90,0.42)]"
+              ? "border-[var(--color-accent)] bg-[var(--color-accent-tint-soft)]"
+              : "border-[var(--color-border-strong)] hover:border-[var(--color-accent)]/45"
           )}
           onClick={handleContainerClick}
         >
           {hasContextItems && (
-            <div className="flex flex-wrap items-center gap-[6px] px-4 pt-3 pb-0.5">
+            <div className="flex flex-wrap items-center gap-[6px] px-3 pt-3 pb-0.5 sm:px-4">
               {attachedImages.map((img) => (
                 <FileAttachment
                   key={img.id}
@@ -161,7 +161,7 @@ export const InputBar = memo(function InputBar({
             </div>
           )}
 
-          <div className="px-4 pt-3.5 pb-1">
+          <div className="px-3 pt-3 pb-1 sm:px-4 sm:pt-3.5">
             <textarea
               ref={textareaRef}
               value={input}
@@ -172,14 +172,14 @@ export const InputBar = memo(function InputBar({
               disabled={disabled}
               aria-label={placeholder}
               className={cn(
-                "peer mavly-composer-textarea mavly-composer-textarea--chat bg-transparent border-0 p-0 outline-none text-[15px] leading-[1.6] text-[#181C19] placeholder:text-[#778078]",
+                "peer mavly-composer-textarea mavly-composer-textarea--chat bg-transparent border-0 p-0 outline-none text-[15px] leading-[1.6] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)]",
                 disabled && "opacity-50 cursor-not-allowed"
               )}
             />
           </div>
 
-          <div className="mx-4 mt-1 flex items-center justify-between gap-2 border-t border-[rgba(24,28,25,0.08)] pt-2.5 pb-2.5">
-            <div className="flex items-center gap-1 min-w-0">
+          <div className="mx-3 mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-divider)] pt-2 pb-2 sm:mx-4 sm:pt-2.5 sm:pb-2.5">
+            <div className="flex flex-wrap items-center gap-1 min-w-0">
               {showAttach && onAttach && <AttachmentButton icon={attachmentIcon} onClick={onAttach} />}
               {leftActions}
             </div>

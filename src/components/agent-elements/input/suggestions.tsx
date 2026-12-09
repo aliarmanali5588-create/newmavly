@@ -22,7 +22,7 @@ export function Suggestions({ items, onSelect, className }: SuggestionsProps) {
           key={item.id ?? idx}
           type="button"
           onClick={() => onSelect(item)}
-          className="rounded-full border border-[rgba(24,28,25,0.12)] bg-white px-3 py-1 text-[12px] font-medium text-[#424A43] hover:border-[#576A5A] hover:text-[#181C19] transition-colors cursor-pointer"
+          className="rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)] px-3 py-1 text-[12px] font-medium text-[var(--color-text-secondary)] hover:border-[var(--color-accent)] hover:text-[var(--color-text-primary)] transition-colors cursor-pointer"
         >
           {item.label}
         </button>

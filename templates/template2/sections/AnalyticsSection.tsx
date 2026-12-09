@@ -63,7 +63,7 @@ export const AnalyticsSection: React.FC<{ compact?: boolean }> = ({
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left: Structured HTML/SVG Chart & Distribution */}
-          <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#17191F] p-6 sm:p-7 lg:col-span-7">
+          <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/10 bg-[#17191F] p-4 sm:p-7 lg:col-span-7">
             <div className="grid grid-cols-1 gap-6 border-b border-white/10 pb-6 sm:grid-cols-2">
               <div>
                 <p className="text-[11px] uppercase tracking-[0.14em] text-[#A2A5AE]">
@@ -91,9 +91,9 @@ export const AnalyticsSection: React.FC<{ compact?: boolean }> = ({
 
             {/* Interactive Bar Comparison Chart */}
             <div className="mt-7">
-              <div className="mb-3 flex items-center justify-between text-[12px] text-[#A2A5AE]">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#A2A5AE]">
                 <span>Interval Comparison</span>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-3 sm:gap-4">
                   <span className="flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-xs bg-[#9A8CFF]" />
                     Actual
@@ -105,29 +105,29 @@ export const AnalyticsSection: React.FC<{ compact?: boolean }> = ({
                 </div>
               </div>
 
-              <div className="grid h-[180px] grid-cols-6 items-end gap-3 border-b border-white/10 pb-3 pt-4">
+              <div className="grid h-[180px] grid-cols-6 items-end gap-1.5 border-b border-white/10 pb-3 pt-4 sm:gap-3">
                 {series.bars.map((bar, idx) => (
                   <div
                     key={`${series.id}-${bar.label}`}
-                    className="flex h-full flex-col items-center justify-end gap-2"
+                    className="flex h-full min-w-0 flex-col items-center justify-end gap-2"
                   >
-                    <div className="relative flex h-full w-full items-end justify-center gap-1">
+                    <div className="relative flex h-full w-full items-end justify-center gap-0.5 sm:gap-1">
                       <motion.div
                         initial={shouldReduceMotion ? false : { height: 0 }}
                         animate={{ height: `${bar.value}%` }}
                         transition={{ duration: 0.35, delay: idx * 0.03 }}
-                        className="w-3.5 rounded-t bg-[#9A8CFF] sm:w-4"
+                        className="w-2.5 rounded-t bg-[#9A8CFF] sm:w-4"
                         title={`Actual: ${bar.value}%`}
                       />
                       <motion.div
                         initial={shouldReduceMotion ? false : { height: 0 }}
                         animate={{ height: `${bar.target}%` }}
                         transition={{ duration: 0.35, delay: idx * 0.03 }}
-                        className="w-2 rounded-t bg-[#76D9C7]/65"
+                        className="w-1.5 rounded-t bg-[#76D9C7]/65 sm:w-2"
                         title={`Target: ${bar.target}%`}
                       />
                     </div>
-                    <span className="font-mono text-[11px] text-[#A2A5AE] tabular-nums">
+                    <span className="font-mono text-[10px] text-[#A2A5AE] tabular-nums sm:text-[11px]">
                       {bar.label}
                     </span>
                   </div>
@@ -195,7 +195,7 @@ export const AnalyticsSection: React.FC<{ compact?: boolean }> = ({
                 </SceneCanvas>
               </Suspense>
             </div>
-            <div className="flex items-center justify-between border-t border-white/10 px-5 py-3 text-[11.5px] text-[#A2A5AE]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-4 py-3 text-[11.5px] text-[#A2A5AE] sm:px-5">
               <span>3D Volumetric Model · {series.label}</span>
               <span>Illustrative Data</span>
             </div>

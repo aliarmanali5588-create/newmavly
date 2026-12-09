@@ -250,7 +250,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   };
 
   return (
-    <div className="flex h-[100dvh] w-full overflow-hidden bg-[#FAFAF8] text-[#181C19]">
+    <div className="flex h-[100dvh] w-full overflow-hidden bg-[var(--color-background)] text-[var(--color-text-primary)]">
       <AdminSidebar
         activeRoute={activeRoute}
         isCollapsed={isSidebarCollapsed}

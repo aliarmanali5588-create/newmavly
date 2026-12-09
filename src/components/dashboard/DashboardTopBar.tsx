@@ -57,15 +57,15 @@ export const DashboardTopBar: React.FC<DashboardTopBarProps> = ({
   const isSettingsRoute = activeRoute.startsWith('/dashboard/settings/');
 
   return (
-    <header className="sticky top-0 z-20 w-full border-b border-[rgba(24,28,25,0.10)] bg-[#FFFFFF]/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-[64px] max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-8">
+    <header className="sticky top-0 z-20 w-full border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-[64px] max-w-[1200px] items-center justify-between gap-2 px-3.5 sm:gap-4 sm:px-8">
         {/* Left: Mobile Menu Trigger + Breadcrumb */}
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="Open dashboard navigation"
-            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] text-[#181C19] transition-colors duration-150 hover:border-[#576A5A]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] md:hidden"
+            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] transition-colors duration-150 hover:border-[var(--color-accent)]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] md:hidden"
           >
             <Menu className="h-4 w-4" strokeWidth={1.85} />
           </button>
@@ -77,19 +77,19 @@ export const DashboardTopBar: React.FC<DashboardTopBarProps> = ({
             <button
               type="button"
               onClick={() => onNavigateDashboard('/dashboard')}
-              className="cursor-pointer rounded text-[#778078] transition-colors duration-150 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] whitespace-nowrap"
+              className="hidden cursor-pointer rounded text-[var(--color-text-muted)] transition-colors duration-150 hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] whitespace-nowrap sm:inline-flex"
             >
               Dashboard
             </button>
             {isSettingsRoute && (
               <>
-                <span aria-hidden="true" className="text-[#778078]/60">
+                <span aria-hidden="true" className="hidden text-[var(--color-text-muted)]/60 sm:inline">
                   /
                 </span>
                 <button
                   type="button"
                   onClick={() => onNavigateDashboard('/dashboard/settings/account')}
-                  className="cursor-pointer rounded text-[#778078] transition-colors duration-150 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] whitespace-nowrap"
+                  className="hidden cursor-pointer rounded text-[var(--color-text-muted)] transition-colors duration-150 hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] whitespace-nowrap sm:inline-flex"
                 >
                   Settings
                 </button>
@@ -97,22 +97,22 @@ export const DashboardTopBar: React.FC<DashboardTopBarProps> = ({
             )}
             {isTemplatesPreview && (
               <>
-                <span aria-hidden="true" className="text-[#778078]/60">
+                <span aria-hidden="true" className="hidden text-[var(--color-text-muted)]/60 sm:inline">
                   /
                 </span>
                 <button
                   type="button"
                   onClick={() => onNavigateDashboard('/dashboard/templates')}
-                  className="cursor-pointer rounded text-[#778078] transition-colors duration-150 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] whitespace-nowrap"
+                  className="hidden cursor-pointer rounded text-[var(--color-text-muted)] transition-colors duration-150 hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] whitespace-nowrap sm:inline-flex"
                 >
                   Templates
                 </button>
               </>
             )}
-            <span aria-hidden="true" className="text-[#778078]/60">
+            <span aria-hidden="true" className="hidden text-[var(--color-text-muted)]/60 sm:inline">
               /
             </span>
-            <span className="truncate font-medium text-[#181C19]">
+            <span className="truncate font-medium text-[var(--color-text-primary)]">
               {pageTitle}
             </span>
           </nav>
@@ -123,7 +123,7 @@ export const DashboardTopBar: React.FC<DashboardTopBarProps> = ({
           <button
             type="button"
             onClick={() => onNavigateExternalRoute('/')}
-            className="hidden cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-[#778078] transition-colors duration-150 hover:bg-[#DEE5DD]/35 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] sm:inline-flex whitespace-nowrap"
+            className="hidden cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-[var(--color-text-muted)] transition-colors duration-150 hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] sm:inline-flex whitespace-nowrap"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.8} />
             <span>Landing page</span>
@@ -136,7 +136,9 @@ export const DashboardTopBar: React.FC<DashboardTopBarProps> = ({
               onClick={() => onNavigateDashboard('/dashboard')}
             >
               <Plus className="h-3.5 w-3.5" strokeWidth={2} />
-              <span>New Website</span>
+              <span>
+                New<span className="hidden min-[380px]:inline"> Website</span>
+              </span>
             </MavlyButton>
           )}
 
@@ -145,13 +147,13 @@ export const DashboardTopBar: React.FC<DashboardTopBarProps> = ({
               src={userProfile.avatarDataUrl}
               alt={userProfile.name}
               title={`${userProfile.name} (${userProfile.roleLabel})`}
-              className="h-8 w-8 rounded-full border border-[rgba(24,28,25,0.10)] object-cover md:hidden"
+              className="h-8 w-8 rounded-full border border-[var(--color-border)] object-cover md:hidden"
             />
           ) : (
             <span
               aria-label={userProfile.name}
               title={`${userProfile.name} (${userProfile.roleLabel})`}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-[rgba(24,28,25,0.10)] bg-[#DEE5DD]/70 text-[11.5px] font-semibold text-[#181C19] md:hidden"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-accent-tint)] text-[11.5px] font-semibold text-[var(--color-text-primary)] md:hidden"
             >
               {userProfile.initials}
             </span>
@@ -161,14 +163,14 @@ export const DashboardTopBar: React.FC<DashboardTopBarProps> = ({
 
       {/* Restrained Phase-1 Informational Banner (for deferred profile actions) */}
       {phaseNotice && (
-        <div className="border-t border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] px-5 py-2.5 sm:px-8">
-          <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 text-[12.5px] text-[#424A43]">
+        <div className="border-t border-[var(--color-divider)] bg-[var(--color-background)] px-3.5 py-2.5 sm:px-8">
+          <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 text-[12.5px] text-[var(--color-text-secondary)]">
             <span>{phaseNotice}</span>
             <button
               type="button"
               onClick={onDismissPhaseNotice}
               aria-label="Dismiss notice"
-              className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-[#778078] transition-colors hover:bg-[#DEE5DD]/50 hover:text-[#181C19] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+              className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
             >
               <X className="h-3.5 w-3.5" />
             </button>

@@ -89,18 +89,18 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
   return (
     <section
       aria-labelledby="revenue-analytics-heading"
-      className="rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-5 sm:p-6"
+      className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6"
     >
       {/* Header + Separate Currency Switcher */}
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[rgba(24,28,25,0.08)] pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--color-divider)] pb-4">
         <div>
           <h2
             id="revenue-analytics-heading"
-            className="text-[16px] font-semibold tracking-[-0.015em] text-[#181C19]"
+            className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--color-text-primary)]"
           >
             Revenue Analytics
           </h2>
-          <p className="mt-0.5 text-[12.5px] text-[#778078]">
+          <p className="mt-0.5 text-[12.5px] text-[var(--color-text-muted)]">
             {periodLabel} · USD and INR reported separately without FX estimation
             (Demo data)
           </p>
@@ -109,7 +109,7 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
         <div
           role="group"
           aria-label="Chart currency view"
-          className="inline-flex items-center rounded-lg border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] p-0.5"
+          className="inline-flex items-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-0.5"
         >
           {(
             [
@@ -127,10 +127,10 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
                   setCurrencyFocus(curr.id);
                   setHoveredIndex(null);
                 }}
-                className={`cursor-pointer rounded-md px-3 py-1 text-[12px] font-medium whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+                className={`cursor-pointer rounded-md px-3 py-1 text-[12px] font-medium whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                   active
-                    ? 'border border-[rgba(24,28,25,0.08)] bg-[#FFFFFF] text-[#181C19]'
-                    : 'text-[#778078] hover:text-[#181C19]'
+                    ? 'border border-[var(--color-divider)] bg-[var(--color-surface-elevated)] text-[var(--color-text-primary)]'
+                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
                 }`}
               >
                 {curr.label}
@@ -141,36 +141,36 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
       </div>
 
       {/* Currency Breakdown Row: Gross, Refunds, Net + Success/Failed Count */}
-      <div className="mt-4 grid grid-cols-2 gap-3 border-b border-[rgba(24,28,25,0.08)] pb-4 sm:grid-cols-4">
+      <div className="mt-4 grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 border-b border-[var(--color-divider)] pb-4 sm:grid-cols-4">
         <div>
-          <p className="text-[11.5px] text-[#778078]">
+          <p className="text-[11.5px] text-[var(--color-text-muted)]">
             Gross Payments ({currencyFocus.toUpperCase()})
           </p>
-          <p className="mt-0.5 text-[16px] font-semibold text-[#181C19] tabular-nums">
+          <p className="mt-0.5 text-[16px] font-semibold text-[var(--color-text-primary)] tabular-nums">
             {formatAmount(activeSummary.gross)}
           </p>
         </div>
         <div>
-          <p className="text-[11.5px] text-[#778078]">
+          <p className="text-[11.5px] text-[var(--color-text-muted)]">
             Refunds ({currencyFocus.toUpperCase()})
           </p>
-          <p className="mt-0.5 text-[16px] font-semibold text-[#B45309] tabular-nums">
+          <p className="mt-0.5 text-[16px] font-semibold text-[var(--color-warning)] tabular-nums">
             −{formatAmount(activeSummary.refunds)}
           </p>
         </div>
         <div>
-          <p className="text-[11.5px] text-[#778078]">
+          <p className="text-[11.5px] text-[var(--color-text-muted)]">
             Net Revenue ({currencyFocus.toUpperCase()})
           </p>
-          <p className="mt-0.5 text-[16px] font-semibold text-[#576A5A] tabular-nums">
+          <p className="mt-0.5 text-[16px] font-semibold text-[var(--color-accent)] tabular-nums">
             {formatAmount(activeSummary.net)}
           </p>
         </div>
         <div>
-          <p className="text-[11.5px] text-[#778078]">Transaction Outcomes</p>
-          <p className="mt-0.5 text-[12.5px] font-medium text-[#181C19] tabular-nums">
+          <p className="text-[11.5px] text-[var(--color-text-muted)]">Transaction Outcomes</p>
+          <p className="mt-0.5 text-[12.5px] font-medium text-[var(--color-text-primary)] tabular-nums">
             {activeSummary.successfulTx} succeeded ·{' '}
-            <span className="text-[#778078]">
+            <span className="text-[var(--color-text-muted)]">
               {activeSummary.failedOrRefundedTx} failed/refunded
             </span>
           </p>
@@ -179,26 +179,26 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
 
       {/* Line Chart Canvas */}
       <div className="relative mt-4">
-        <div className="mb-2 flex items-center justify-between gap-2 text-[11.5px] text-[#778078]">
-          <div className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 text-[#181C19]">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[var(--color-text-muted)]">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+            <span className="inline-flex items-center gap-1.5 text-[var(--color-text-primary)]">
               <span
                 aria-hidden="true"
-                className="inline-block h-0.5 w-3.5 bg-[#576A5A]"
+                className="inline-block h-0.5 w-3.5 bg-[var(--color-accent)]"
               />
               Net Revenue
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden="true"
-                className="inline-block h-0.5 w-3.5 border-t border-dashed border-[#778078]"
+                className="inline-block h-0.5 w-3.5 border-t border-dashed border-[var(--color-text-muted)]"
               />
               Gross Payments
             </span>
           </div>
 
           {activePoint ? (
-            <span className="font-medium text-[#181C19] tabular-nums">
+            <span className="font-medium text-[var(--color-text-primary)] tabular-nums">
               {activePoint.dateLabel}: Net{' '}
               {formatAmount(
                 currencyFocus === 'usd' ? activePoint.usdNet : activePoint.inrNet
@@ -230,8 +230,8 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
           >
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#576A5A" stopOpacity="0.18" />
-                <stop offset="100%" stopColor="#576A5A" stopOpacity="0.01" />
+                <stop offset="0%" stopColor="var(--color-accent)" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="var(--color-accent)" stopOpacity="0.01" />
               </linearGradient>
             </defs>
 
@@ -243,14 +243,14 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
                   y1={tick.y}
                   x2={width - padRight}
                   y2={tick.y}
-                  stroke="rgba(24,28,25,0.08)"
+                  stroke="var(--color-divider)"
                   strokeWidth="1"
                 />
                 <text
                   x={padLeft - 10}
                   y={tick.y + 4}
                   textAnchor="end"
-                  fill="#778078"
+                  fill="var(--color-text-muted)"
                   fontSize="11"
                   style={{ fontVariantNumeric: 'tabular-nums' }}
                 >
@@ -264,14 +264,14 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
             <path
               d={grossLinePath}
               fill="none"
-              stroke="#778078"
+              stroke="var(--color-text-muted)"
               strokeWidth="1.5"
               strokeDasharray="4 4"
             />
             <path
               d={netLinePath}
               fill="none"
-              stroke="#576A5A"
+              stroke="var(--color-accent)"
               strokeWidth="2.25"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -291,7 +291,8 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
                       y1={padTop}
                       x2={cx}
                       y2={padTop + chartH}
-                      stroke="rgba(87,106,90,0.35)"
+                      stroke="var(--color-accent)"
+                      strokeOpacity="0.38"
                       strokeWidth="1"
                     />
                   )}
@@ -300,8 +301,12 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
                     cx={cx}
                     cy={cy}
                     r={isHovered ? 5 : 3.5}
-                    fill={isHovered ? '#181C19' : '#FFFFFF'}
-                    stroke="#576A5A"
+                    fill={
+                      isHovered
+                        ? 'var(--color-text-primary)'
+                        : 'var(--color-surface-elevated)'
+                    }
+                    stroke="var(--color-accent)"
                     strokeWidth="2"
                   />
 
@@ -309,7 +314,11 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
                     x={cx}
                     y={height - 8}
                     textAnchor="middle"
-                    fill={isHovered ? '#181C19' : '#778078'}
+                    fill={
+                      isHovered
+                        ? 'var(--color-text-primary)'
+                        : 'var(--color-text-muted)'
+                    }
                     fontSize="11"
                     fontWeight={isHovered ? 600 : 400}
                   >
@@ -341,31 +350,31 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
       </div>
 
       {/* Explicit Side-by-Side Currency Totals Footer (Never summed across USD + INR) */}
-      <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[rgba(24,28,25,0.08)] pt-4 sm:grid-cols-2">
-        <div className="flex items-center justify-between rounded-lg border border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] px-3.5 py-2.5">
+      <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[var(--color-divider)] pt-4 sm:grid-cols-2">
+        <div className="flex items-center justify-between rounded-lg border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-3.5 py-2.5">
           <div>
-            <p className="text-[11.5px] text-[#778078]">
+            <p className="text-[11.5px] text-[var(--color-text-muted)]">
               USD Net ({periodLabel})
             </p>
-            <p className="mt-0.5 text-[15px] font-semibold text-[#181C19] tabular-nums">
+            <p className="mt-0.5 text-[15px] font-semibold text-[var(--color-text-primary)] tabular-nums">
               {formatUsd(snapshot.usd.net)}
             </p>
           </div>
-          <span className="text-[12px] font-medium text-[#576A5A] tabular-nums">
+          <span className="text-[12px] font-medium text-[var(--color-accent)] tabular-nums">
             {snapshot.usd.deltaPercent}
           </span>
         </div>
 
-        <div className="flex items-center justify-between rounded-lg border border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] px-3.5 py-2.5">
+        <div className="flex items-center justify-between rounded-lg border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-3.5 py-2.5">
           <div>
-            <p className="text-[11.5px] text-[#778078]">
+            <p className="text-[11.5px] text-[var(--color-text-muted)]">
               INR Net ({periodLabel})
             </p>
-            <p className="mt-0.5 text-[15px] font-semibold text-[#181C19] tabular-nums">
+            <p className="mt-0.5 text-[15px] font-semibold text-[var(--color-text-primary)] tabular-nums">
               {formatInr(snapshot.inr.net)}
             </p>
           </div>
-          <span className="text-[12px] font-medium text-[#576A5A] tabular-nums">
+          <span className="text-[12px] font-medium text-[var(--color-accent)] tabular-nums">
             {snapshot.inr.deltaPercent}
           </span>
         </div>

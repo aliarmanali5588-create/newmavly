@@ -28,7 +28,7 @@ export function FileAttachment({
 
   if (display === 'image-only' && isImage && url) {
     return (
-      <div className="relative group size-14 rounded-lg border border-[rgba(24,28,25,0.15)] overflow-hidden bg-[#FAFAF8]">
+      <div className="relative group size-14 rounded-lg border border-[var(--color-border-strong)] overflow-hidden bg-[var(--color-surface-subtle)]">
         <img src={url} alt={filename} className="size-full object-cover" />
         {onRemove && (
           <button
@@ -45,19 +45,19 @@ export function FileAttachment({
   }
 
   return (
-    <div className="inline-flex items-center gap-2 rounded-lg border border-[rgba(24,28,25,0.12)] bg-[#FAFAF8] px-2.5 py-1.5 text-[12.5px] text-[#181C19]">
+    <div className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] px-2.5 py-1.5 text-[12.5px] text-[var(--color-text-primary)]">
       {isImage ? (
-        <ImageIcon className="size-4 text-[#576A5A]" />
+        <ImageIcon className="size-4 text-[var(--color-accent)]" />
       ) : (
-        <FileText className="size-4 text-[#778078]" />
+        <FileText className="size-4 text-[var(--color-text-muted)]" />
       )}
       <span className="max-w-[140px] truncate">{filename}</span>
-      {size ? <span className="text-[11px] text-[#778078]">({formatSize(size)})</span> : null}
+      {size ? <span className="text-[11px] text-[var(--color-text-muted)]">({formatSize(size)})</span> : null}
       {onRemove && (
         <button
           type="button"
           onClick={onRemove}
-          className="size-4 rounded hover:bg-black/10 flex items-center justify-center text-[#778078] hover:text-[#181C19] cursor-pointer"
+          className="size-4 rounded hover:bg-[var(--color-surface-hover)] flex items-center justify-center text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] cursor-pointer"
           aria-label="Remove attachment"
         >
           <X className="size-3" />

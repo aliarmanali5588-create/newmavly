@@ -117,10 +117,10 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
       {/* Page Header + Segmented Reporting Period Selector */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h2 className="text-[22px] font-semibold leading-[1.2] tracking-[-0.025em] text-[#181C19] sm:text-[24px]">
+          <h2 className="text-[22px] font-semibold leading-[1.2] tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[24px]">
             Revenue &amp; Growth Overview
           </h2>
-          <p className="mt-1 text-[13.5px] text-[#424A43]">
+          <p className="mt-1 text-[13.5px] text-[var(--color-text-secondary)]">
             Illustrative frontend demonstration metrics across Mavly plans,
             separated by currency.
           </p>
@@ -129,7 +129,7 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
         <div
           role="group"
           aria-label="Reporting period selector"
-          className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-1"
+          className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-1"
         >
           {REPORTING_PERIODS.map((item) => {
             const active = period === item.id;
@@ -142,10 +142,10 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
                   setPeriod(item.id);
                   setHoveredUserIdx(null);
                 }}
-                className={`relative cursor-pointer rounded-lg px-2.5 py-1.5 text-[12px] font-medium whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] sm:px-3 ${
+                className={`relative cursor-pointer rounded-lg px-2.5 py-1.5 text-[12px] font-medium whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] sm:px-3 ${
                   active
-                    ? 'bg-[#DEE5DD]/65 text-[#181C19]'
-                    : 'text-[#778078] hover:text-[#181C19]'
+                    ? 'bg-[var(--color-accent-tint)] text-[var(--color-text-primary)]'
+                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
                 }`}
               >
                 {item.label}
@@ -200,58 +200,58 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
         {/* D. User Growth Analytics */}
         <section
           aria-labelledby="user-growth-heading"
-          className="flex flex-col justify-between rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-5 sm:p-6"
+          className="flex flex-col justify-between rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-4 sm:p-6"
         >
           <div>
-            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[rgba(24,28,25,0.08)] pb-4">
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--color-divider)] pb-4">
               <div>
                 <h2
                   id="user-growth-heading"
-                  className="text-[16px] font-semibold tracking-[-0.015em] text-[#181C19]"
+                  className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--color-text-primary)]"
                 >
                   User Growth Analytics
                 </h2>
-                <p className="mt-0.5 text-[12.5px] text-[#778078]">
+                <p className="mt-0.5 text-[12.5px] text-[var(--color-text-muted)]">
                   {activePeriodMeta.label} registrations vs previous period
                   (Demo)
                 </p>
               </div>
-              <span className="text-[12.5px] font-medium text-[#576A5A] tabular-nums">
+              <span className="text-[12.5px] font-medium text-[var(--color-accent)] tabular-nums">
                 {snapshot.newUsersDelta}
               </span>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-3 border-b border-[rgba(24,28,25,0.08)] pb-4">
+            <div className="mt-4 grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 border-b border-[var(--color-divider)] pb-4">
               <div>
-                <p className="text-[11.5px] text-[#778078]">
+                <p className="text-[11.5px] text-[var(--color-text-muted)]">
                   New in {activePeriodMeta.shortLabel}
                 </p>
-                <p className="mt-0.5 text-[18px] font-semibold text-[#181C19] tabular-nums">
+                <p className="mt-0.5 text-[18px] font-semibold text-[var(--color-text-primary)] tabular-nums">
                   {snapshot.newUsers.toLocaleString('en-US')}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] text-[#778078]">Lifetime Total</p>
-                <p className="mt-0.5 text-[18px] font-semibold text-[#181C19] tabular-nums">
+                <p className="text-[11.5px] text-[var(--color-text-muted)]">Lifetime Total</p>
+                <p className="mt-0.5 text-[18px] font-semibold text-[var(--color-text-primary)] tabular-nums">
                   {totalLifetimeUsers.toLocaleString('en-US')}
                 </p>
               </div>
             </div>
 
             <div className="mt-4">
-              <div className="mb-2 flex items-center justify-between text-[11.5px] text-[#778078]">
-                <div className="flex items-center gap-3.5">
-                  <span className="inline-flex items-center gap-1.5 text-[#181C19]">
-                    <span className="inline-block h-0.5 w-3.5 bg-[#576A5A]" />
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[var(--color-text-muted)]">
+                <div className="flex flex-wrap items-center gap-3.5">
+                  <span className="inline-flex items-center gap-1.5 text-[var(--color-text-primary)]">
+                    <span className="inline-block h-0.5 w-3.5 bg-[var(--color-accent)]" />
                     Current period
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="inline-block h-0.5 w-3.5 border-t border-dashed border-[#778078]" />
+                    <span className="inline-block h-0.5 w-3.5 border-t border-dashed border-[var(--color-text-muted)]" />
                     Previous
                   </span>
                 </div>
                 {activeUgPoint && (
-                  <span className="font-medium text-[#181C19] tabular-nums">
+                  <span className="font-medium text-[var(--color-text-primary)] tabular-nums">
                     {activeUgPoint.dateLabel}: +{activeUgPoint.newUsers} (prev{' '}
                     {activeUgPoint.prevPeriodUsers})
                   </span>
@@ -280,14 +280,14 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
                           y1={y}
                           x2={ugW - padR}
                           y2={y}
-                          stroke="rgba(24,28,25,0.08)"
+                          stroke="var(--color-divider)"
                           strokeWidth="1"
                         />
                         <text
                           x={padL - 8}
                           y={y + 4}
                           textAnchor="end"
-                          fill="#778078"
+                          fill="var(--color-text-muted)"
                           fontSize="11"
                           style={{ fontVariantNumeric: 'tabular-nums' }}
                         >
@@ -300,14 +300,14 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
                   <path
                     d={prevGrowthPath}
                     fill="none"
-                    stroke="#778078"
+                    stroke="var(--color-text-muted)"
                     strokeWidth="1.5"
                     strokeDasharray="4 4"
                   />
                   <path
                     d={currentGrowthPath}
                     fill="none"
-                    stroke="#576A5A"
+                    stroke="var(--color-accent)"
                     strokeWidth="2.25"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -323,15 +323,15 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
                           cx={cx}
                           cy={cy}
                           r={hovered ? 4.5 : 3}
-                          fill={hovered ? '#181C19' : '#FFFFFF'}
-                          stroke="#576A5A"
+                          fill={hovered ? 'var(--color-text-primary)' : 'var(--color-surface-elevated)'}
+                          stroke="var(--color-accent)"
                           strokeWidth="2"
                         />
                         <text
                           x={cx}
                           y={ugH - 8}
                           textAnchor="middle"
-                          fill={hovered ? '#181C19' : '#778078'}
+                          fill={hovered ? 'var(--color-text-primary)' : 'var(--color-text-muted)'}
                           fontSize="10.5"
                         >
                           {pt.dateLabel}
@@ -362,23 +362,23 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
       {/* E. Compact Plan Distribution (Visually Subordinate, Synced with Mavly Plans) */}
       <section
         aria-labelledby="plan-distribution-heading"
-        className="rounded-xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-5 sm:p-6"
+        className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-4 sm:p-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(24,28,25,0.08)] pb-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-divider)] pb-3.5">
           <div>
             <h2
               id="plan-distribution-heading"
-              className="text-[15px] font-semibold tracking-[-0.015em] text-[#181C19]"
+              className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--color-text-primary)]"
             >
               Plan Distribution
             </h2>
-            <p className="mt-0.5 text-[12px] text-[#778078]">
+            <p className="mt-0.5 text-[12px] text-[var(--color-text-muted)]">
               Lifetime account mix across official Mavly pricing tiers (Sample
               dataset)
             </p>
           </div>
-          <div className="flex items-center gap-1.5 text-[12px] text-[#778078]">
-            <CreditCard className="h-3.5 w-3.5 text-[#576A5A]" />
+          <div className="flex items-center gap-1.5 text-[12px] text-[var(--color-text-muted)]">
+            <CreditCard className="h-3.5 w-3.5 text-[var(--color-accent)]" />
             <span className="tabular-nums">
               {planDistribution.totalShown.toLocaleString('en-US')} total sample
               accounts
@@ -391,29 +391,29 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
             ({ plan, count, percent, localSampleMatches }) => (
               <div
                 key={plan.id}
-                className="rounded-lg border border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] p-3.5"
+                className="rounded-lg border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] p-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-semibold text-[#181C19]">
+                  <span className="text-[13px] font-semibold text-[var(--color-text-primary)]">
                     {plan.name}
                   </span>
-                  <span className="text-[11.5px] font-medium text-[#576A5A] tabular-nums">
+                  <span className="text-[11.5px] font-medium text-[var(--color-accent)] tabular-nums">
                     {percent}%
                   </span>
                 </div>
 
-                <p className="mt-1.5 text-[18px] font-semibold text-[#181C19] tabular-nums">
+                <p className="mt-1.5 text-[18px] font-semibold text-[var(--color-text-primary)] tabular-nums">
                   {count.toLocaleString('en-US')}
                 </p>
 
-                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[rgba(24,28,25,0.08)]">
+                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-divider)]">
                   <div
-                    className="h-full rounded-full bg-[#576A5A]"
+                    className="h-full rounded-full bg-[var(--color-accent)]"
                     style={{ width: `${Math.max(percent, 4)}%` }}
                   />
                 </div>
 
-                <p className="mt-2 text-[11px] text-[#778078] tabular-nums">
+                <p className="mt-2 text-[11px] text-[var(--color-text-muted)] tabular-nums">
                   {plan.monthlyUsdLabel} · {localSampleMatches} in directory sample
                 </p>
               </div>

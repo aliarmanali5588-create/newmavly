@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { useTheme } from '../context/ThemeContext';
 
 export type MavlyButtonVariant = 'primary' | 'secondary' | 'subtle';
 export type MavlyButtonSize = 'sm' | 'md' | 'lg';
@@ -35,7 +36,9 @@ export const MavlyButton: React.FC<MavlyButtonProps> = ({
   ...rest
 }) => {
   const shouldReduceMotion = useReducedMotion();
+  const { theme } = useTheme();
   const [clickPulseId, setClickPulseId] = useState(0);
+  const isDark = theme === 'dark';
 
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (disabled) return;
@@ -54,7 +57,7 @@ export const MavlyButton: React.FC<MavlyButtonProps> = ({
       <button
         type={type}
         disabled
-        className={`${baseLayout} cursor-not-allowed border border-[rgba(24,28,25,0.08)] bg-[#FAFAF8] text-[#778078] opacity-65 ${className}`}
+        className={`${baseLayout} cursor-not-allowed border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] text-[var(--color-text-muted)] opacity-65 ${className}`}
         {...rest}
       >
         <span className="relative z-10 inline-flex items-center justify-center gap-2.5">
@@ -66,43 +69,79 @@ export const MavlyButton: React.FC<MavlyButtonProps> = ({
 
   const staticClasses =
     variant === 'primary'
-      ? 'border border-[#576A5A] bg-[#576A5A] text-[#FFFFFF] focus-visible:ring-2 focus-visible:ring-[#576A5A]/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAFAF8]'
+      ? 'border border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-accent-contrast)] focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-background)]'
       : variant === 'secondary'
-      ? 'border border-[rgba(24,28,25,0.12)] bg-[#FFFFFF] text-[#181C19] focus-visible:border-[#576A5A] focus-visible:ring-2 focus-visible:ring-[#576A5A]/20'
-      : 'border border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] text-[#424A43] focus-visible:border-[#576A5A] focus-visible:ring-2 focus-visible:ring-[#576A5A]/20';
+      ? 'border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text-primary)] focus-visible:border-[var(--color-accent)] focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/25'
+      : 'border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-secondary)] focus-visible:border-[var(--color-accent)] focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/25';
 
-  const hoverAnimation =
-    variant === 'primary'
+  const hoverAnimation = isDark
+    ? variant === 'primary'
       ? {
-          backgroundColor: '#4D5F50',
-          borderColor: '#4D5F50',
-          boxShadow: '0 0 16px rgba(87, 106, 90, 0.22)',
+          backgroundColor: '#ACBFAD',
+          borderColor: '#ACBFAD',
+          boxShadow: '0 0 18px rgba(154, 175, 155, 0.24)',
         }
       : variant === 'secondary'
       ? {
-          backgroundColor: '#FCFCFA',
-          borderColor: '#576A5A',
-          color: '#576A5A',
-          boxShadow: '0 0 14px rgba(87, 106, 90, 0.12)',
+          backgroundColor: '#2B352D',
+          borderColor: '#9AAF9B',
+          color: '#FAFAF8',
+          boxShadow: '0 0 14px rgba(154, 175, 155, 0.14)',
         }
       : {
-          backgroundColor: '#F3F5F2',
-          borderColor: 'rgba(87, 106, 90, 0.5)',
-          color: '#181C19',
-          boxShadow: '0 0 12px rgba(87, 106, 90, 0.10)',
-        };
+          backgroundColor: '#2B352D',
+          borderColor: 'rgba(154, 175, 155, 0.5)',
+          color: '#FAFAF8',
+          boxShadow: '0 0 12px rgba(154, 175, 155, 0.12)',
+        }
+    : variant === 'primary'
+    ? {
+        backgroundColor: '#4D5F50',
+        borderColor: '#4D5F50',
+        boxShadow: '0 0 16px rgba(87, 106, 90, 0.22)',
+      }
+    : variant === 'secondary'
+    ? {
+        backgroundColor: '#FCFCFA',
+        borderColor: '#576A5A',
+        color: '#576A5A',
+        boxShadow: '0 0 14px rgba(87, 106, 90, 0.12)',
+      }
+    : {
+        backgroundColor: '#F3F5F2',
+        borderColor: 'rgba(87, 106, 90, 0.5)',
+        color: '#181C19',
+        boxShadow: '0 0 12px rgba(87, 106, 90, 0.10)',
+      };
 
-  const tapAnimation =
-    variant === 'primary'
+  const tapAnimation = isDark
+    ? variant === 'primary'
       ? {
-          backgroundColor: '#455648',
-          boxShadow: '0 0 20px rgba(87, 106, 90, 0.30)',
+          backgroundColor: '#8BA28C',
+          boxShadow: '0 0 22px rgba(154, 175, 155, 0.30)',
         }
       : {
-          backgroundColor: '#F4F6F3',
-          borderColor: '#576A5A',
-          boxShadow: '0 0 18px rgba(87, 106, 90, 0.20)',
-        };
+          backgroundColor: '#222923',
+          borderColor: '#9AAF9B',
+          boxShadow: '0 0 18px rgba(154, 175, 155, 0.20)',
+        }
+    : variant === 'primary'
+    ? {
+        backgroundColor: '#455648',
+        boxShadow: '0 0 20px rgba(87, 106, 90, 0.30)',
+      }
+    : {
+        backgroundColor: '#F4F6F3',
+        borderColor: '#576A5A',
+        boxShadow: '0 0 18px rgba(87, 106, 90, 0.20)',
+      };
+
+  const pulseInitialGlow = isDark
+    ? '0 0 14px 3px rgba(154, 175, 155, 0.36)'
+    : '0 0 14px 3px rgba(87, 106, 90, 0.36)';
+  const pulseEndGlow = isDark
+    ? '0 0 22px 6px rgba(154, 175, 155, 0)'
+    : '0 0 22px 6px rgba(87, 106, 90, 0)';
 
   return (
     <motion.button
@@ -121,11 +160,11 @@ export const MavlyButton: React.FC<MavlyButtonProps> = ({
           aria-hidden="true"
           initial={{
             opacity: 0.72,
-            boxShadow: '0 0 14px 3px rgba(87, 106, 90, 0.36)',
+            boxShadow: pulseInitialGlow,
           }}
           animate={{
             opacity: 0,
-            boxShadow: '0 0 22px 6px rgba(87, 106, 90, 0)',
+            boxShadow: pulseEndGlow,
           }}
           transition={{ duration: 0.48, ease: easeMinimal }}
           className="pointer-events-none absolute -inset-[2px] z-0 rounded-[inherit] blur-[4px]"

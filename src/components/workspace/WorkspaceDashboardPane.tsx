@@ -57,19 +57,19 @@ export const WorkspaceDashboardPane: React.FC<WorkspaceDashboardPaneProps> = ({
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-[#FAFAF8] md:flex-row">
+    <div className="flex min-h-0 flex-1 flex-col bg-[var(--color-background)] md:flex-row">
       {/* Project Dashboard Internal Navigation Column — Exact 6 items */}
       <aside
         aria-label="Project dashboard sections"
-        className="shrink-0 border-b border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-3 md:w-[228px] md:border-b-0 md:border-r md:p-4"
+        className="shrink-0 border-b border-[var(--color-border)] bg-[var(--color-surface)] p-2.5 sm:p-3 md:w-[228px] md:border-b-0 md:border-r md:p-4"
       >
-        <p className="hidden px-2.5 pb-2.5 text-[11px] font-medium uppercase tracking-[0.06em] text-[#778078] md:block">
+        <p className="hidden px-2.5 pb-2.5 text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--color-text-muted)] md:block">
           Project Dashboard
         </p>
 
-        <div className="hidden border-t border-[rgba(24,28,25,0.08)] md:mb-2.5 md:block" />
+        <div className="hidden border-t border-[var(--color-divider)] md:mb-2.5 md:block" />
 
-        <nav className="flex gap-1.5 overflow-x-auto md:flex-col md:overflow-visible">
+        <nav className="flex gap-1.5 overflow-x-auto overscroll-x-contain pb-0.5 md:flex-col md:overflow-visible md:pb-0">
           {DASHBOARD_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -80,10 +80,10 @@ export const WorkspaceDashboardPane: React.FC<WorkspaceDashboardPaneProps> = ({
                 type="button"
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => onSelectTab(item.id)}
-                className={`relative flex h-9 shrink-0 cursor-pointer items-center gap-2.5 rounded-xl px-3 text-left text-[13.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A] ${
+                className={`relative flex h-9 shrink-0 cursor-pointer items-center gap-2.5 rounded-xl px-3 text-left text-[13.5px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
                   isActive
-                    ? 'text-[#181C19]'
-                    : 'text-[#778078] hover:text-[#181C19]'
+                    ? 'text-[var(--color-text-primary)]'
+                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
                 }`}
               >
                 {isActive && (
@@ -95,12 +95,12 @@ export const WorkspaceDashboardPane: React.FC<WorkspaceDashboardPaneProps> = ({
                         : { duration: 0.24, ease: easeSlide }
                     }
                     aria-hidden="true"
-                    className="absolute inset-0 z-0 rounded-xl border border-[#576A5A]/25 bg-[#DEE5DD]/55"
+                    className="absolute inset-0 z-0 rounded-xl border border-[var(--color-accent)]/25 bg-[var(--color-accent-tint)]"
                   />
                 )}
                 <Icon
                   className={`relative z-10 h-4 w-4 shrink-0 transition-colors duration-150 ${
-                    isActive ? 'text-[#576A5A]' : 'text-[#778078]'
+                    isActive ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]'
                   }`}
                   strokeWidth={1.85}
                 />
@@ -114,7 +114,7 @@ export const WorkspaceDashboardPane: React.FC<WorkspaceDashboardPaneProps> = ({
       </aside>
 
       {/* Scrollable Dashboard Content Area */}
-      <div className="flex-1 overflow-y-auto overscroll-y-contain p-5 sm:p-8">
+      <div className="min-w-0 flex-1 overflow-y-auto overscroll-y-contain p-4 sm:p-8">
         <motion.div
           key={activeTab}
           initial={shouldReduceMotion ? false : { opacity: 0 }}

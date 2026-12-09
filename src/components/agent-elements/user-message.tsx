@@ -24,7 +24,7 @@ export const UserMessage: React.FC<UserMessageProps> = ({
           return (
             <div
               key={`user-text-${idx}`}
-              className="max-w-[85%] rounded-2xl bg-[#DEE5DD]/70 border border-[rgba(24,28,25,0.08)] px-4 py-2.5 text-[14.5px] leading-relaxed text-[#181C19]"
+              className="max-w-[85%] rounded-2xl bg-[var(--color-accent-tint)] border border-[var(--color-divider)] px-4 py-2.5 text-[14.5px] leading-relaxed text-[var(--color-text-primary)]"
             >
               <Markdown content={part.text} className="leading-relaxed [&_p]:leading-relaxed" />
             </div>

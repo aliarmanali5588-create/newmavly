@@ -31,10 +31,10 @@ export const AdminUsersPage: React.FC<AdminUsersPageProps> = ({
     <div className="space-y-6">
       {/* Page Introduction */}
       <div>
-        <h2 className="text-[22px] font-semibold leading-[1.2] tracking-[-0.025em] text-[#181C19] sm:text-[24px]">
+        <h2 className="text-[22px] font-semibold leading-[1.2] tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[24px]">
           Users
         </h2>
-        <p className="mt-1 text-[13.5px] text-[#424A43]">
+        <p className="mt-1 text-[13.5px] text-[var(--color-text-secondary)]">
           Manage Mavly accounts, subscriptions and account status.
         </p>
       </div>

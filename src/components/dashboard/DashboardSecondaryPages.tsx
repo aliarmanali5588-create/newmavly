@@ -18,7 +18,7 @@ export const DashboardPricingPage: React.FC<DashboardPricingPageProps> = ({
   onNavigateToLogin,
 }) => {
   return (
-    <div className="relative flex-1 w-full overflow-hidden bg-[#FAFAF8]">
+    <div className="relative flex-1 w-full overflow-hidden bg-[var(--color-background)]">
       {/* Exact Homepage Hero Banner Background Treatment */}
       <div
         aria-hidden="true"
@@ -28,14 +28,17 @@ export const DashboardPricingPage: React.FC<DashboardPricingPageProps> = ({
           src={homeBannerUrl}
           alt=""
           decoding="async"
-          className="h-full w-full scale-[1.01] object-cover object-center blur-[0.5px]"
+          className="mavly-banner-img h-full w-full scale-[1.01] object-cover object-center blur-[0.5px]"
         />
-        <div className="absolute inset-0 bg-[#FAFAF8]/70" />
+        <div
+          className="absolute inset-0"
+          style={{ background: 'var(--color-banner-overlay)' }}
+        />
         <div
           className="absolute inset-x-0 bottom-0 h-28"
           style={{
             background:
-              'linear-gradient(to bottom, rgba(250, 250, 248, 0) 0%, #FAFAF8 100%)',
+              'linear-gradient(to bottom, transparent 0%, var(--color-background) 100%)',
           }}
         />
       </div>
@@ -90,13 +93,13 @@ export const DashboardDocsPage: React.FC<{ onNavigateHome: () => void }> = ({
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <div className="mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10">
-      <div className="flex flex-col justify-between gap-4 border-b border-[rgba(24,28,25,0.08)] pb-6 sm:flex-row sm:items-end">
+    <div className="mx-auto w-full max-w-[1120px] px-4 pb-14 pt-6 sm:px-8 sm:pb-16 sm:pt-10">
+      <div className="flex flex-col justify-between gap-4 border-b border-[var(--color-divider)] pb-6 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-[24px] font-semibold leading-[1.15] tracking-[-0.025em] text-[#181C19] sm:text-[28px]">
+          <h1 className="text-[24px] font-semibold leading-[1.15] tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[28px]">
             Documentation
           </h1>
-          <p className="mt-1.5 text-[14.5px] text-[#424A43]">
+          <p className="mt-1.5 text-[14.5px] text-[var(--color-text-secondary)]">
             Core concepts and workflow guides for Mavly Phase 1.
           </p>
         </div>
@@ -116,19 +119,19 @@ export const DashboardDocsPage: React.FC<{ onNavigateHome: () => void }> = ({
         {DOC_TOPICS.map((topic) => (
           <article
             key={topic.title}
-            className="rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-6 transition-colors duration-200 hover:border-[#576A5A]/45"
+            className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-colors duration-200 hover:border-[var(--color-accent)]/45 sm:p-6"
           >
-            <div className="flex items-center gap-2 text-[12px] font-medium text-[#576A5A]">
+            <div className="flex items-center gap-2 text-[12px] font-medium text-[var(--color-accent)]">
               <Layers className="h-3.5 w-3.5" strokeWidth={1.8} />
               <span>Guide</span>
             </div>
-            <h2 className="mt-2 text-[17px] font-semibold tracking-[-0.015em] text-[#181C19]">
+            <h2 className="mt-2 text-[17px] font-semibold tracking-[-0.015em] text-[var(--color-text-primary)]">
               {topic.title}
             </h2>
-            <p className="mt-2 text-[14px] leading-[1.6] text-[#424A43]">
+            <p className="mt-2 text-[14px] leading-[1.6] text-[var(--color-text-secondary)]">
               {topic.summary}
             </p>
-            <p className="mt-3 border-t border-[rgba(24,28,25,0.08)] pt-3 text-[13px] leading-[1.55] text-[#778078]">
+            <p className="mt-3 border-t border-[var(--color-divider)] pt-3 text-[13px] leading-[1.55] text-[var(--color-text-muted)]">
               {topic.detail}
             </p>
           </article>
@@ -169,12 +172,12 @@ export const DashboardCommunityPage: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <div className="mx-auto w-full max-w-[1120px] px-5 pb-16 pt-8 sm:px-8 sm:pt-10">
-      <div className="border-b border-[rgba(24,28,25,0.08)] pb-6">
-        <h1 className="text-[24px] font-semibold leading-[1.15] tracking-[-0.025em] text-[#181C19] sm:text-[28px]">
+    <div className="mx-auto w-full max-w-[1120px] px-4 pb-14 pt-6 sm:px-8 sm:pb-16 sm:pt-10">
+      <div className="border-b border-[var(--color-divider)] pb-6">
+        <h1 className="text-[24px] font-semibold leading-[1.15] tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[28px]">
           Community
         </h1>
-        <p className="mt-1.5 text-[14.5px] text-[#424A43]">
+        <p className="mt-1.5 text-[14.5px] text-[var(--color-text-secondary)]">
           Official Mavly channels for product updates and builder conversations.
         </p>
       </div>
@@ -191,25 +194,25 @@ export const DashboardCommunityPage: React.FC = () => {
             href={channel.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex flex-col justify-between rounded-2xl border border-[rgba(24,28,25,0.10)] bg-[#FFFFFF] p-6 transition-colors duration-200 hover:border-[#576A5A]/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#576A5A]"
+            className="group flex flex-col justify-between rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-colors duration-200 hover:border-[var(--color-accent)]/55 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] sm:p-6"
           >
             <div>
               <div className="flex items-center justify-between">
-                <Users className="h-4 w-4 text-[#576A5A]" strokeWidth={1.8} />
+                <Users className="h-4 w-4 text-[var(--color-accent)]" strokeWidth={1.8} />
                 <ArrowUpRight
-                  className="h-4 w-4 text-[#778078] transition-colors group-hover:text-[#576A5A]"
+                  className="h-4 w-4 text-[var(--color-text-muted)] transition-colors group-hover:text-[var(--color-accent)]"
                   strokeWidth={1.8}
                 />
               </div>
-              <h2 className="mt-4 text-[16.5px] font-semibold text-[#181C19]">
+              <h2 className="mt-4 text-[16.5px] font-semibold text-[var(--color-text-primary)]">
                 {channel.name}
               </h2>
-              <p className="mt-2 text-[13.5px] leading-[1.6] text-[#424A43]">
+              <p className="mt-2 text-[13.5px] leading-[1.6] text-[var(--color-text-secondary)]">
                 {channel.description}
               </p>
             </div>
 
-            <p className="mt-5 border-t border-[rgba(24,28,25,0.08)] pt-3 text-[12px] font-medium text-[#576A5A]">
+            <p className="mt-5 border-t border-[var(--color-divider)] pt-3 text-[12px] font-medium text-[var(--color-accent)]">
               {channel.handle}
             </p>
           </a>

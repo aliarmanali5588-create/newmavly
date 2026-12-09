@@ -144,7 +144,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   }
 
   return (
-    <div className="flex min-h-screen w-full bg-[#FAFAF8] text-[#181C19]">
+    <div className="flex min-h-[100dvh] w-full bg-[var(--color-background)] text-[var(--color-text-primary)]">
       <DashboardSidebar
         activeRoute={activeRoute}
         userProfile={userProfile}

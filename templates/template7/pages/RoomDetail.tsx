@@ -110,7 +110,7 @@ export const RoomDetail: React.FC<RoomDetailProps> = ({
             </figcaption>
           </figure>
 
-          <div className="mt-4 grid grid-cols-3 gap-3 sm:max-w-lg">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 min-[380px]:grid-cols-3 sm:max-w-lg sm:gap-3">
             {room.gallery.map((photo, idx) => {
               const selected = idx === activePhotoIndex;
               return (

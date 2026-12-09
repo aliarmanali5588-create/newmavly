@@ -81,13 +81,13 @@ export function QuestionPrompt({
   };
 
   return (
-    <div className="p-4 space-y-3.5 bg-[#FFFFFF]">
+    <div className="p-4 space-y-3.5 bg-[var(--color-surface-elevated)]">
       <div>
-        <h4 className="text-[14.5px] font-semibold text-[#181C19]">
+        <h4 className="text-[14.5px] font-semibold text-[var(--color-text-primary)]">
           {currentQ.title}
         </h4>
         {currentQ.description && (
-          <p className="mt-1 text-[13px] text-[#778078] leading-relaxed">
+          <p className="mt-1 text-[13px] text-[var(--color-text-muted)] leading-relaxed">
             {currentQ.description}
           </p>
         )}
@@ -104,8 +104,8 @@ export function QuestionPrompt({
                 onClick={() => handleToggleOption(opt.id)}
                 className={`w-full text-left flex items-start gap-3 rounded-xl border p-3 transition-colors duration-150 cursor-pointer ${
                   isSelected
-                    ? 'border-[#576A5A] bg-[#DEE5DD]/25 text-[#181C19]'
-                    : 'border-[rgba(24,28,25,0.10)] bg-[#FAFAF8] hover:border-[#576A5A]/50 text-[#424A43]'
+                    ? 'border-[var(--color-accent)] bg-[var(--color-accent-tint-soft)] text-[var(--color-text-primary)]'
+                    : 'border-[var(--color-border)] bg-[var(--color-surface-subtle)] hover:border-[var(--color-accent)]/50 text-[var(--color-text-secondary)]'
                 }`}
               >
                 <div
@@ -113,18 +113,18 @@ export function QuestionPrompt({
                     isMulti ? 'rounded-[4px]' : 'rounded-full'
                   } ${
                     isSelected
-                      ? 'border-[#576A5A] bg-[#576A5A] text-white'
-                      : 'border-[rgba(24,28,25,0.2)] bg-white'
+                      ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-[var(--color-accent-contrast)]'
+                      : 'border-[var(--color-border-strong)] bg-[var(--color-surface-elevated)]'
                   }`}
                 >
                   {isSelected && <Check className="size-3" strokeWidth={2.5} />}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="text-[13.5px] font-medium text-[#181C19]">
+                  <div className="text-[13.5px] font-medium text-[var(--color-text-primary)]">
                     {opt.label}
                   </div>
                   {opt.description && (
-                    <div className="text-[12px] text-[#778078] mt-0.5">
+                    <div className="text-[12px] text-[var(--color-text-muted)] mt-0.5">
                       {opt.description}
                     </div>
                   )}
@@ -140,7 +140,7 @@ export function QuestionPrompt({
           <button
             type="button"
             onClick={handleSkip}
-            className="cursor-pointer text-[12.5px] text-[#778078] hover:text-[#181C19] px-2 py-1"
+            className="cursor-pointer text-[12.5px] text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] px-2 py-1"
           >
             {skipLabel}
           </button>
@@ -150,7 +150,7 @@ export function QuestionPrompt({
         <button
           type="button"
           onClick={handleSubmit}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#576A5A] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#4C5E4F] cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-accent)] px-4 py-2 text-[13px] font-medium text-[var(--color-accent-contrast)] hover:bg-[var(--color-accent-hover)] cursor-pointer"
         >
           <span>{questionIndex >= totalQuestions ? submitLabel : nextLabel}</span>
           <ArrowRight className="size-3.5" strokeWidth={2} />
