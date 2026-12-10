@@ -28,6 +28,7 @@ import {
 } from '../credits/MavlyCreditWidget';
 import { ProfileDropdown } from './ProfileDropdown';
 import { useTheme } from '../../context/ThemeContext';
+import type { TotalumProjectSummary } from '../../services/totalumApi';
 
 const easeMinimal = [0.16, 1, 0.3, 1] as const;
 
@@ -39,6 +40,7 @@ interface DashboardSidebarProps {
   mobileOpen: boolean;
   onCloseMobile: () => void;
   websites: DemoWebsiteProject[];
+  liveProjects?: TotalumProjectSummary[];
   highlightedWebsiteId: string | null;
   onNavigateDashboard: (
     route: DashboardRoute,
@@ -94,6 +96,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
   mobileOpen,
   onCloseMobile,
   websites,
+  liveProjects = [],
   highlightedWebsiteId,
   onNavigateDashboard,
   onNavigateExternalRoute,
@@ -105,6 +108,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
   const desktopProfileTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileProfileTriggerRef = useRef<HTMLButtonElement>(null);
 
+  const recentLiveProjects = liveProjects.slice(0, 3);
   const recentWebsites = websites.slice(0, 3);
 
   const renderSidebarContent = (
@@ -299,7 +303,31 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                 </button>
               </div>
 
-              {recentWebsites.length === 0 ? (
+              {recentLiveProjects.length > 0 ? (
+                <div className="space-y-1">
+                  {recentLiveProjects.map((project) => (
+                    <button
+                      key={project.projectId}
+                      type="button"
+                      onClick={() => {
+                        onNavigateExternalRoute(
+                          `/projectworkspace?project=${encodeURIComponent(
+                            project.projectId
+                          )}`
+                        );
+                        if (isMobileDrawer) onCloseMobile();
+                      }}
+                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] text-[var(--color-text-secondary)] transition-colors duration-150 hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+                    >
+                      <Globe
+                        className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent)]"
+                        strokeWidth={1.8}
+                      />
+                      <span className="truncate">{project.label}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : recentWebsites.length === 0 ? (
                 <p className="px-2 py-2 text-[12px] text-[var(--color-text-muted)]">
                   No websites yet.
                 </p>

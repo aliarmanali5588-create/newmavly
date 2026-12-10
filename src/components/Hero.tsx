@@ -172,12 +172,22 @@ export const Hero: React.FC<HeroProps> = ({
           <TypewriterPhrase />
         </motion.h1>
 
+        {/* Hero Subheadline */}
+        <motion.p
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.48, delay: 0.1, ease: easeMinimal }}
+          className="mt-4 max-w-[540px] text-[15.5px] font-normal leading-[1.6] text-[var(--color-text-secondary)] sm:mt-5 sm:text-[17.5px]"
+        >
+          Build &amp; Launch Micro-SaaS with Stripe in 5 Mins
+        </motion.p>
+
         {/* Central Interactive Element: Idea Input Composer */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.52, delay: 0.14, ease: easeMinimal }}
-          className="mt-10 flex w-full justify-center sm:mt-12"
+          className="mt-8 flex w-full justify-center sm:mt-10"
         >
           <IdeaComposer
             prompt={prompt}

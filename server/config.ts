@@ -92,7 +92,7 @@ export function assertServerConfig(): ServerConfig {
 
   return {
     port,
-    isProd: process.env.NODE_ENV === 'production',
+    isProd,
     hmacSecret,
     totalumApiKey: process.env.TOTALUM_API_KEY?.trim() ?? '',
     totalumBaseUrl: totalumBaseRaw.replace(/\/+$/, ''),
@@ -160,6 +160,31 @@ export function isValidTotalumProjectId(projectId: string): boolean {
   return true;
 }
 
+function isDisallowedHost(hostname: string): boolean {
+  const lower = hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (!lower) return true;
+  if (
+    lower === 'localhost' ||
+    lower.endsWith('.localhost') ||
+    lower === '0.0.0.0' ||
+    lower === '::1' ||
+    lower.startsWith('fc') ||
+    lower.startsWith('fd') ||
+    lower.startsWith('fe80:')
+  ) {
+    return true;
+  }
+  const ipv4Match = lower.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ipv4Match) {
+    const [a, b] = [Number(ipv4Match[1]), Number(ipv4Match[2])];
+    if (a === 10 || a === 127 || a === 0) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+  }
+  return false;
+}
+
 export function sanitizeExternalHttpsUrl(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
@@ -167,6 +192,7 @@ export function sanitizeExternalHttpsUrl(value: unknown): string | null {
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol !== 'https:') return null;
+    if (isDisallowedHost(parsed.hostname)) return null;
     return parsed.toString();
   } catch {
     return null;

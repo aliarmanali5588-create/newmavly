@@ -28,12 +28,15 @@ export interface LiveBuildTimelineState {
   pollingTimedOut: boolean;
   retryInSeconds: number | null;
   pollError: string | null;
+  needsAuth?: boolean;
 }
 
 interface TotalumBuildTimelineCardProps {
   state: LiveBuildTimelineState;
   onRefreshStatus: () => void;
   onResumePolling: () => void;
+  onNavigateLogin?: () => void;
+  onOpenSampleWorkspace?: () => void;
 }
 
 function formatStageLabel(stage: string, status: string): string {
@@ -84,7 +87,13 @@ function getFileActionBadge(action?: string): {
 
 export const TotalumBuildTimelineCard: React.FC<
   TotalumBuildTimelineCardProps
-> = ({ state, onRefreshStatus, onResumePolling }) => {
+> = ({
+  state,
+  onRefreshStatus,
+  onResumePolling,
+  onNavigateLogin,
+  onOpenSampleWorkspace,
+}) => {
   const normalizedStatus = (state.status || '').toLowerCase();
   const isError =
     normalizedStatus === 'error' ||
@@ -183,7 +192,29 @@ export const TotalumBuildTimelineCard: React.FC<
           role="alert"
           className="mt-2.5 rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-2.5 py-2 text-[12px] text-[var(--color-danger)]"
         >
-          {state.pollError}
+          <p>{state.pollError}</p>
+          {state.needsAuth && (onNavigateLogin || onOpenSampleWorkspace) && (
+            <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-[var(--color-danger-border)]/50 pt-2">
+              {onNavigateLogin && (
+                <button
+                  type="button"
+                  onClick={onNavigateLogin}
+                  className="cursor-pointer font-semibold underline hover:opacity-80"
+                >
+                  Sign in to Mavly
+                </button>
+              )}
+              {onOpenSampleWorkspace && (
+                <button
+                  type="button"
+                  onClick={onOpenSampleWorkspace}
+                  className="cursor-pointer font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+                >
+                  Open Sample Workspace
+                </button>
+              )}
+            </div>
+          )}
         </div>
       )}
 

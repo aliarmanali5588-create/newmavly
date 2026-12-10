@@ -162,6 +162,10 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   const agentPollTimerRef = useRef<number | null>(null);
   const deployPollTimerRef = useRef<number | null>(null);
   const previewProbeTimerRef = useRef<number | null>(null);
+  const activeRunIdRef = useRef<string | null>(activeRunId);
+  activeRunIdRef.current = activeRunId;
+  const livePreviewStateRef = useRef<LivePreviewWorkerState>(livePreviewState);
+  livePreviewStateRef.current = livePreviewState;
 
   const probeLivePreview = useCallback(
     async (projectIdToCheck: string, attempt = 0) => {
@@ -208,10 +212,11 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
       if (!isLiveProject || !liveProjectId || !accessToken) return;
 
       try {
+        const currentRunId = activeRunIdRef.current;
         const [projectData, statusData, progressData] = await Promise.all([
           getTotalumProject(accessToken, liveProjectId),
-          getTotalumAgentStatus(accessToken, liveProjectId, activeRunId),
-          getTotalumAgentProgress(accessToken, liveProjectId, activeRunId).catch(
+          getTotalumAgentStatus(accessToken, liveProjectId, currentRunId),
+          getTotalumAgentProgress(accessToken, liveProjectId, currentRunId).catch(
             () => null
           ),
         ]);
@@ -254,6 +259,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
           isPolling: active,
           retryInSeconds: null,
           pollError: null,
+          needsAuth: false,
         }));
 
         const previewUrl =
@@ -262,7 +268,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         if (previewUrl) {
           if (opts.probePreview || !active) {
             void probeLivePreview(liveProjectId, 0);
-          } else if (livePreviewState === 'idle') {
+          } else if (livePreviewStateRef.current === 'idle') {
             setLivePreviewState('loading');
           }
         } else {
@@ -275,27 +281,31 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
             ...prev,
             retryInSeconds: waitSec,
             pollError: null,
+            needsAuth: false,
           }));
           return waitSec;
         }
+        const needsAuth =
+          err instanceof TotalumApiClientError &&
+          (err.status === 401 || err.status === 403);
+        const msg =
+          err instanceof Error
+            ? err.message
+            : 'Unable to sync build status.';
         setTimelineState((prev) => ({
           ...prev,
-          pollError:
-            err instanceof Error
-              ? err.message
-              : 'Unable to sync build status.',
+          isPolling: false,
+          pollError: msg,
+          needsAuth,
         }));
+        if (needsAuth) {
+          setLivePreviewState('error');
+          setLivePreviewError(msg);
+        }
       }
       return null;
     },
-    [
-      isLiveProject,
-      liveProjectId,
-      accessToken,
-      activeRunId,
-      livePreviewState,
-      probeLivePreview,
-    ]
+    [isLiveProject, liveProjectId, accessToken, probeLivePreview]
   );
 
   // Initialize live project messages and data when liveProjectId changes
@@ -304,6 +314,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
       setLiveProject(null);
       setMessages(INITIAL_WORKSPACE_MESSAGES);
       setLivePreviewState('idle');
+      setLivePreviewError(null);
       return;
     }
 
@@ -320,15 +331,22 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     if (isAuthLoading) return;
 
     if (!accessToken) {
+      const signInMsg =
+        'Sign in with Google or GitHub on Mavly to inspect and edit this live project.';
       setTimelineState((prev) => ({
         ...prev,
+        status: 'idle',
+        stage: 'auth_required',
         isPolling: false,
-        pollError:
-          'Sign in with Google or GitHub on Mavly to inspect and edit this live project.',
+        pollError: signInMsg,
+        needsAuth: true,
       }));
+      setLivePreviewState('error');
+      setLivePreviewError(signInMsg);
       return;
     }
 
+    setLivePreviewError(null);
     void syncLiveProjectData({ probePreview: true });
     void getTotalumDeploymentStatus(accessToken, liveProjectId)
       .then((dep) => {
@@ -674,6 +692,18 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         needsDestructiveConfirm: false,
         errorMessage: dep.errorMessage ?? null,
       });
+      if (dep.productionProjectUrl) {
+        setLiveProject((prev) =>
+          prev
+            ? {
+                ...prev,
+                productionUrl: dep.productionProjectUrl ?? prev.productionUrl,
+                productionProjectUrl:
+                  dep.productionProjectUrl ?? prev.productionProjectUrl,
+              }
+            : prev
+        );
+      }
     } catch (err) {
       setDeployState((prev) => ({
         ...prev,
@@ -848,6 +878,8 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                   }));
                   void syncLiveProjectData({ probePreview: true });
                 }}
+                onNavigateLogin={() => onNavigate('/login')}
+                onOpenSampleWorkspace={() => onNavigate('/projectworkspace')}
               />
             ) : (
               <WorkspaceStylePanel

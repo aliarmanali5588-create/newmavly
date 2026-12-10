@@ -31,6 +31,8 @@ interface WorkspaceConversationProps {
   liveTimelineState?: LiveBuildTimelineState | null;
   onRefreshLiveStatus?: () => void;
   onResumeLivePolling?: () => void;
+  onNavigateLogin?: () => void;
+  onOpenSampleWorkspace?: () => void;
 }
 
 export const WorkspaceConversation: React.FC<WorkspaceConversationProps> = ({
@@ -42,6 +44,8 @@ export const WorkspaceConversation: React.FC<WorkspaceConversationProps> = ({
   liveTimelineState = null,
   onRefreshLiveStatus,
   onResumeLivePolling,
+  onNavigateLogin,
+  onOpenSampleWorkspace,
 }) => {
   const shouldReduceMotion = useReducedMotion();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -330,6 +334,8 @@ export const WorkspaceConversation: React.FC<WorkspaceConversationProps> = ({
           state={liveTimelineState}
           onRefreshStatus={() => onRefreshLiveStatus?.()}
           onResumePolling={() => onResumeLivePolling?.()}
+          onNavigateLogin={onNavigateLogin}
+          onOpenSampleWorkspace={onOpenSampleWorkspace}
         />
       )}
     </div>

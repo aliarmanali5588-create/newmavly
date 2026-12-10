@@ -233,6 +233,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
         websites={websites}
+        liveProjects={liveProjects}
         highlightedWebsiteId={highlightedWebsiteId}
         onNavigateDashboard={handleNavigateDashboard}
         onNavigateExternalRoute={onNavigate}
