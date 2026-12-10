@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ArrowUp, Loader2, Mic, Paperclip, X } from 'lucide-react';
+import { ArrowUp, Loader2, Paperclip, X } from 'lucide-react';
 import { FixedComposerTextarea } from '../ComposerControls';
 import { AGENT_TIER_OPTIONS, type AgentTier } from '../../services/totalumApi';
 
@@ -22,7 +22,6 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
 }) => {
   const [text, setText] = useState('');
   const [attachmentName, setAttachmentName] = useState<string | null>(null);
-  const [voiceActive, setVoiceActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -40,7 +39,6 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
     );
     setText('');
     setAttachmentName(null);
-    setVoiceActive(false);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -82,23 +80,6 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
               onClick={() => setAttachmentName(null)}
               aria-label="Remove attachment"
               className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-            >
-              <X className="h-3 w-3" />
-            </button>
-          </div>
-        )}
-
-        {voiceActive && (
-          <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-[var(--color-accent)]/30 bg-[var(--color-accent-tint-soft)] px-2.5 py-1.5 text-[11.5px] text-[var(--color-text-secondary)]">
-            <span>
-              Voice input preview — live audio transcription is not connected in
-              this prototype.
-            </span>
-            <button
-              type="button"
-              onClick={() => setVoiceActive(false)}
-              aria-label="Dismiss voice preview"
-              className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[var(--color-accent)] hover:text-[var(--color-text-primary)]"
             >
               <X className="h-3 w-3" />
             </button>
@@ -155,21 +136,6 @@ export const WorkspaceComposer: React.FC<WorkspaceComposerProps> = ({
               className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--color-text-muted)] transition-colors duration-150 hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
             >
               <Paperclip className="h-4 w-4" strokeWidth={1.8} />
-            </button>
-
-            <button
-              type="button"
-              aria-pressed={voiceActive}
-              onClick={() => setVoiceActive((prev) => !prev)}
-              aria-label="Voice input preview"
-              title="Voice input preview"
-              className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
-                voiceActive
-                  ? 'bg-[var(--color-accent-tint)] text-[var(--color-accent)]'
-                  : 'text-[var(--color-text-muted)] hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)]'
-              }`}
-            >
-              <Mic className="h-4 w-4" strokeWidth={1.8} />
             </button>
 
             {tier && onChangeTier && (

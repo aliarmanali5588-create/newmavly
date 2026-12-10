@@ -5,13 +5,12 @@ import {
   useInView,
   useReducedMotion,
 } from 'motion/react';
-import { ArrowRight, Box, Check, RotateCcw } from 'lucide-react';
+import { ArrowRight, Check, RotateCcw } from 'lucide-react';
 import {
   ComposerBottomToolbar,
   ComposerStatusBars,
   FixedComposerTextarea,
   useComposerAttachments,
-  useComposerVoiceInput,
 } from './ComposerControls';
 import { MavlyButton } from './MavlyButton';
 
@@ -181,13 +180,12 @@ interface GeneratedBrief {
   direction: string;
   sections: string[];
   originalPrompt: string;
-  is3DMode: boolean;
   attachmentNames: string[];
 }
 
 function synthesizeBrief(
   rawPrompt: string,
-  options: { is3DMode: boolean; attachmentNames: string[] }
+  options: { attachmentNames: string[] }
 ): GeneratedBrief {
   const lower = rawPrompt.toLowerCase();
 
@@ -225,7 +223,6 @@ function synthesizeBrief(
     originalPrompt:
       rawPrompt.trim() ||
       `Reference attachment (${options.attachmentNames.join(', ')})`,
-    is3DMode: options.is3DMode,
     attachmentNames: options.attachmentNames,
   };
 }
@@ -241,13 +238,10 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const blurDelayTimerRef = useRef<number | null>(null);
-  const promptRef = useRef(prompt);
-  promptRef.current = prompt;
 
   const isComposerInView = useInView(containerRef, { amount: 0.15 });
   const [isFocused, setIsFocused] = useState(false);
   const [isBlurCooldown, setIsBlurCooldown] = useState(false);
-  const [is3DMode, setIs3DMode] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [submittedBrief, setSubmittedBrief] = useState<GeneratedBrief | null>(null);
 
@@ -258,30 +252,6 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
     addFiles,
     removeAttachment,
   } = useComposerAttachments();
-
-  const handleAppendTranscript = useCallback(
-    (chunk: string) => {
-      const current = promptRef.current;
-      const separator = current.length > 0 && !/\s$/.test(current) ? ' ' : '';
-      onPromptChange(`${current}${separator}${chunk}`);
-      setValidationError(null);
-      requestAnimationFrame(() => {
-        const el = textareaRef.current;
-        if (el) {
-          el.scrollTop = el.scrollHeight;
-        }
-      });
-    },
-    [onPromptChange]
-  );
-
-  const {
-    isListening,
-    voiceMessage,
-    setVoiceMessage,
-    toggleListening,
-    stopListening,
-  } = useComposerVoiceInput(handleAppendTranscript);
 
   useEffect(() => {
     return () => {
@@ -310,13 +280,9 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
       textareaRef.current?.focus();
       return;
     }
-    if (isListening) {
-      stopListening();
-    }
     setValidationError(null);
     setSubmittedBrief(
       synthesizeBrief(trimmed, {
-        is3DMode,
         attachmentNames: attachments.map((a) => a.name),
       })
     );
@@ -383,10 +349,6 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
             onRemoveAttachment={removeAttachment}
             attachmentError={attachmentError}
             onDismissAttachmentError={() => setAttachmentError(null)}
-            isListening={isListening}
-            onStopListening={stopListening}
-            voiceMessage={voiceMessage}
-            onDismissVoiceMessage={() => setVoiceMessage(null)}
           />
 
           <label htmlFor="idea-composer-input" className="sr-only">
@@ -422,10 +384,6 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
               setValidationError(null);
               textareaRef.current?.focus();
             }}
-            isListening={isListening}
-            onToggleListening={toggleListening}
-            is3DMode={is3DMode}
-            onToggle3DMode={() => setIs3DMode((prev) => !prev)}
             canSubmit={canSubmit}
             submitLabel="Build website"
           />
@@ -503,15 +461,6 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
                   <span>Architectural brief prepared</span>
                   <span aria-hidden="true">·</span>
                   <span className="tabular-nums">4 sections</span>
-                  {submittedBrief.is3DMode && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[var(--color-accent)]/35 bg-[var(--color-accent-tint)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-accent)]">
-                        <Box className="h-3 w-3" strokeWidth={1.85} />
-                        <span>3D Mode</span>
-                      </span>
-                    </>
-                  )}
                 </div>
                 <h2 className="mt-1 text-[18px] font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]">
                   {submittedBrief.title}
@@ -519,13 +468,6 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
                 <p className="mt-1 text-[14px] text-[var(--color-text-secondary)]">
                   {submittedBrief.direction}
                 </p>
-                {submittedBrief.is3DMode && (
-                  <p className="mt-1.5 text-[12px] text-[var(--color-text-muted)]">
-                    3D Mode is captured in this frontend brief preview. Live 3D
-                    website rendering will be connected in a future backend
-                    update.
-                  </p>
-                )}
                 {submittedBrief.attachmentNames.length > 0 && (
                   <p className="mt-1 text-[12px] text-[var(--color-text-muted)]">
                     Attached references:{' '}

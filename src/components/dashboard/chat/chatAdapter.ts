@@ -33,13 +33,9 @@ function buildDemoAssistantResponse(input: SubmitChatPromptInput): {
           .join(', ')}.`
       : '';
 
-  const modeNote = input.is3DMode
-    ? '\n\n> **3D Mode enabled**: Your prompt has been tagged for 3D-oriented layout planning in this frontend prototype. Live 3D rendering is not connected yet.'
-    : '';
-
   if (shouldOfferClarifyingQuestions(trimmed)) {
     return {
-      markdown: `I can help structure your website step by step (frontend demo preview). Answer these quick clarifying prompts below so we can narrow down the layout.${attachmentSummary}${modeNote}`,
+      markdown: `I can help structure your website step by step (frontend demo preview). Answer these quick clarifying prompts below so we can narrow down the layout.${attachmentSummary}`,
       includeQuestions: true,
     };
   }
@@ -54,7 +50,6 @@ function buildDemoAssistantResponse(input: SubmitChatPromptInput): {
         '- **Accent Restraint**: Reserve Forest Green (`#576A5A`) for primary interactive controls and active states.',
         '- **Type Rhythm**: Keep hero headlines concise with `-0.03em` tracking and body copy around `15px–16px` (`1.6` line-height).',
         attachmentSummary,
-        modeNote,
       ]
         .filter(Boolean)
         .join('\n'),
@@ -72,7 +67,6 @@ function buildDemoAssistantResponse(input: SubmitChatPromptInput): {
         '3. **Proof & Capabilities** — Concrete feature comparisons without noisy badge clutter.',
         '4. **Transparent Pricing & FAQ** — Clean plan matrix followed by direct conversion.',
         attachmentSummary,
-        modeNote,
       ]
         .filter(Boolean)
         .join('\n'),
@@ -93,7 +87,6 @@ function buildDemoAssistantResponse(input: SubmitChatPromptInput): {
       '- **Lock core sections**: Hero proposition, structured capabilities, social proof, and a clear closing action.',
       '- **Open in Project Workspace** when you are ready to iterate on layout, palette, and pages.',
       attachmentSummary,
-      modeNote,
     ]
       .filter(Boolean)
       .join('\n'),
@@ -139,9 +132,6 @@ export const demoMavlyChatAdapter: MavlyChatAdapter = {
       id: userMessageId,
       role: 'user',
       createdAt: now,
-      metadata: {
-        is3DMode: input.is3DMode,
-      },
       parts: userParts,
     };
 
@@ -160,7 +150,6 @@ export const demoMavlyChatAdapter: MavlyChatAdapter = {
       role: 'assistant',
       createdAt: now + 20,
       metadata: {
-        is3DMode: input.is3DMode,
         isDemo: true,
       },
       parts: [

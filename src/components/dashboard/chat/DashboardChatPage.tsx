@@ -9,17 +9,12 @@ import type { ChatStatus, UIMessage } from 'ai';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   ArrowRight,
-  Box,
   History,
-  Mic,
   PanelLeftOpen,
   Plus,
   X,
 } from 'lucide-react';
-import {
-  COMPOSER_ACCEPTED_FILES,
-  useComposerVoiceInput,
-} from '../../ComposerControls';
+import { COMPOSER_ACCEPTED_FILES } from '../../ComposerControls';
 import { InputBar } from '../../agent-elements/input-bar';
 import { MessageList } from '../../agent-elements/message-list';
 import type { QuestionAnswer } from '../../agent-elements/question/question-prompt';
@@ -223,7 +218,6 @@ export const DashboardChatPage: React.FC = () => {
   );
 
   const [composerText, setComposerText] = useState('');
-  const [is3DMode, setIs3DMode] = useState(false);
   const [chatStatus, setChatStatus] = useState<ChatStatus>('ready');
   const [draftAttachments, setDraftAttachments] = useState<
     DraftChatAttachment[]
@@ -252,20 +246,7 @@ export const DashboardChatPage: React.FC = () => {
     };
   }, []);
 
-  const handleAppendTranscript = useCallback((chunk: string) => {
-    setComposerText((prev) => {
-      const separator = prev.length > 0 && !/\s$/.test(prev) ? ' ' : '';
-      return `${prev}${separator}${chunk}`;
-    });
-  }, []);
-
-  const {
-    isListening,
-    voiceMessage,
-    setVoiceMessage,
-    toggleListening,
-    stopListening,
-  } = useComposerVoiceInput(handleAppendTranscript);
+  // Voice dictation removed across website
 
   const activeConversation = useMemo(
     () =>
@@ -404,10 +385,6 @@ export const DashboardChatPage: React.FC = () => {
       if (!trimmed && attachmentsSnapshot.length === 0) return;
       if (chatStatus === 'submitted' || chatStatus === 'streaming') return;
 
-      if (isListening) {
-        stopListening();
-      }
-
       const now = Date.now();
       let targetConversationId = activeConversation?.id ?? null;
 
@@ -440,7 +417,6 @@ export const DashboardChatPage: React.FC = () => {
           conversationId: convId,
           prompt: trimmed,
           attachments: attachmentsSnapshot,
-          is3DMode,
           existingMessages: activeConversation?.messages ?? [],
         },
         {
@@ -508,14 +484,7 @@ export const DashboardChatPage: React.FC = () => {
 
       activeRunRef.current = controller;
     },
-    [
-      activeConversation,
-      chatStatus,
-      draftAttachments,
-      is3DMode,
-      isListening,
-      stopListening,
-    ]
+    [activeConversation, chatStatus, draftAttachments]
   );
 
   const handleStopGeneration = useCallback(() => {
@@ -851,64 +820,23 @@ export const DashboardChatPage: React.FC = () => {
 
         {/* Fixed-Size Mavly Bottom Composer using Official Agent Elements InputBar */}
         <div className="shrink-0 bg-[var(--color-background)] pt-1 pb-2.5">
-          {/* Voice / Attachment Feedback Strip */}
-          {(attachmentError || isListening || voiceMessage) && (
+          {/* Attachment Feedback Strip */}
+          {attachmentError && (
             <div className="mx-auto mb-2 max-w-[760px] space-y-1.5 px-3">
-              {attachmentError && (
-                <div
-                  role="alert"
-                  className="flex items-center justify-between gap-2 rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-3 py-1.5 text-[12px] text-[var(--color-danger)]"
+              <div
+                role="alert"
+                className="flex items-center justify-between gap-2 rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-3 py-1.5 text-[12px] text-[var(--color-danger)]"
+              >
+                <span>{attachmentError}</span>
+                <button
+                  type="button"
+                  onClick={() => setAttachmentError(null)}
+                  aria-label="Dismiss attachment error"
+                  className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[var(--color-danger)] hover:opacity-75"
                 >
-                  <span>{attachmentError}</span>
-                  <button
-                    type="button"
-                    onClick={() => setAttachmentError(null)}
-                    aria-label="Dismiss attachment error"
-                    className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[var(--color-danger)] hover:opacity-75"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              )}
-
-              {isListening && (
-                <div
-                  role="status"
-                  className="flex items-center justify-between gap-2 rounded-lg border border-[var(--color-accent)]/30 bg-[var(--color-accent-tint)] px-3 py-1.5 text-[12px] text-[var(--color-text-primary)]"
-                >
-                  <span className="inline-flex items-center gap-2 font-medium text-[var(--color-accent)]">
-                    <Mic className="h-3.5 w-3.5 shrink-0" strokeWidth={1.85} />
-                    <span>
-                      Listening… speak to dictate into your prompt (click mic
-                      to stop).
-                    </span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={stopListening}
-                    className="shrink-0 cursor-pointer rounded px-1.5 py-0.5 text-[11.5px] font-medium text-[var(--color-accent)] hover:bg-[var(--color-surface)]/60 hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-                  >
-                    Stop
-                  </button>
-                </div>
-              )}
-
-              {voiceMessage && !isListening && (
-                <div
-                  role="status"
-                  className="flex items-center justify-between gap-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-[12px] text-[var(--color-text-secondary)]"
-                >
-                  <span>{voiceMessage}</span>
-                  <button
-                    type="button"
-                    onClick={() => setVoiceMessage(null)}
-                    aria-label="Dismiss voice message"
-                    className="flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              )}
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
             </div>
           )}
 
@@ -941,49 +869,6 @@ export const DashboardChatPage: React.FC = () => {
             onPaste={handlePasteFiles}
             isDragOver={isDragOver}
             className="pb-1"
-            leftActions={
-              <>
-                <button
-                  type="button"
-                  aria-pressed={isListening}
-                  onClick={toggleListening}
-                  aria-label={
-                    isListening
-                      ? 'Stop voice dictation'
-                      : 'Start voice dictation'
-                  }
-                  title={isListening ? 'Stop listening' : 'Voice dictation'}
-                  className={`flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
-                    isListening
-                      ? 'bg-[var(--color-accent-tint)] text-[var(--color-accent)]'
-                      : 'text-[var(--color-text-muted)] hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)]'
-                  }`}
-                >
-                  <Mic className="h-4 w-4" strokeWidth={1.8} />
-                </button>
-
-                <button
-                  type="button"
-                  aria-pressed={is3DMode}
-                  onClick={() => setIs3DMode((prev) => !prev)}
-                  aria-label="Toggle 3D Mode"
-                  title="Toggle 3D Mode"
-                  className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] ${
-                    is3DMode
-                      ? 'border-[var(--color-accent)]/40 bg-[var(--color-accent-tint)] text-[var(--color-accent)]'
-                      : 'border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-primary)] hover:border-[var(--color-accent)]/45 hover:bg-[var(--color-surface)]'
-                  }`}
-                >
-                  <Box
-                    className={`h-3.5 w-3.5 shrink-0 transition-colors duration-150 ${
-                      is3DMode ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-muted)]'
-                    }`}
-                    strokeWidth={1.85}
-                  />
-                  <span>3D Mode</span>
-                </button>
-              </>
-            }
             rightActions={
               <span className="hidden text-[11px] text-[var(--color-text-muted)] whitespace-nowrap sm:inline">
                 Enter to send

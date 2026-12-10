@@ -41,7 +41,6 @@ export interface MavlyQuestionPart {
 export interface MavlyChatMessage extends UIMessage {
   createdAt?: number;
   metadata?: {
-    is3DMode?: boolean;
     isDemo?: boolean;
   };
 }
@@ -69,7 +68,6 @@ export interface SubmitChatPromptInput {
   conversationId: string;
   prompt: string;
   attachments: DraftChatAttachment[];
-  is3DMode: boolean;
   existingMessages: MavlyChatMessage[];
 }
 

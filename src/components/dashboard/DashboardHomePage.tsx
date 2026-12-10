@@ -5,13 +5,12 @@ import {
   useInView,
   useReducedMotion,
 } from 'motion/react';
-import { ArrowRight, Box, Info, X } from 'lucide-react';
+import { ArrowRight, Info, X } from 'lucide-react';
 import {
   ComposerBottomToolbar,
   ComposerStatusBars,
   FixedComposerTextarea,
   useComposerAttachments,
-  useComposerVoiceInput,
 } from '../ComposerControls';
 import { HomeBannerBackground } from '../Hero';
 import {
@@ -54,7 +53,6 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
 
   const [isFocused, setIsFocused] = useState(false);
   const [isBlurCooldown, setIsBlurCooldown] = useState(false);
-  const [is3DMode, setIs3DMode] = useState(false);
   const [selectedTier, setSelectedTier] = useState<AgentTier>('auto');
   const [isLaunching, setIsLaunching] = useState(false);
   const [selectedTemplateId, setSelectedTemplateId] =
@@ -63,7 +61,6 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
     message: string;
     isError?: boolean;
     needsAuth?: boolean;
-    is3DModeRequest?: boolean;
     attachmentNames?: string[];
   } | null>(null);
 
@@ -74,28 +71,6 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
     addFiles,
     removeAttachment,
   } = useComposerAttachments();
-
-  const handleAppendTranscript = useCallback((chunk: string) => {
-    setPrompt((prev) => {
-      const separator = prev.length > 0 && !/\s$/.test(prev) ? ' ' : '';
-      return `${prev}${separator}${chunk}`;
-    });
-    setSubmissionNotice(null);
-    requestAnimationFrame(() => {
-      const el = textareaRef.current;
-      if (el) {
-        el.scrollTop = el.scrollHeight;
-      }
-    });
-  }, []);
-
-  const {
-    isListening,
-    voiceMessage,
-    setVoiceMessage,
-    toggleListening,
-    stopListening,
-  } = useComposerVoiceInput(handleAppendTranscript);
 
   useEffect(() => {
     return () => {
@@ -135,10 +110,6 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
       return;
     }
 
-    if (isListening) {
-      stopListening();
-    }
-
     const attachmentNames = attachments.map((a) => a.name);
 
     if (!accessToken) {
@@ -146,7 +117,6 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
         message:
           'Sign in with Google or GitHub to launch a live project on your account, or open the V1 sample workspace.',
         needsAuth: true,
-        is3DModeRequest: is3DMode,
         attachmentNames,
       });
       return;
@@ -159,11 +129,6 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
     if (selectedTemplate) {
       promptSegments.push(
         `Visual & structural inspiration template: ${selectedTemplate.name} (${selectedTemplate.category}).`
-      );
-    }
-    if (is3DMode) {
-      promptSegments.push(
-        'Include refined interactive 3D / spatial hero visuals where appropriate.'
       );
     }
     if (attachmentNames.length > 0) {
@@ -304,10 +269,6 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
                 onRemoveAttachment={removeAttachment}
                 attachmentError={attachmentError}
                 onDismissAttachmentError={() => setAttachmentError(null)}
-                isListening={isListening}
-                onStopListening={stopListening}
-                voiceMessage={voiceMessage}
-                onDismissVoiceMessage={() => setVoiceMessage(null)}
               />
 
               <label htmlFor="dashboard-prompt-input" className="sr-only">
@@ -342,10 +303,6 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
                   setSubmissionNotice(null);
                   textareaRef.current?.focus();
                 }}
-                isListening={isListening}
-                onToggleListening={toggleListening}
-                is3DMode={is3DMode}
-                onToggle3DMode={() => setIs3DMode((prev) => !prev)}
                 canSubmit={canSubmit}
                 submitLabel="Build website"
                 tier={selectedTier}
@@ -380,12 +337,6 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
                         strokeWidth={1.85}
                       />
                       <div>
-                        {submissionNotice.is3DModeRequest && (
-                          <span className="mb-1 inline-flex items-center gap-1 rounded-full border border-[var(--color-accent)]/35 bg-[var(--color-accent-tint)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--color-accent)]">
-                            <Box className="h-3 w-3" strokeWidth={1.85} />
-                            <span>3D Mode Selected</span>
-                          </span>
-                        )}
                         <p>{submissionNotice.message}</p>
                         {submissionNotice.attachmentNames &&
                           submissionNotice.attachmentNames.length > 0 && (
