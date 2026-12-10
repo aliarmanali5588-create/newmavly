@@ -13,8 +13,8 @@ export const VALID_AGENT_TIERS = [
 export type AgentTier = (typeof VALID_AGENT_TIERS)[number];
 
 export interface CreditLimits {
-  maxDevelopmentCreditsPerMonth: number;
-  maxInfrastructureCreditsPerMonth: number;
+  maxDevelopmentCreditsPerMonth: number | null;
+  maxInfrastructureCreditsPerMonth: number | null;
 }
 
 export const DEFAULT_CONSERVATIVE_CREDIT_LIMITS: CreditLimits = {
@@ -22,10 +22,8 @@ export const DEFAULT_CONSERVATIVE_CREDIT_LIMITS: CreditLimits = {
   maxInfrastructureCreditsPerMonth: 50,
 };
 
-export const MIN_CREDIT_LIMITS: CreditLimits = {
-  maxDevelopmentCreditsPerMonth: 10,
-  maxInfrastructureCreditsPerMonth: 5,
-};
+/** Totalum refuses 0 and negative caps; null means "no cap". */
+const MAX_CREDIT_LIMIT = 1_000_000;
 
 export interface ServerConfig {
   port: number;
@@ -115,46 +113,45 @@ export function normalizeAgentTier(input: unknown): AgentTier {
   return 'auto';
 }
 
-export function clampCreditLimits(input: unknown): CreditLimits {
-  const maxDev =
-    DEFAULT_CONSERVATIVE_CREDIT_LIMITS.maxDevelopmentCreditsPerMonth;
-  const maxInfra =
-    DEFAULT_CONSERVATIVE_CREDIT_LIMITS.maxInfrastructureCreditsPerMonth;
+function normalizeCreditLimit(
+  value: unknown,
+  fallback: number | null
+): number | null {
+  if (value === null) return null;
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+    return Math.min(MAX_CREDIT_LIMIT, Math.max(1, Math.round(value)));
+  }
+  return fallback;
+}
 
+/**
+ * Mirrors the Totalum contract: a cap is a positive number or null (no cap).
+ * Invalid input falls back to Mavly's conservative defaults rather than
+ * silently raising the cap.
+ */
+export function normalizeCreditLimits(input: unknown): CreditLimits {
   if (!input || typeof input !== 'object') {
-    return {
-      maxDevelopmentCreditsPerMonth: maxDev,
-      maxInfrastructureCreditsPerMonth: maxInfra,
-    };
+    return { ...DEFAULT_CONSERVATIVE_CREDIT_LIMITS };
   }
 
   const raw = input as Record<string, unknown>;
-  const reqDev =
-    typeof raw.maxDevelopmentCreditsPerMonth === 'number' &&
-    Number.isFinite(raw.maxDevelopmentCreditsPerMonth)
-      ? Math.round(raw.maxDevelopmentCreditsPerMonth)
-      : maxDev;
-  const reqInfra =
-    typeof raw.maxInfrastructureCreditsPerMonth === 'number' &&
-    Number.isFinite(raw.maxInfrastructureCreditsPerMonth)
-      ? Math.round(raw.maxInfrastructureCreditsPerMonth)
-      : maxInfra;
-
   return {
-    maxDevelopmentCreditsPerMonth: Math.max(
-      MIN_CREDIT_LIMITS.maxDevelopmentCreditsPerMonth,
-      Math.min(maxDev, reqDev)
+    maxDevelopmentCreditsPerMonth: normalizeCreditLimit(
+      raw.maxDevelopmentCreditsPerMonth,
+      DEFAULT_CONSERVATIVE_CREDIT_LIMITS.maxDevelopmentCreditsPerMonth
     ),
-    maxInfrastructureCreditsPerMonth: Math.max(
-      MIN_CREDIT_LIMITS.maxInfrastructureCreditsPerMonth,
-      Math.min(maxInfra, reqInfra)
+    maxInfrastructureCreditsPerMonth: normalizeCreditLimit(
+      raw.maxInfrastructureCreditsPerMonth,
+      DEFAULT_CONSERVATIVE_CREDIT_LIMITS.maxInfrastructureCreditsPerMonth
     ),
   };
 }
 
-const TOTALUM_PROJECT_ID_REGEX = /^[a-z][a-z0-9-]{2,33}[a-z0-9]$/;
+// 4-35 chars, lowercase letters/digits, single hyphens, starts with a letter.
+const TOTALUM_PROJECT_ID_REGEX = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
 export function isValidTotalumProjectId(projectId: string): boolean {
+  if (projectId.length < 4 || projectId.length > 35) return false;
   if (!TOTALUM_PROJECT_ID_REGEX.test(projectId)) return false;
   if (projectId.includes('-dev-')) return false;
   return true;

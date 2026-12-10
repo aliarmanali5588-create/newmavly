@@ -38,7 +38,7 @@ export async function callTotalumApi<T = Record<string, unknown>>(
   config: ServerConfig,
   endpointPath: string,
   options: {
-    method?: 'GET' | 'POST';
+    method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
     body?: unknown;
     timeoutMs?: number;
   } = {}
@@ -162,13 +162,15 @@ export async function callTotalumApi<T = Record<string, unknown>>(
   }
 }
 
+/** Body accepted by POST /projects/launch (see the Totalum API reference). */
 export interface TotalumLaunchPayload {
+  projectId: string;
   prompt: string;
-  ownerEmail: string;
+  tier: AgentTier;
+  engineVersion: 'v2';
+  ownerEmail?: string;
   label?: string;
   description?: string;
-  projectId?: string;
-  model: { tier: AgentTier };
   creditLimits: CreditLimits;
 }
 

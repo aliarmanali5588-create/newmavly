@@ -34,8 +34,30 @@ export const AGENT_TIER_OPTIONS: ReadonlyArray<{
 ];
 
 export interface TotalumCreditLimits {
-  maxDevelopmentCreditsPerMonth: number;
-  maxInfrastructureCreditsPerMonth: number;
+  maxDevelopmentCreditsPerMonth: number | null;
+  maxInfrastructureCreditsPerMonth: number | null;
+}
+
+export interface TotalumDeploymentSummary {
+  createdAt?: string;
+  status?: 'deploying' | 'success' | 'error' | string;
+  versionId?: string | null;
+}
+
+export interface TotalumPreviewSummary {
+  url?: string | null;
+  token8?: string | null;
+  status?: 'live' | 'deploying' | 'failed' | 'parked' | 'none' | string;
+  deployState?: string | null;
+}
+
+export interface TotalumMultiPromptState {
+  status?: 'executing' | 'paused' | 'done' | 'cancelled' | string;
+  totalPrompts?: number;
+  currentPromptIndex?: number;
+  prompts?: Array<{ order?: number; prompt?: string; status?: string }>;
+  startedAt?: string;
+  updatedAt?: string;
 }
 
 export interface TotalumProjectSummary {
@@ -47,18 +69,46 @@ export interface TotalumProjectSummary {
   description?: string | null;
   defaultTier: AgentTier;
   creditLimits: TotalumCreditLimits;
+  /** Totalum's canonical field. */
+  agentProcessStatus?: string;
+  /** Compatibility alias derived from agentProcessStatus. */
   agentStatus: string;
+  agentServerStatus?: string | null;
   previewUrl: string | null;
   productionUrl: string | null;
   temporalDevelopmentProjectUrl?: string | null;
   productionProjectUrl?: string | null;
   deploymentStatus: string;
+  deployment?: TotalumDeploymentSummary | null;
+  preview?: TotalumPreviewSummary | null;
+  previewImageUrl?: string | null;
   lastBuildError?: string | null;
+  state?: string | null;
+  pausedAt?: string | null;
+  totalCreditsSpent?: number | null;
+  currentRun?: {
+    id?: string;
+    state?: string;
+    startedAt?: string;
+    promptPreview?: string;
+  } | null;
+  multiPrompt?: TotalumMultiPromptState | null;
+  engineVersion?: string;
+  liveHostSuffix?: string | null;
+  dataResidency?: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface TotalumProgressStep {
+  at?: string;
+  kind?: string;
+  file?: string;
+  task?: string;
+  ok?: boolean;
+  added?: number;
+  removed?: number;
+  // Compatibility fields used by the timeline card.
   id?: string;
   title?: string;
   message?: string;
@@ -69,49 +119,103 @@ export interface TotalumProgressStep {
 
 export interface TotalumChangedFile {
   path: string;
+  change?: 'create' | 'edit' | 'delete' | string;
+  added?: number;
+  removed?: number;
+  // Compatibility aliases.
   action?: 'create' | 'edit' | 'delete' | 'update' | string;
   linesAdded?: number;
   linesRemoved?: number;
-  additions?: number;
-  deletions?: number;
+}
+
+export interface TotalumSecretNeeded {
+  key?: string;
+  name?: string;
+  description?: string;
+}
+
+export interface TotalumConversationMessage {
+  id?: string;
+  author?: 'user' | 'agent' | string;
+  message?: string;
+  messageType?: string;
+  createdAt?: string;
+  versionId?: string;
+  secretKeysNeeded?: Record<
+    string,
+    { isProvided?: boolean; description?: string }
+  >;
+  files?: Array<{ name?: string; url?: string }>;
+  autoMode?: boolean;
+  modelUsed?: AgentTier | string;
 }
 
 export interface TotalumAgentStatusData {
+  projectId?: string;
   status?: string;
+  startedAt?: string | null;
   runId?: string;
+  realtimeConversation?: TotalumConversationMessage[];
   creditsSpent?: number;
-  errorCode?: string;
-  errorMessage?: string;
-  secretsNeeded?: Array<string | { key?: string; name?: string; description?: string }>;
-  buildResult?: {
-    success?: boolean;
-    error?: string;
-    logs?: string;
-  } | null;
+  expectedMinutes?: number | null;
+  expectedFinishAt?: string | null;
+  multiPrompt?: TotalumMultiPromptState | null;
+  latestMessage?: string | null;
+  errorMessage?: string | null;
+  secretsNeeded?: TotalumSecretNeeded[];
 }
 
 export interface TotalumAgentProgressData {
+  runId?: string;
+  /** Totalum's run state (queued, provisioning, running, finishing, done…). */
+  state?: string;
+  /** Compatibility alias of `state`. */
   status?: string;
   stage?: string;
-  message?: string;
-  creditsSpent?: number;
+  startedAt?: string;
+  finishedAt?: string;
+  turns?: number;
   steps?: TotalumProgressStep[];
-  changedFiles?: TotalumChangedFile[];
-  secretsNeeded?: Array<string | { key?: string; name?: string; description?: string }>;
-  buildResult?: {
-    success?: boolean;
-    error?: string;
-  } | null;
+  totalSteps?: number;
+  files?: TotalumChangedFile[];
+  counts?: {
+    reads?: number;
+    searches?: number;
+    edits?: number;
+    commands?: number;
+    failedCommands?: number;
+  };
+  build?: { ok?: boolean } | null;
+  tests?: { runs?: number; failed?: number; failedFlows?: string[] } | null;
+  versionId?: string;
+  failure?: string;
+  creditsSpent?: number;
+  previewAt?: string;
 }
 
 export interface TotalumDeploymentStatusData {
   status?: string;
-  stage?: string;
+  createdAt?: string | null;
+  deploymentId?: string;
   step?: string;
+  progress?: {
+    stage?: string;
+    failedStage?: string;
+    fixAttempt?: number;
+    fixAttempts?: number;
+  };
+  errorDetails?: {
+    stage?: string;
+    title?: string;
+    message?: string;
+    logExcerpt?: string;
+    versionId?: string;
+    fixSummary?: string;
+    at?: string;
+  };
+  liveUrl?: string | null;
   productionProjectUrl?: string | null;
   errorMessage?: string;
-  errorCode?: string;
-  errorDetails?: unknown;
 }
 
 export class TotalumApiClientError extends Error {
@@ -262,6 +366,15 @@ export function launchTotalumProject(
   return requestTotalumApi<{
     project: TotalumProjectSummary;
     projectId: string;
+    requestedProjectId?: string;
+    label: string;
+    agent: {
+      started: boolean;
+      status: string | null;
+      runId: string | null;
+      expectedMinutes: number | null;
+      warnings?: string[];
+    };
     agentRunId: string | null;
     tier: AgentTier;
     creditLimits: TotalumCreditLimits;
@@ -312,24 +425,20 @@ export function startTotalumAgent(
 
 export function getTotalumAgentStatus(
   accessToken: string,
-  projectId: string,
-  runId?: string | null
+  projectId: string
 ) {
-  const suffix = runId ? `?runId=${encodeURIComponent(runId)}` : '';
   return requestTotalumApi<TotalumAgentStatusData>(
-    `/api/totalum/projects/${encodeURIComponent(projectId)}/agent/status${suffix}`,
+    `/api/totalum/projects/${encodeURIComponent(projectId)}/agent/status`,
     accessToken
   );
 }
 
 export function getTotalumAgentProgress(
   accessToken: string,
-  projectId: string,
-  runId?: string | null
+  projectId: string
 ) {
-  const suffix = runId ? `?runId=${encodeURIComponent(runId)}` : '';
   return requestTotalumApi<TotalumAgentProgressData>(
-    `/api/totalum/projects/${encodeURIComponent(projectId)}/agent/progress${suffix}`,
+    `/api/totalum/projects/${encodeURIComponent(projectId)}/agent/progress`,
     accessToken
   );
 }
@@ -344,16 +453,14 @@ export function getTotalumPreviewStatus(accessToken: string, projectId: string) 
 export function deployTotalumProject(
   accessToken: string,
   projectId: string,
-  confirmDestructiveMigration = false
+  confirmDestructive = false
 ) {
   return requestTotalumApi<{ status?: string; deploymentId?: string }>(
     `/api/totalum/projects/${encodeURIComponent(projectId)}/deployments/deploy`,
     accessToken,
     {
       method: 'POST',
-      body: confirmDestructiveMigration
-        ? { confirmDestructiveMigration: true }
-        : {},
+      body: confirmDestructive ? { confirmDestructive: true } : {},
       timeoutMs: 32000,
     }
   );

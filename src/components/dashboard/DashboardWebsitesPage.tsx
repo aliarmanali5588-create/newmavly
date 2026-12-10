@@ -332,7 +332,8 @@ export const DashboardWebsitesPage: React.FC<DashboardWebsitesPageProps> = ({
                           </button>
                         )}
                         <p className="mt-1 truncate text-[12px] text-[var(--color-text-muted)]">
-                          Live · {project.agentStatus}
+                          Live ·{' '}
+                          {project.agentProcessStatus ?? project.agentStatus}
                           {project.productionUrl ? ' · Published' : ''}
                         </p>
                       </div>

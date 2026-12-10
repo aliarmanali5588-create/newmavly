@@ -54,22 +54,31 @@ const MAX_POLLING_DURATION_MS = 45 * 60 * 1000;
 const AGENT_POLL_INTERVAL_MS = 11000;
 const DEPLOY_POLL_INTERVAL_MS = 10000;
 
+const ACTIVE_AGENT_STATES = new Set([
+  'init',
+  'queued',
+  'provisioning',
+  'sandbox',
+  'starting',
+  'thinking',
+  'working',
+  'running',
+  'build',
+  'deploy',
+  'fixing',
+  'wrapping-up',
+  'entry-page',
+  'finishing',
+]);
+
 function isAgentStatusActive(status: string): boolean {
-  const norm = status.trim().toLowerCase();
-  return (
-    norm === 'queued' ||
-    norm === 'running' ||
-    norm === 'thinking' ||
-    norm === 'working' ||
-    norm === 'build' ||
-    norm === 'deploy' ||
-    norm === 'fixing'
-  );
+  return ACTIVE_AGENT_STATES.has(status.trim().toLowerCase());
 }
 
 function isDeployStatusActive(status: string): boolean {
   const norm = status.trim().toLowerCase();
   return (
+    norm === 'deploying' ||
     norm === 'queued' ||
     norm === 'running' ||
     norm === 'build' ||
@@ -127,7 +136,6 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     null
   );
   const [selectedTier, setSelectedTier] = useState<AgentTier>('auto');
-  const [activeRunId, setActiveRunId] = useState<string | null>(null);
   const [isSendingPrompt, setIsSendingPrompt] = useState(false);
   const [composerError, setComposerError] = useState<string | null>(null);
   const [livePreviewState, setLivePreviewState] =
@@ -162,10 +170,10 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   const agentPollTimerRef = useRef<number | null>(null);
   const deployPollTimerRef = useRef<number | null>(null);
   const previewProbeTimerRef = useRef<number | null>(null);
-  const activeRunIdRef = useRef<string | null>(activeRunId);
-  activeRunIdRef.current = activeRunId;
   const livePreviewStateRef = useRef<LivePreviewWorkerState>(livePreviewState);
   livePreviewStateRef.current = livePreviewState;
+  const timelineStatusRef = useRef<string>(timelineState.status);
+  timelineStatusRef.current = timelineState.status;
 
   const probeLivePreview = useCallback(
     async (projectIdToCheck: string, attempt = 0) => {
@@ -212,32 +220,30 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
       if (!isLiveProject || !liveProjectId || !accessToken) return;
 
       try {
-        const currentRunId = activeRunIdRef.current;
         const [projectData, statusData, progressData] = await Promise.all([
           getTotalumProject(accessToken, liveProjectId),
-          getTotalumAgentStatus(accessToken, liveProjectId, currentRunId),
-          getTotalumAgentProgress(accessToken, liveProjectId, currentRunId).catch(
-            () => null
-          ),
+          getTotalumAgentStatus(accessToken, liveProjectId),
+          getTotalumAgentProgress(accessToken, liveProjectId).catch(() => null),
         ]);
 
         setLiveProject(projectData);
         setSelectedTier(projectData.defaultTier ?? 'auto');
 
         const nextStatus =
+          progressData?.state ||
           progressData?.status ||
           statusData.status ||
+          projectData.agentProcessStatus ||
           projectData.agentStatus ||
           'done';
         const nextStage = progressData?.stage || nextStatus;
         const buildErr =
-          statusData.buildResult?.error ||
-          progressData?.buildResult?.error ||
+          progressData?.failure ||
           statusData.errorMessage ||
+          projectData.lastBuildError ||
           null;
 
-        const nextSecrets =
-          progressData?.secretsNeeded ?? statusData.secretsNeeded ?? [];
+        const nextSecrets = statusData.secretsNeeded ?? [];
 
         const active = isAgentStatusActive(nextStatus);
 
@@ -245,9 +251,9 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
           ...prev,
           status: nextStatus,
           stage: nextStage,
-          message: progressData?.message ?? prev.message,
+          message: statusData.latestMessage ?? prev.message,
           steps: progressData?.steps ?? prev.steps,
-          changedFiles: progressData?.changedFiles ?? prev.changedFiles,
+          changedFiles: progressData?.files ?? prev.changedFiles,
           secretsNeeded: nextSecrets,
           buildError: buildErr,
           creditsSpent:
@@ -353,10 +359,10 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         const st = dep.status || 'not_deployed';
         setDeployState({
           status: st,
-          step: dep.step ?? dep.stage ?? null,
+          step: dep.step ?? null,
           isDeploying: isDeployStatusActive(st),
           needsDestructiveConfirm: false,
-          errorMessage: dep.errorMessage ?? null,
+          errorMessage: dep.errorDetails?.message ?? dep.errorMessage ?? null,
         });
       })
       .catch(() => {
@@ -376,11 +382,12 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     if (timelineState.pollingTimedOut) return;
     if (!isAgentStatusActive(timelineState.status)) return;
 
+    let cancelled = false;
+
     const scheduleNext = (delayMs: number) => {
-      if (agentPollTimerRef.current !== null) {
-        window.clearTimeout(agentPollTimerRef.current);
-      }
+      if (cancelled) return;
       agentPollTimerRef.current = window.setTimeout(async () => {
+        if (cancelled) return;
         if (Date.now() - pollingStartRef.current > MAX_POLLING_DURATION_MS) {
           setTimelineState((prev) => ({
             ...prev,
@@ -391,9 +398,15 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         }
 
         const retrySec = await syncLiveProjectData({ probePreview: true });
-        if (typeof retrySec === 'number' && retrySec > 0) {
-          scheduleNext(retrySec * 1000);
-        }
+        if (cancelled) return;
+        // Keep polling while the run is active; a stable status must not stop
+        // the loop just because the effect's dependencies did not change.
+        if (!isAgentStatusActive(timelineStatusRef.current)) return;
+        scheduleNext(
+          typeof retrySec === 'number' && retrySec > 0
+            ? retrySec * 1000
+            : AGENT_POLL_INTERVAL_MS
+        );
       }, delayMs);
     };
 
@@ -404,6 +417,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     );
 
     return () => {
+      cancelled = true;
       if (agentPollTimerRef.current !== null) {
         window.clearTimeout(agentPollTimerRef.current);
         agentPollTimerRef.current = null;
@@ -415,7 +429,6 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     accessToken,
     timelineState.status,
     timelineState.pollingTimedOut,
-    timelineState.retryInSeconds,
     syncLiveProjectData,
   ]);
 
@@ -424,50 +437,58 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     if (!isLiveProject || !liveProjectId || !accessToken) return;
     if (!deployState.isDeploying) return;
 
-    if (deployPollTimerRef.current !== null) {
-      window.clearTimeout(deployPollTimerRef.current);
-    }
+    let cancelled = false;
 
-    deployPollTimerRef.current = window.setTimeout(async () => {
-      try {
-        const dep = await getTotalumDeploymentStatus(
-          accessToken,
-          liveProjectId
-        );
-        const st = dep.status || 'queued';
-        const stillDeploying = isDeployStatusActive(st);
-        setDeployState({
-          status: st,
-          step: dep.step ?? dep.stage ?? null,
-          isDeploying: stillDeploying,
-          needsDestructiveConfirm: false,
-          errorMessage: dep.errorMessage ?? null,
-        });
-        if (dep.productionProjectUrl) {
-          setLiveProject((prev) =>
-            prev
-              ? {
-                  ...prev,
-                  productionUrl: dep.productionProjectUrl ?? prev.productionUrl,
-                  productionProjectUrl:
-                    dep.productionProjectUrl ?? prev.productionProjectUrl,
-                }
-              : prev
+    const poll = () => {
+      if (cancelled) return;
+      deployPollTimerRef.current = window.setTimeout(async () => {
+        if (cancelled) return;
+        try {
+          const dep = await getTotalumDeploymentStatus(
+            accessToken,
+            liveProjectId
           );
+          if (cancelled) return;
+          const st = dep.status || 'deploying';
+          const stillDeploying = isDeployStatusActive(st);
+          setDeployState({
+            status: st,
+            step: dep.step ?? null,
+            isDeploying: stillDeploying,
+            needsDestructiveConfirm: false,
+            errorMessage: dep.errorDetails?.message ?? dep.errorMessage ?? null,
+          });
+          if (dep.productionProjectUrl) {
+            setLiveProject((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    productionUrl:
+                      dep.productionProjectUrl ?? prev.productionUrl,
+                    productionProjectUrl:
+                      dep.productionProjectUrl ?? prev.productionProjectUrl,
+                  }
+                : prev
+            );
+          }
+          if (stillDeploying) poll();
+        } catch (err) {
+          setDeployState((prev) => ({
+            ...prev,
+            isDeploying: false,
+            errorMessage:
+              err instanceof Error
+                ? err.message
+                : 'Failed to check deployment status.',
+          }));
         }
-      } catch (err) {
-        setDeployState((prev) => ({
-          ...prev,
-          isDeploying: false,
-          errorMessage:
-            err instanceof Error
-              ? err.message
-              : 'Failed to check deployment status.',
-        }));
-      }
-    }, DEPLOY_POLL_INTERVAL_MS);
+      }, DEPLOY_POLL_INTERVAL_MS);
+    };
+
+    poll();
 
     return () => {
+      cancelled = true;
       if (deployPollTimerRef.current !== null) {
         window.clearTimeout(deployPollTimerRef.current);
         deployPollTimerRef.current = null;
@@ -610,12 +631,10 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         tier: selectedTier,
       });
 
-      const nextRunId = started.runId ?? started.agentRunId ?? null;
-      setActiveRunId(nextRunId);
       pollingStartRef.current = Date.now();
       setTimelineState((prev) => ({
         ...prev,
-        status: started.status || 'queued',
+        status: started.status || 'init',
         stage: 'queued',
         message: 'Applying your requested changes...',
         buildError: null,
@@ -632,7 +651,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     }
   };
 
-  const handleTriggerDeploy = async (confirmDestructiveMigration = false) => {
+  const handleTriggerDeploy = async (confirmDestructive = false) => {
     if (!isLiveProject || !liveProjectId || !accessToken) return;
 
     setDeployState((prev) => ({
@@ -646,10 +665,10 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
       const started = await deployTotalumProject(
         accessToken,
         liveProjectId,
-        confirmDestructiveMigration
+        confirmDestructive
       );
       setDeployState({
-        status: started.status || 'queued',
+        status: started.status || 'deploying',
         step: null,
         isDeploying: true,
         needsDestructiveConfirm: false,
@@ -687,10 +706,10 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
       const st = dep.status || 'not_deployed';
       setDeployState({
         status: st,
-        step: dep.step ?? dep.stage ?? null,
+        step: dep.step ?? null,
         isDeploying: isDeployStatusActive(st),
         needsDestructiveConfirm: false,
-        errorMessage: dep.errorMessage ?? null,
+        errorMessage: dep.errorDetails?.message ?? dep.errorMessage ?? null,
       });
       if (dep.productionProjectUrl) {
         setLiveProject((prev) =>

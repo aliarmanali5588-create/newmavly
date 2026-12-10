@@ -74,7 +74,7 @@ export interface WorkspaceHeaderProps {
   livePreviewUrl?: string | null;
   productionUrl?: string | null;
   deployState?: WorkspaceDeployState;
-  onTriggerDeploy?: (confirmDestructiveMigration?: boolean) => void;
+  onTriggerDeploy?: (confirmDestructive?: boolean) => void;
   onRefreshDeployStatus?: () => void;
 }
 

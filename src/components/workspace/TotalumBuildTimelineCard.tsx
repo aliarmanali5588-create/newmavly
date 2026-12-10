@@ -42,19 +42,31 @@ interface TotalumBuildTimelineCardProps {
 function formatStageLabel(stage: string, status: string): string {
   const raw = (stage || status || 'queued').toLowerCase();
   const labels: Record<string, string> = {
+    init: 'Starting agent',
     queued: 'Queued',
+    provisioning: 'Provisioning sandbox',
+    sandbox: 'Preparing sandbox',
+    starting: 'Starting agent',
     thinking: 'Planning architecture',
     working: 'Writing files',
     running: 'Building app',
     build: 'Compiling Next.js app',
     deploy: 'Deploying preview worker',
     fixing: 'Fixing build issue',
+    'wrapping-up': 'Wrapping up',
+    'entry-page': 'Finalizing entry page',
+    finishing: 'Finishing run',
+    deploying: 'Publishing to production',
+    migration: 'Applying database migration',
+    upload: 'Uploading build',
+    probe: 'Verifying live site',
     done: 'Build complete',
     completed: 'Build complete',
     idle: 'Ready',
     error: 'Build failed',
     failed: 'Build failed',
     cancelled: 'Cancelled',
+    incomplete: 'Build incomplete',
   };
   return labels[raw] ?? raw.charAt(0).toUpperCase() + raw.slice(1);
 }
@@ -262,12 +274,20 @@ export const TotalumBuildTimelineCard: React.FC<
           </p>
           <ul className="space-y-1">
             {recentSteps.map((step, idx) => {
-              const text =
-                step.title || step.label || step.message || `Step ${idx + 1}`;
-              const stepStatus = (step.status || '').toLowerCase();
+              const text = step.file
+                ? `${step.kind ?? 'edit'} · ${step.file}`
+                : step.task
+                  ? `${step.kind ?? 'command'} · ${step.task}`
+                  : step.title ||
+                    step.label ||
+                    step.message ||
+                    `Step ${idx + 1}`;
+              const stepStatus =
+                step.status ??
+                (step.ok === true ? 'done' : step.ok === false ? 'error' : '');
               return (
                 <li
-                  key={step.id || `${text}-${idx}`}
+                  key={step.id || step.at || `${text}-${idx}`}
                   className="flex items-start gap-2 text-[12px] text-[var(--color-text-secondary)]"
                 >
                   <span
@@ -300,9 +320,9 @@ export const TotalumBuildTimelineCard: React.FC<
           </div>
           <ul className="space-y-1">
             {recentFiles.map((file, idx) => {
-              const badge = getFileActionBadge(file.action);
-              const added = file.linesAdded ?? file.additions;
-              const removed = file.linesRemoved ?? file.deletions;
+              const badge = getFileActionBadge(file.change ?? file.action);
+              const added = file.added ?? file.linesAdded;
+              const removed = file.removed ?? file.linesRemoved;
               return (
                 <li
                   key={`${file.path}-${idx}`}
