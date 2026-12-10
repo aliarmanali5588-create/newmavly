@@ -61,13 +61,43 @@ export function sanitizeRedirectPath(
   }
 }
 
-/** Absolute callback URL registered in Supabase's redirect allow list. */
+/**
+ * Absolute callback URL registered in Supabase's redirect allow list.
+ *
+ * `origin` defaults to the current window origin, but production serves the app
+ * from `www.mavly.xyz` while the apex 308-redirects there. If a sign-in is ever
+ * started on the apex, the provider would return to a different host than the
+ * one that holds the PKCE verifier, so an explicit canonical origin can be
+ * passed in to keep the callback on one host.
+ */
 export function buildOAuthCallbackUrl(
   next: string | null | undefined,
   origin: string = getOrigin()
 ): string {
   const destination = sanitizeRedirectPath(next, origin);
   return `${origin}${AUTH_CALLBACK_PATH}?next=${encodeURIComponent(destination)}`;
+}
+
+/**
+ * Canonical origin for OAuth callbacks.
+ *
+ * Set `VITE_AUTH_ORIGIN` (e.g. `https://www.mavly.xyz`) when the deployment is
+ * served from a canonical host, so the callback host always matches the host
+ * that started the flow and holds the PKCE code verifier. Falls back to the
+ * current origin, which is correct for local development and previews.
+ */
+export function getAuthOrigin(): string {
+  const configured = (
+    import.meta.env.VITE_AUTH_ORIGIN as string | undefined
+  )?.trim();
+  if (configured) {
+    try {
+      return new URL(configured).origin;
+    } catch {
+      // Malformed value: fall through to the current origin.
+    }
+  }
+  return getOrigin();
 }
 
 /** Reads `?next=` from the current login/callback URL. */
@@ -125,6 +155,10 @@ let providerCache: { at: number; enabled: Record<string, boolean> } | null =
  * This lets the login page fail with a friendly message instead of sending the
  * browser to a raw JSON "provider is not enabled" page. Returns `null` when the
  * check cannot be made, in which case the normal OAuth flow proceeds.
+ *
+ * A `null` result is deliberately NOT treated as "provider disabled": a blocked
+ * or failed settings request must never be reported to the user as a disabled
+ * provider, because that is a false diagnosis of a working configuration.
  */
 export async function getEnabledOAuthProviders(): Promise<
   Record<string, boolean> | null

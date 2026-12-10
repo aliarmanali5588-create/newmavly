@@ -2,33 +2,11 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { assertServerConfig } from './server/config.ts';
-import { createTotalumRouter } from './server/routes/totalumRouter.ts';
+import { createApiApp } from './server/app.ts';
 
 async function startServer() {
   const config = assertServerConfig();
-
-  const app = express();
-  app.set('trust proxy', 1);
-  app.use(express.json({ limit: '512kb' }));
-
-  app.get('/api/health', (_req, res) => {
-    res.json({
-      ok: true,
-      mode: config.isProd ? 'production' : 'development',
-    });
-  });
-
-  app.use('/api/totalum', createTotalumRouter(config));
-
-  app.use('/api', (_req, res) => {
-    res.status(404).json({
-      errors: {
-        errorCode: 'NOT_FOUND',
-        errorMessage: 'API endpoint not found.',
-      },
-      data: null,
-    });
-  });
+  const app = createApiApp(config);
 
   if (!config.isProd) {
     const { createServer: createViteServer } = await import('vite');

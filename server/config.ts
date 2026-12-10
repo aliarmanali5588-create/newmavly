@@ -61,11 +61,10 @@ export function assertServerConfig(): ServerConfig {
 
   if (!hmacSecret) {
     if (isProd) {
-      console.error(
+      throw new Error(
         '[mavly-server] FATAL: Mandatory environment variable HMAC_SECRET is missing or empty in production. ' +
           'Refusing to generate a random runtime fallback. Configure a stable HMAC_SECRET before starting the server.'
       );
-      process.exit(1);
     } else {
       hmacSecret = 'mavly-local-development-stable-hmac-secret-32-chars-minimum';
       console.warn(

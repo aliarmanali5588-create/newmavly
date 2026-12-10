@@ -12,6 +12,7 @@ import {
   buildOAuthCallbackUrl,
   describeOAuthError,
   DEFAULT_AUTH_DESTINATION,
+  getAuthOrigin,
   getEnabledOAuthProviders,
   rememberOAuthDestination,
 } from '../lib/authOAuth';
@@ -91,7 +92,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       }
 
       const destination = options.next ?? DEFAULT_AUTH_DESTINATION;
-      const redirectTo = buildOAuthCallbackUrl(destination);
+      const redirectTo = buildOAuthCallbackUrl(destination, getAuthOrigin());
 
       // Fail fast (with friendly copy) when the Supabase project has not
       // enabled this provider, instead of landing on a raw JSON error page.
