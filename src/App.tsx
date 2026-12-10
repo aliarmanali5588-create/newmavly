@@ -18,6 +18,7 @@ import { Footer, type LegalRoute } from './components/Footer';
 import { LegalPage } from './components/LegalPage';
 import { TermsPage } from './components/TermsPage';
 import { LoginPage } from './components/LoginPage';
+import { AuthCallbackPage } from './components/auth/AuthCallbackPage';
 import { DashboardLayout } from './components/dashboard/DashboardLayout';
 import type { DashboardRoute } from './components/dashboard/dashboardData';
 import { ProjectWorkspacePage } from './components/workspace/ProjectWorkspacePage';
@@ -254,12 +255,21 @@ function AppRoutes() {
     setSearch('');
   };
 
+  if (normalizedPath === '/auth/callback') {
+    return (
+      <MotionConfig reducedMotion="user">
+        <AuthCallbackPage />
+      </MotionConfig>
+    );
+  }
+
   if (normalizedPath === '/login') {
     return (
       <MotionConfig reducedMotion="user">
         <LoginPage
           onNavigateHome={() => navigateTo('/')}
           onNavigateDashboard={() => navigateTo('/dashboard')}
+          onNavigatePath={navigateTo}
         />
       </MotionConfig>
     );

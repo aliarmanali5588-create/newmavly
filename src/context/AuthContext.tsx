@@ -8,6 +8,13 @@ import React, {
 } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured, supabase } from '../lib/supabaseClient';
+import {
+  buildOAuthCallbackUrl,
+  describeOAuthError,
+  DEFAULT_AUTH_DESTINATION,
+  getEnabledOAuthProviders,
+  rememberOAuthDestination,
+} from '../lib/authOAuth';
 
 export type OAuthProviderOption = 'google' | 'github';
 
@@ -18,7 +25,8 @@ interface AuthContextValue {
   isLoading: boolean;
   isSupabaseConfigured: boolean;
   signInWithOAuth: (
-    provider: OAuthProviderOption
+    provider: OAuthProviderOption,
+    options?: { next?: string }
   ) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
 }
@@ -68,7 +76,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const signInWithOAuth = useCallback(
     async (
-      provider: OAuthProviderOption
+      provider: OAuthProviderOption,
+      options: { next?: string } = {}
     ): Promise<{ error: string | null }> => {
       if (!supabase) {
         return {
@@ -77,10 +86,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         };
       }
 
-      const redirectTo =
-        typeof window !== 'undefined'
-          ? `${window.location.origin}/dashboard`
-          : undefined;
+      if (typeof window === 'undefined') {
+        return { error: 'OAuth sign-in is only available in the browser.' };
+      }
+
+      const destination = options.next ?? DEFAULT_AUTH_DESTINATION;
+      const redirectTo = buildOAuthCallbackUrl(destination);
+
+      // Fail fast (with friendly copy) when the Supabase project has not
+      // enabled this provider, instead of landing on a raw JSON error page.
+      const providers = await getEnabledOAuthProviders();
+      if (providers && providers[provider] === false) {
+        return { error: describeOAuthError('provider is not enabled') };
+      }
+
+      rememberOAuthDestination(destination);
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
@@ -90,7 +110,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       });
 
       if (error) {
-        return { error: error.message };
+        return {
+          error: describeOAuthError(error.code, error.message),
+        };
       }
 
       return { error: null };
@@ -101,7 +123,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const signOut = useCallback(async () => {
     if (!supabase) return;
     try {
-      await supabase.auth.signOut();
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        // Offline or already-revoked sessions still have to clear this device,
+        // otherwise the next refresh would silently sign the user back in.
+        await supabase.auth.signOut({ scope: 'local' });
+      }
+    } catch {
+      try {
+        await supabase.auth.signOut({ scope: 'local' });
+      } catch {
+        // Ignore: local state is still cleared below.
+      }
     } finally {
       setSession(null);
     }

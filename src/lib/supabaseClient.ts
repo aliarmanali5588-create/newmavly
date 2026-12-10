@@ -14,7 +14,9 @@ if (isSupabaseConfigured) {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
+      // OAuth returns an authorization code to /auth/callback (PKCE flow).
       detectSessionInUrl: true,
+      flowType: 'pkce',
     },
   });
 }

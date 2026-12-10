@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { AlertCircle, ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import homeBannerUrl from '../../HomeBanner.avif';
 import { useAuth, type OAuthProviderOption } from '../context/AuthContext';
+import { readNextFromLocation } from '../lib/authOAuth';
 import { MavlyButton } from './MavlyButton';
 import { MavlyLogo } from './MavlyLogo';
 
@@ -58,21 +59,55 @@ const GitHubIcon: React.FC<{ muted?: boolean }> = ({ muted }) => (
 interface LoginPageProps {
   onNavigateHome?: () => void;
   onNavigateDashboard?: () => void;
+  onNavigatePath?: (path: string) => void;
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({
   onNavigateHome,
   onNavigateDashboard,
+  onNavigatePath,
 }) => {
-  const { user, signInWithOAuth, signOut } = useAuth();
+  const { user, isLoading, signInWithOAuth, signOut } = useAuth();
   const [isAgeConfirmed, setIsAgeConfirmed] = useState(false);
   const [isTermsAccepted, setIsTermsAccepted] = useState(false);
   const [pendingProvider, setPendingProvider] =
     useState<OAuthProviderOption | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
+  const pendingTimerRef = useRef<number | null>(null);
+  const oauthInFlightRef = useRef(false);
+  const nextPath = readNextFromLocation();
 
   const canAuthenticate =
     isAgeConfirmed && isTermsAccepted && pendingProvider === null;
+
+  // An already-authenticated visitor should not stay on the login page.
+  useEffect(() => {
+    if (isLoading || !user || authError || pendingProvider !== null) return;
+    const destination = nextPath;
+    if (onNavigatePath) {
+      onNavigatePath(destination);
+    } else if (destination === '/dashboard' && onNavigateDashboard) {
+      onNavigateDashboard();
+    } else {
+      window.location.replace(destination);
+    }
+  }, [
+    isLoading,
+    user,
+    authError,
+    pendingProvider,
+    nextPath,
+    onNavigatePath,
+    onNavigateDashboard,
+  ]);
+
+  useEffect(() => {
+    return () => {
+      if (pendingTimerRef.current !== null) {
+        window.clearTimeout(pendingTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleBack = () => {
     if (window.history.length > 1) {
@@ -90,13 +125,33 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
   const handleOAuthLogin = async (provider: OAuthProviderOption) => {
     if (!isAgeConfirmed || !isTermsAccepted) return;
+    if (pendingProvider !== null || oauthInFlightRef.current) return;
+
+    oauthInFlightRef.current = true;
     setAuthError(null);
     setPendingProvider(provider);
-    const { error } = await signInWithOAuth(provider);
+
+    if (pendingTimerRef.current !== null) {
+      window.clearTimeout(pendingTimerRef.current);
+      pendingTimerRef.current = null;
+    }
+
+    const { error } = await signInWithOAuth(provider, { next: nextPath });
+
     if (error) {
+      oauthInFlightRef.current = false;
       setAuthError(error);
       setPendingProvider(null);
+      return;
     }
+
+    // The browser normally navigates to the provider immediately. If that
+    // navigation is blocked, never leave the button spinning forever.
+    pendingTimerRef.current = window.setTimeout(() => {
+      oauthInFlightRef.current = false;
+      setPendingProvider(null);
+      pendingTimerRef.current = null;
+    }, 15000);
   };
 
   return (
