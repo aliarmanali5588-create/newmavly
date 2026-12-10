@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { AlertCircle, ArrowRight, Check } from 'lucide-react';
+import { AlertCircle, ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import homeBannerUrl from '../../HomeBanner.avif';
 import { useAuth, type OAuthProviderOption } from '../context/AuthContext';
 import { MavlyButton } from './MavlyButton';
@@ -74,6 +74,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const canAuthenticate =
     isAgeConfirmed && isTermsAccepted && pendingProvider === null;
 
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      window.history.back();
+      return;
+    }
+
+    if (onNavigateHome) {
+      onNavigateHome();
+      return;
+    }
+
+    window.location.assign('/');
+  };
+
   const handleOAuthLogin = async (provider: OAuthProviderOption) => {
     if (!isAgeConfirmed || !isTermsAccepted) return;
     setAuthError(null);
@@ -86,7 +100,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   };
 
   return (
-    <main className="grid min-h-[100dvh] w-full grid-cols-1 bg-[var(--color-background)] md:grid-cols-2">
+    <main className="relative grid min-h-[100dvh] w-full grid-cols-1 bg-[var(--color-background)] md:grid-cols-2">
+      <button
+        type="button"
+        aria-label="Go back"
+        onClick={handleBack}
+        className="absolute left-5 top-5 z-10 cursor-pointer border-0 bg-transparent p-2 text-[var(--color-text-secondary)] transition-colors duration-150 hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/30"
+      >
+        <ArrowLeft aria-hidden="true" className="h-5 w-5" strokeWidth={1.75} />
+      </button>
+
       {/* Left Side: Full-Height Visual Area */}
       <motion.div
         initial={{ opacity: 0 }}
@@ -249,9 +272,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               </span>
               <span className="text-[13.5px] leading-[1.45] text-[var(--color-text-secondary)]">
                 I have read and agree to Mavly&apos;s{' '}
-                <span className="font-medium text-[var(--color-text-primary)]">
+                <a
+                  href="/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(event) => event.stopPropagation()}
+                  className="font-medium text-[var(--color-text-primary)] underline decoration-[var(--color-border-strong)] underline-offset-2 transition-colors hover:text-[var(--color-accent)]"
+                >
                   Terms and Conditions
-                </span>
+                </a>
                 .
               </span>
             </label>

@@ -239,7 +239,6 @@
   resize: none;
   overflow-y: auto;
   overflow-x: hidden;
-  overscroll-behavior-y: contain;
   overflow-wrap: break-word;
   word-break: break-word;
 }

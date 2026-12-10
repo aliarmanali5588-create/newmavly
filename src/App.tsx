@@ -270,9 +270,6 @@ function AppRoutes() {
       <MotionConfig reducedMotion="user">
         <TermsPage
           onNavigateHome={() => navigateTo('/')}
-          onNavigateToSection={navigateToSection}
-          onNavigateToLogin={() => navigateTo('/login')}
-          onNavigateToLegal={(route) => navigateTo(route)}
         />
       </MotionConfig>
     );
