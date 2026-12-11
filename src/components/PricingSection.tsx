@@ -24,9 +24,9 @@ const PLANS: PlanSpec[] = [
     id: 'starter',
     name: 'Starter',
     tagline: 'For turning early ideas into structured websites.',
-    monthlyPrice: '$12',
-    yearlyMonthlyEquivalent: '$9.60',
-    yearlyAnnualTotal: '$115.20',
+    monthlyPrice: '$19',
+    yearlyMonthlyEquivalent: '$15.20',
+    yearlyAnnualTotal: '$182.40',
     ctaLabel: 'Try The Magic',
     features: [
       'Prompt-to-website composer',

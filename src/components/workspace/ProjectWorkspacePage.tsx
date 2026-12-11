@@ -43,7 +43,6 @@ import {
   type StyleSubScreen,
   type ThemePreset,
   type WorkspaceDashboardTab,
-  type WorkspaceDomainDraft,
   type WorkspaceMessage,
   type WorkspaceMode,
   type WorkspaceSiteSettings,
@@ -115,6 +114,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   const [messages, setMessages] = useState<WorkspaceMessage[]>(
     INITIAL_WORKSPACE_MESSAGES
   );
+  const [codeRefreshSignal, setCodeRefreshSignal] = useState(0);
   const [selectedTheme, setSelectedTheme] = useState<ThemePreset>(
     THEME_PRESETS[0]
   );
@@ -126,7 +126,6 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     useState<PreviewPageId>('home');
   const [previewDevice, setPreviewDevice] = useState<PreviewDevice>('desktop');
   const [refreshCount, setRefreshCount] = useState(0);
-  const [domainDrafts, setDomainDrafts] = useState<WorkspaceDomainDraft[]>([]);
   const [siteSettings, setSiteSettings] = useState<WorkspaceSiteSettings>(
     INITIAL_SITE_SETTINGS
   );
@@ -171,6 +170,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   const deployPollTimerRef = useRef<number | null>(null);
   const previewProbeTimerRef = useRef<number | null>(null);
   const livePreviewStateRef = useRef<LivePreviewWorkerState>(livePreviewState);
+  const codeRefreshPendingRef = useRef(false);
   livePreviewStateRef.current = livePreviewState;
   const timelineStatusRef = useRef<string>(timelineState.status);
   timelineStatusRef.current = timelineState.status;
@@ -246,6 +246,12 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         const nextSecrets = statusData.secretsNeeded ?? [];
 
         const active = isAgentStatusActive(nextStatus);
+        if (active) {
+          codeRefreshPendingRef.current = true;
+        } else if (codeRefreshPendingRef.current) {
+          codeRefreshPendingRef.current = false;
+          setCodeRefreshSignal((value) => value + 1);
+        }
 
         setTimelineState((prev) => ({
           ...prev,
@@ -325,6 +331,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     }
 
     pollingStartRef.current = Date.now();
+    codeRefreshPendingRef.current = false;
     setMessages([
       {
         id: `live-init-${liveProjectId}`,
@@ -631,6 +638,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         tier: selectedTier,
       });
 
+      codeRefreshPendingRef.current = true;
       pollingStartRef.current = Date.now();
       setTimelineState((prev) => ({
         ...prev,
@@ -748,27 +756,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
     setActivePreviewPage('home');
     setPreviewDevice('desktop');
     setRefreshCount((prev) => prev + 1);
-    setDomainDrafts([]);
     setSiteSettings(INITIAL_SITE_SETTINGS);
-  };
-
-  const handleAddDomainDraft = (
-    domain: string,
-    target: 'project' | 'account'
-  ) => {
-    setDomainDrafts((prev) => [
-      ...prev,
-      {
-        id: `dom-${Date.now()}`,
-        domain,
-        target,
-        statusLabel: 'Preview only · Requires future hosting integration',
-      },
-    ]);
-  };
-
-  const handleRemoveDomainDraft = (id: string) => {
-    setDomainDrafts((prev) => prev.filter((item) => item.id !== id));
   };
 
   const handleSelectPreviewPageFromConversation = (page: PreviewPageId) => {
@@ -785,6 +773,16 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
   const resolvedProjectTitle = isLiveProject
     ? liveProject?.label || liveProjectId || 'Live Workspace'
     : siteSettings.siteTitle;
+
+  const handleRefreshLiveProject = useCallback(async () => {
+    if (!isLiveProject || !liveProjectId || !accessToken) return;
+    try {
+      const next = await getTotalumProject(accessToken, liveProjectId);
+      setLiveProject(next);
+    } catch {
+      // Panels surface their own errors; keep the last known project state.
+    }
+  }, [isLiveProject, liveProjectId, accessToken]);
 
   return (
     <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[var(--color-background)] text-[var(--color-text-primary)]">
@@ -993,11 +991,13 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
             <WorkspaceDashboardPane
               activeTab={dashboardTab}
               onSelectTab={setDashboardTab}
-              domains={domainDrafts}
-              onAddDomainDraft={handleAddDomainDraft}
-              onRemoveDomainDraft={handleRemoveDomainDraft}
-              siteSettings={siteSettings}
-              onSaveSettings={setSiteSettings}
+              accessToken={accessToken}
+              projectId={isLiveProject ? liveProjectId : null}
+              project={liveProject}
+              productionUrl={liveProductionUrl}
+              onRefreshProject={handleRefreshLiveProject}
+              codeRefreshSignal={codeRefreshSignal}
+              agentRunning={isSendingPrompt || timelineState.isPolling}
             />
           </motion.div>
         </main>

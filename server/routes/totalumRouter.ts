@@ -30,6 +30,165 @@ interface AuthedRequest extends Request {
   verifiedUser?: VerifiedSupabaseUser;
   supabaseAdmin?: SupabaseClient;
   ownedProject?: TotalumProjectRecord;
+  totalumProject?: Record<string, unknown>;
+}
+
+const DB_ENVS = new Set(['dev', 'live']);
+const SAFE_SQL_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
+const DOMAIN_NAME = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
+const ANALYTICS_METRICS = new Set([
+  'page_views',
+  'hits',
+  'uniques',
+  'errors',
+  'bytes',
+  'ttfb_p50',
+  'ttfb_p95',
+]);
+const ANALYTICS_DIMENSIONS = new Set([
+  'path',
+  'referrer',
+  'country',
+  'device',
+  'browser',
+  'os',
+  'status',
+  'hostname',
+]);
+
+const MUTATION_WINDOW_MS = 60_000;
+const MUTATION_MAX_PER_WINDOW = 30;
+const mutationBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function allowMutation(userId: string): boolean {
+  const now = Date.now();
+  const bucket = mutationBuckets.get(userId);
+  if (!bucket || bucket.resetAt <= now) {
+    mutationBuckets.set(userId, { count: 1, resetAt: now + MUTATION_WINDOW_MS });
+    return true;
+  }
+  if (bucket.count >= MUTATION_MAX_PER_WINDOW) return false;
+  bucket.count += 1;
+  return true;
+}
+
+function readEnv(value: unknown): 'dev' | 'live' | null {
+  return typeof value === 'string' && DB_ENVS.has(value)
+    ? (value as 'dev' | 'live')
+    : null;
+}
+
+function readTable(value: unknown): string | null {
+  return typeof value === 'string' && SAFE_SQL_IDENTIFIER.test(value)
+    ? value
+    : null;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+/** Rebuilds a Totalum database body from known fields only. */
+function buildDatabaseBody(
+  raw: unknown,
+  options: { requireTable: boolean }
+): { ok: true; body: Record<string, unknown> } | { ok: false; message: string } {
+  if (!isPlainObject(raw)) return { ok: false, message: 'A JSON body is required.' };
+
+  const env = readEnv(raw.env);
+  if (!env) return { ok: false, message: 'env must be "dev" or "live".' };
+
+  const body: Record<string, unknown> = { env };
+
+  if (options.requireTable) {
+    const table = readTable(raw.table);
+    if (!table) return { ok: false, message: 'A valid table name is required.' };
+    body.table = table;
+  }
+
+  if ('filter' in raw) {
+    if (!isPlainObject(raw.filter)) {
+      return { ok: false, message: 'filter must be an object.' };
+    }
+    body.filter = raw.filter;
+  }
+
+  if ('search' in raw && raw.search !== undefined) {
+    if (typeof raw.search !== 'string' || raw.search.length > 200) {
+      return { ok: false, message: 'search must be a string of at most 200 characters.' };
+    }
+    body.search = raw.search;
+  }
+
+  if ('sort' in raw && raw.sort !== undefined) {
+    if (!Array.isArray(raw.sort) || raw.sort.length > 3) {
+      return { ok: false, message: 'sort must be an array of at most 3 entries.' };
+    }
+    const sort: Array<{ column: string; dir: 'asc' | 'desc' }> = [];
+    for (const entry of raw.sort) {
+      if (!isPlainObject(entry)) return { ok: false, message: 'Invalid sort entry.' };
+      const column = typeof entry.column === 'string' ? entry.column : '';
+      const dir = entry.dir === 'desc' ? 'desc' : entry.dir === 'asc' ? 'asc' : null;
+      if (!column || !dir) return { ok: false, message: 'Invalid sort entry.' };
+      sort.push({ column, dir });
+    }
+    body.sort = sort;
+  }
+
+  if ('page' in raw) {
+    if (!isPlainObject(raw.page)) return { ok: false, message: 'page must be an object.' };
+    const limit = Number(raw.page.limit);
+    if (!Number.isInteger(limit) || limit < 1 || limit > 200) {
+      return { ok: false, message: 'page.limit must be between 1 and 200.' };
+    }
+    const page: Record<string, unknown> = { limit };
+    if (typeof raw.page.after === 'string' && raw.page.after) {
+      page.after = raw.page.after;
+    }
+    if (raw.page.offset !== undefined) {
+      const offset = Number(raw.page.offset);
+      if (!Number.isInteger(offset) || offset < 0 || offset > 10000) {
+        return { ok: false, message: 'page.offset must be between 0 and 10000.' };
+      }
+      if (page.after) {
+        return { ok: false, message: 'Send page.after or page.offset, not both.' };
+      }
+      page.offset = offset;
+    }
+    body.page = page;
+  }
+
+  if ('expand' in raw && raw.expand !== undefined) {
+    if (
+      !Array.isArray(raw.expand) ||
+      raw.expand.length > 5 ||
+      raw.expand.some((item) => typeof item !== 'string')
+    ) {
+      return { ok: false, message: 'expand must be an array of at most 5 column names.' };
+    }
+    body.expand = raw.expand;
+  }
+
+  if ('count' in raw && raw.count !== undefined) {
+    if (typeof raw.count !== 'boolean') {
+      return { ok: false, message: 'count must be a boolean.' };
+    }
+    body.count = raw.count;
+  }
+
+  return { ok: true, body };
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?$/;
+
+function readIsoDate(value: unknown): string | null {
+  return typeof value === 'string' && ISO_DATE.test(value) && !Number.isNaN(Date.parse(value))
+    ? value
+    : null;
+}
+
+function readProjectIdFromDb(req: AuthedRequest): string {
+  return req.ownedProject!.project_id;
 }
 
 function sendError(
@@ -506,6 +665,67 @@ export function createTotalumRouter(config: ServerConfig): Router {
         'Project ownership could not be verified. Please try again.'
       );
     }
+  };
+
+  // V2-only guard: legacy projects must be handled explicitly instead of
+  // silently calling newer-engine endpoints that would answer ENGINE_NOT_SUPPORTED.
+  const requireV2Project = async (
+    req: AuthedRequest,
+    res: Response,
+    next: NextFunction
+  ) => {
+    try {
+      const projectId = readProjectIdFromDb(req);
+      const projectRes = await callTotalumApi<Record<string, unknown>>(
+        config,
+        `/projects/${encodeURIComponent(projectId)}`,
+        { method: 'GET', timeoutMs: 15000 }
+      );
+      if (!projectRes.ok) {
+        forwardTotalumFailure(res, projectRes);
+        return;
+      }
+      const engineVersion = asString(projectRes.data?.engineVersion)?.toLowerCase();
+      if (engineVersion !== 'v2') {
+        sendError(
+          res,
+          409,
+          'ENGINE_NOT_SUPPORTED',
+          'This project runs on the legacy engine. Live database, analytics, files and domain tools require a V2 project.'
+        );
+        return;
+      }
+      req.totalumProject = projectRes.data ?? {};
+      next();
+    } catch (err) {
+      console.error('[totalum] engine guard failed:', {
+        error: err instanceof Error ? err.message : String(err),
+      });
+      sendError(
+        res,
+        500,
+        'PROJECT_CHECK_FAILED',
+        'Unable to verify the project engine. Please try again.'
+      );
+    }
+  };
+
+  const requireMutationAllowance = (
+    req: AuthedRequest,
+    res: Response,
+    next: NextFunction
+  ) => {
+    const userId = req.verifiedUser?.id;
+    if (!userId || !allowMutation(userId)) {
+      sendError(
+        res,
+        429,
+        'RATE_LIMITED',
+        'Too many changes. Please wait a minute and try again.'
+      );
+      return;
+    }
+    next();
   };
 
   router.use(requireSupabaseAuth);
@@ -1289,6 +1509,693 @@ export function createTotalumRouter(config: ServerConfig): Router {
           'DEPLOY_STATUS_FAILED',
           'Unable to check the deployment status. Please try again.'
         );
+      }
+    }
+  );
+  // -------------------------------------------------------------------------
+  // Live V2 project data. Every route resolves the Totalum project id from the
+  // verified Supabase ownership row, never from the browser path segment.
+  // -------------------------------------------------------------------------
+
+  const totalumPath = (req: AuthedRequest, suffix: string): string =>
+    `/projects/${encodeURIComponent(readProjectIdFromDb(req))}${suffix}`;
+
+  function readProjectPath(value: unknown, required: boolean): string | null {
+    if (value === undefined && !required) return '';
+    if (typeof value !== 'string') return null;
+    const trimmed = value.trim();
+    if (!trimmed) return required ? null : '';
+    if (trimmed.length > 500) return null;
+    if (
+      trimmed.startsWith('/') ||
+      /^[a-zA-Z]:/.test(trimmed) ||
+      trimmed.includes('\\') ||
+      trimmed.includes('..') ||
+      trimmed.includes('\0') ||
+      /%(?:2e|2f|5c|00)/i.test(trimmed)
+    ) {
+      return null;
+    }
+    const segments = trimmed.split('/');
+    if (segments.some((segment) => segment === '.')) return null;
+    const normalized = segments.filter(Boolean).join('/');
+    return normalized || (required ? null : '');
+  }
+
+  function readRecordId(value: unknown): string | null {
+    return typeof value === 'string' && value.length > 0 && value.length <= 500
+      ? value
+      : null;
+  }
+
+  // Signed source archives are documented on files.totalum.app. Only that
+  // host is accepted so a compromised response cannot redirect the browser to
+  // an arbitrary destination.
+  const SOURCE_ARCHIVE_HOST = 'files.totalum.app';
+
+  function sanitizeSourceDownloadUrl(value: unknown): URL | null {
+    if (typeof value !== 'string' || value.length > 4000) return null;
+    try {
+      const url = new URL(value);
+      if (url.protocol !== 'https:' || url.username || url.password) return null;
+      if (url.hostname !== SOURCE_ARCHIVE_HOST) return null;
+      return url;
+    } catch {
+      return null;
+    }
+  }
+
+  function sourceArchiveFormat(url: URL): 'tar.gz' | 'zip' | 'archive' {
+    const path = url.pathname.toLowerCase();
+    if (path.endsWith('.tar.gz') || path.endsWith('.tgz')) return 'tar.gz';
+    if (path.endsWith('.zip')) return 'zip';
+    return 'archive';
+  }
+
+  router.get(
+    '/projects/:projectId/database/schema',
+    requireOwnedProject,
+    requireV2Project,
+    async (req: AuthedRequest, res) => {
+      try {
+        const env = readEnv(req.query.env);
+        if (!env) {
+          sendError(res, 400, 'INVALID_ENV', 'env must be "dev" or "live".');
+          return;
+        }
+        const result = await callTotalumApi<Record<string, unknown>>(
+          config,
+          totalumPath(req, `/database/schema?env=${env}`),
+          { method: 'GET', timeoutMs: 20000 }
+        );
+        if (!result.ok || !result.data) {
+          forwardTotalumFailure(res, result);
+          return;
+        }
+        res.json({ errors: null, data: result.data });
+      } catch (err) {
+        console.error('[totalum] database schema failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(res, 500, 'DATABASE_SCHEMA_FAILED', 'Unable to load the database schema.');
+      }
+    }
+  );
+
+  router.post(
+    '/projects/:projectId/database/rows',
+    requireOwnedProject,
+    requireV2Project,
+    async (req: AuthedRequest, res) => {
+      try {
+        const built = buildDatabaseBody(req.body, { requireTable: true });
+        if (!built.ok) {
+          sendError(res, 400, 'INVALID_QUERY', built.message);
+          return;
+        }
+        if (!('page' in built.body)) {
+          sendError(res, 400, 'INVALID_QUERY', 'A page object is required.');
+          return;
+        }
+        const result = await callTotalumApi<Record<string, unknown>>(
+          config,
+          totalumPath(req, '/database/rows'),
+          { method: 'POST', body: built.body, timeoutMs: 25000 }
+        );
+        if (!result.ok || !result.data) {
+          forwardTotalumFailure(res, result);
+          return;
+        }
+        res.json({ errors: null, data: result.data });
+      } catch (err) {
+        console.error('[totalum] database rows failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(res, 500, 'DATABASE_ROWS_FAILED', 'Unable to load database records.');
+      }
+    }
+  );
+
+  router.post(
+    '/projects/:projectId/database/records',
+    requireOwnedProject,
+    requireV2Project,
+    requireMutationAllowance,
+    async (req: AuthedRequest, res) => {
+      try {
+        const raw = (req.body ?? {}) as Record<string, unknown>;
+        const built = buildDatabaseBody(raw, { requireTable: true });
+        if (!built.ok) {
+          sendError(res, 400, 'INVALID_RECORD', built.message);
+          return;
+        }
+        if (!isPlainObject(raw.data)) {
+          sendError(res, 400, 'INVALID_RECORD', 'data must be an object of column values.');
+          return;
+        }
+        const result = await callTotalumApi<Record<string, unknown>>(
+          config,
+          totalumPath(req, '/database/records'),
+          { method: 'POST', body: { ...built.body, data: raw.data }, timeoutMs: 25000 }
+        );
+        if (!result.ok || !result.data) {
+          forwardTotalumFailure(res, result);
+          return;
+        }
+        res.status(201).json({ errors: null, data: result.data });
+      } catch (err) {
+        console.error('[totalum] record insert failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(res, 500, 'RECORD_INSERT_FAILED', 'Unable to create the record.');
+      }
+    }
+  );
+
+  router.patch(
+    '/projects/:projectId/database/records/:recordId',
+    requireOwnedProject,
+    requireV2Project,
+    requireMutationAllowance,
+    async (req: AuthedRequest, res) => {
+      try {
+        const raw = (req.body ?? {}) as Record<string, unknown>;
+        const built = buildDatabaseBody(raw, { requireTable: true });
+        if (!built.ok) {
+          sendError(res, 400, 'INVALID_RECORD', built.message);
+          return;
+        }
+        if (!isPlainObject(raw.data) || Object.keys(raw.data).length === 0) {
+          sendError(res, 400, 'INVALID_RECORD', 'data must name at least one column.');
+          return;
+        }
+        const recordId = readRecordId(req.params.recordId);
+        if (!recordId) {
+          sendError(res, 400, 'INVALID_RECORD_ID', 'A valid record id is required.');
+          return;
+        }
+        const result = await callTotalumApi<Record<string, unknown>>(
+          config,
+          totalumPath(req, `/database/records/${encodeURIComponent(recordId)}`),
+          { method: 'PATCH', body: { ...built.body, data: raw.data }, timeoutMs: 25000 }
+        );
+        if (!result.ok || !result.data) {
+          forwardTotalumFailure(res, result);
+          return;
+        }
+        res.json({ errors: null, data: result.data });
+      } catch (err) {
+        console.error('[totalum] record update failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(res, 500, 'RECORD_UPDATE_FAILED', 'Unable to update the record.');
+      }
+    }
+  );
+
+  router.delete(
+    '/projects/:projectId/database/records/:recordId',
+    requireOwnedProject,
+    requireV2Project,
+    requireMutationAllowance,
+    async (req: AuthedRequest, res) => {
+      try {
+        const raw = (req.body ?? {}) as Record<string, unknown>;
+        const env = readEnv(raw.env);
+        const table = readTable(raw.table);
+        if (!env || !table) {
+          sendError(res, 400, 'INVALID_RECORD', 'env and table are required.');
+          return;
+        }
+        const recordId = readRecordId(req.params.recordId);
+        if (!recordId) {
+          sendError(res, 400, 'INVALID_RECORD_ID', 'A valid record id is required.');
+          return;
+        }
+        const result = await callTotalumApi<Record<string, unknown>>(
+          config,
+          totalumPath(req, `/database/records/${encodeURIComponent(recordId)}`),
+          { method: 'DELETE', body: { env, table }, timeoutMs: 25000 }
+        );
+        if (!result.ok || !result.data) {
+          forwardTotalumFailure(res, result);
+          return;
+        }
+        res.json({ errors: null, data: result.data });
+      } catch (err) {
+        console.error('[totalum] record delete failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(res, 500, 'RECORD_DELETE_FAILED', 'Unable to delete the record.');
+      }
+    }
+  );
+
+  router.get(
+    '/projects/:projectId/domain',
+    requireOwnedProject,
+    requireV2Project,
+    async (req: AuthedRequest, res) => {
+      try {
+        const result = await callTotalumApi<Record<string, unknown> | null>(
+          config,
+          totalumPath(req, '/domain'),
+          { method: 'GET', timeoutMs: 20000 }
+        );
+        if (!result.ok) {
+          forwardTotalumFailure(res, result);
+          return;
+        }
+        res.json({ errors: null, data: result.data });
+      } catch (err) {
+        console.error('[totalum] domain read failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(res, 500, 'DOMAIN_READ_FAILED', 'Unable to load the domain status.');
+      }
+    }
+  );
+
+  router.put(
+    '/projects/:projectId/domain',
+    requireOwnedProject,
+    requireV2Project,
+    requireMutationAllowance,
+    async (req: AuthedRequest, res) => {
+      try {
+        const raw = (req.body ?? {}) as Record<string, unknown>;
+        const hostname =
+          typeof raw.hostname === 'string'
+            ? raw.hostname.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '')
+            : '';
+        if (!hostname || !DOMAIN_NAME.test(hostname) || hostname.endsWith('.totalum-project.com')) {
+          sendError(res, 400, 'INVALID_DOMAIN', 'Enter a valid domain such as app.example.com.');
+          return;
+        }
+        const result = await callTotalumApi<Record<string, unknown>>(
+          config,
+          totalumPath(req, '/domain'),
+          { method: 'PUT', body: { hostname }, timeoutMs: 25000 }
+        );
+        if (!result.ok || !result.data) {
+          forwardTotalumFailure(res, result);
+          return;
+        }
+        res.json({ errors: null, data: result.data });
+      } catch (err) {
+        console.error('[totalum] domain attach failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(res, 500, 'DOMAIN_ATTACH_FAILED', 'Unable to connect the domain.');
+      }
+    }
+  );
+
+  router.get(
+    '/projects/:projectId/analytics',
+    requireOwnedProject,
+    requireV2Project,
+    async (req: AuthedRequest, res) => {
+      try {
+        const params = new URLSearchParams();
+        const metricRaw = typeof req.query.metric === 'string' ? req.query.metric : '';
+        if (metricRaw) {
+          const requested = metricRaw
+            .split(',')
+            .map((m) => m.trim())
+            .filter(Boolean);
+          if (requested.length > 4) {
+            sendError(res, 400, 'INVALID_METRIC', 'At most 4 metrics can be requested at once.');
+            return;
+          }
+          if (requested.length === 0 || requested.some((m) => !ANALYTICS_METRICS.has(m))) {
+            sendError(res, 400, 'INVALID_METRIC', 'metric contains no supported value.');
+            return;
+          }
+          params.set('metric', requested.join(','));
+        }
+        if (typeof req.query.dimension === 'string' && req.query.dimension) {
+          if (!ANALYTICS_DIMENSIONS.has(req.query.dimension)) {
+            sendError(res, 400, 'INVALID_DIMENSION', 'Unsupported analytics dimension.');
+            return;
+          }
+          params.set('dimension', req.query.dimension);
+        }
+        if (typeof req.query.granularity === 'string' && req.query.granularity) {
+          const allowed = new Set(['minute', 'hour', 'day']);
+          if (!allowed.has(req.query.granularity)) {
+            sendError(res, 400, 'INVALID_GRANULARITY', 'granularity must be minute, hour or day.');
+            return;
+          }
+          params.set('granularity', req.query.granularity);
+        }
+        if (typeof req.query.env === 'string' && req.query.env) {
+          if (req.query.env !== 'dev' && req.query.env !== 'live') {
+            sendError(res, 400, 'INVALID_ENV', 'env must be dev or live.');
+            return;
+          }
+          params.set('env', req.query.env);
+        }
+        for (const key of ['from', 'to'] as const) {
+          const value = req.query[key];
+          if (value === undefined) continue;
+          const iso = readIsoDate(value);
+          if (!iso) {
+            sendError(res, 400, 'INVALID_DATE_RANGE', `${key} must be an ISO 8601 date.`);
+            return;
+          }
+          params.set(key, iso);
+        }
+        if (typeof req.query.limit === 'string' && req.query.limit) {
+          const limit = Number(req.query.limit);
+          if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+            sendError(res, 400, 'INVALID_LIMIT', 'limit must be between 1 and 100.');
+            return;
+          }
+          params.set('limit', String(limit));
+        }
+        if (typeof req.query.bots === 'string' && req.query.bots) {
+          const allowed = new Set(['exclude', 'include', 'only']);
+          if (!allowed.has(req.query.bots)) {
+            sendError(res, 400, 'INVALID_BOTS_FILTER', 'bots must be exclude, include or only.');
+            return;
+          }
+          params.set('bots', req.query.bots);
+        }
+
+        const query = params.toString();
+        const result = await callTotalumApi<Record<string, unknown>>(
+          config,
+          totalumPath(req, `/analytics/site${query ? `?${query}` : ''}`),
+          { method: 'GET', timeoutMs: 25000 }
+        );
+        if (!result.ok || !result.data) {
+          forwardTotalumFailure(res, result);
+          return;
+        }
+        res.json({ errors: null, data: result.data });
+      } catch (err) {
+        console.error('[totalum] analytics failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(res, 500, 'ANALYTICS_FAILED', 'Unable to load site analytics.');
+      }
+    }
+  );
+
+  router.get(
+    '/projects/:projectId/usage',
+    requireOwnedProject,
+    requireV2Project,
+    async (req: AuthedRequest, res) => {
+      try {
+        const from = readIsoDate(req.query.from);
+        const to = readIsoDate(req.query.to);
+        if (!from || !to) {
+          sendError(res, 400, 'INVALID_DATE_RANGE', 'from and to ISO 8601 dates are required.');
+          return;
+        }
+        const params = new URLSearchParams({ from, to });
+        if (typeof req.query.groupBy === 'string' && req.query.groupBy) {
+          if (req.query.groupBy !== 'day' && req.query.groupBy !== 'month') {
+            sendError(res, 400, 'INVALID_GROUP_BY', 'groupBy must be day or month.');
+            return;
+          }
+          params.set('groupBy', req.query.groupBy);
+        }
+        if (typeof req.query.env === 'string' && req.query.env) {
+          const allowed = new Set(['dev', 'live', 'all']);
+          if (!allowed.has(req.query.env)) {
+            sendError(res, 400, 'INVALID_ENV', 'env must be dev, live or all.');
+            return;
+          }
+          params.set('env', req.query.env);
+        }
+        const result = await callTotalumApi<Record<string, unknown>>(
+          config,
+          totalumPath(req, `/usage?${params.toString()}`),
+          { method: 'GET', timeoutMs: 25000 }
+        );
+        if (!result.ok || !result.data) {
+          forwardTotalumFailure(res, result);
+          return;
+        }
+        res.json({ errors: null, data: result.data });
+      } catch (err) {
+        console.error('[totalum] usage failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(res, 500, 'USAGE_FAILED', 'Unable to load usage information.');
+      }
+    }
+  );
+
+  router.get(
+    '/projects/:projectId/files/tree',
+    requireOwnedProject,
+    requireV2Project,
+    async (req: AuthedRequest, res) => {
+      try {
+        const params = new URLSearchParams();
+        if (req.query.path !== undefined) {
+          const path = readProjectPath(req.query.path, false);
+          if (path === null) {
+            sendError(res, 400, 'INVALID_PATH', 'path must be a relative project path.');
+            return;
+          }
+          if (path) params.set('path', path);
+        }
+        for (const [key, max] of [['limit', 5000], ['offset', 100000]] as const) {
+          if (req.query[key] === undefined) continue;
+          const value = Number(req.query[key]);
+          if (!Number.isInteger(value) || value < 0 || value > max) {
+            sendError(res, 400, 'INVALID_PAGING', `${key} is out of range.`);
+            return;
+          }
+          params.set(key, String(value));
+        }
+        const query = params.toString();
+        const result = await callTotalumApi<Record<string, unknown>>(
+          config,
+          totalumPath(req, `/files/tree${query ? `?${query}` : ''}`),
+          { method: 'GET', timeoutMs: 25000 }
+        );
+        if (!result.ok || !result.data) {
+          forwardTotalumFailure(res, result);
+          return;
+        }
+        res.json({ errors: null, data: result.data });
+      } catch (err) {
+        console.error('[totalum] file tree failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(res, 500, 'FILE_TREE_FAILED', 'Unable to load the project files.');
+      }
+    }
+  );
+
+  const readFileContent = async (req: AuthedRequest, res: Response) => {
+    try {
+      const path = readProjectPath(req.query.path, true);
+      if (!path) {
+        sendError(res, 400, 'INVALID_PATH', 'A valid relative file path is required.');
+        return;
+      }
+      const result = await callTotalumApi<Record<string, unknown>>(
+        config,
+        totalumPath(req, `/files/content?path=${encodeURIComponent(path)}`),
+        { method: 'GET', timeoutMs: 25000 }
+      );
+      if (!result.ok || !result.data) {
+        forwardTotalumFailure(res, result);
+        return;
+      }
+      res.json({ errors: null, data: result.data });
+    } catch (err) {
+      console.error('[totalum] file read failed:', {
+        error: err instanceof Error ? err.message : String(err),
+      });
+      sendError(res, 500, 'FILE_READ_FAILED', 'Unable to read the file.');
+    }
+  };
+
+  router.get(
+    '/projects/:projectId/files/content',
+    requireOwnedProject,
+    requireV2Project,
+    readFileContent
+  );
+
+  // Kept for older clients; both map to Totalum's /files/content endpoint.
+  router.get(
+    '/projects/:projectId/files/read',
+    requireOwnedProject,
+    requireV2Project,
+    readFileContent
+  );
+
+  router.get(
+    '/projects/:projectId/source-code/download',
+    requireOwnedProject,
+    requireV2Project,
+    requireMutationAllowance,
+    async (req: AuthedRequest, res) => {
+      try {
+        const result = await callTotalumApi<{
+          filesCount?: unknown;
+          lastCommitSha?: unknown;
+          downloadUrl?: unknown;
+        }>(config, totalumPath(req, '/source-code'), {
+          method: 'GET',
+          timeoutMs: 30000,
+        });
+        if (!result.ok || !result.data) {
+          forwardTotalumFailure(res, result);
+          return;
+        }
+
+        const url = sanitizeSourceDownloadUrl(result.data.downloadUrl);
+        if (!url) {
+          sendError(
+            res,
+            502,
+            'INVALID_DOWNLOAD_URL',
+            'Totalum did not return a valid source archive link.'
+          );
+          return;
+        }
+
+        const filesCount =
+          typeof result.data.filesCount === 'number' &&
+          Number.isFinite(result.data.filesCount) &&
+          result.data.filesCount >= 0
+            ? result.data.filesCount
+            : null;
+        const lastCommitSha =
+          typeof result.data.lastCommitSha === 'string'
+            ? result.data.lastCommitSha
+            : null;
+
+        // The signed URL is handed to the browser but never stored or logged.
+        res.setHeader('Cache-Control', 'no-store');
+        res.json({
+          errors: null,
+          data: {
+            filesCount,
+            lastCommitSha,
+            downloadUrl: url.toString(),
+            format: sourceArchiveFormat(url),
+          },
+        });
+      } catch (err) {
+        console.error('[totalum] source archive failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(
+          res,
+          500,
+          'SOURCE_ARCHIVE_FAILED',
+          'Unable to prepare the source archive.'
+        );
+      }
+    }
+  );
+
+  router.get(
+    '/projects/:projectId/settings',
+    requireOwnedProject,
+    requireV2Project,
+    async (req: AuthedRequest, res) => {
+      res.json({ errors: null, data: req.totalumProject ?? {} });
+    }
+  );
+
+  router.patch(
+    '/projects/:projectId/settings',
+    requireOwnedProject,
+    requireV2Project,
+    requireMutationAllowance,
+    async (req: AuthedRequest, res) => {
+      try {
+        const raw = (req.body ?? {}) as Record<string, unknown>;
+        const patch: Record<string, unknown> = {};
+        if (raw.label !== undefined) {
+          if (typeof raw.label !== 'string' || !raw.label.trim() || raw.label.trim().length > 80) {
+            sendError(res, 400, 'INVALID_LABEL', 'label must be 1-80 characters.');
+            return;
+          }
+          patch.label = raw.label.trim();
+        }
+        if (raw.description !== undefined) {
+          if (raw.description !== null && typeof raw.description !== 'string') {
+            sendError(res, 400, 'INVALID_DESCRIPTION', 'description must be a string or null.');
+            return;
+          }
+          if (typeof raw.description === 'string' && raw.description.length > 500) {
+            sendError(res, 400, 'INVALID_DESCRIPTION', 'description must be at most 500 characters.');
+            return;
+          }
+          patch.description = raw.description;
+        }
+        if (Object.keys(patch).length === 0) {
+          sendError(res, 400, 'NO_CHANGES', 'Provide label or description to update.');
+          return;
+        }
+        const result = await callTotalumApi<Record<string, unknown>>(
+          config,
+          totalumPath(req, ''),
+          { method: 'PATCH', body: patch, timeoutMs: 20000 }
+        );
+        if (!result.ok || !result.data) {
+          forwardTotalumFailure(res, result);
+          return;
+        }
+        const dbPatch: { label?: string; description?: string | null } = {};
+        if (typeof patch.label === 'string') dbPatch.label = patch.label;
+        if ('description' in patch) dbPatch.description = patch.description as string | null;
+        try {
+          await updateOwnedProjectInDb(
+            req.supabaseAdmin!,
+            readProjectIdFromDb(req),
+            req.verifiedUser!.id,
+            dbPatch
+          );
+        } catch (dbErr) {
+          console.error('[totalum] settings saved remotely but local sync failed:', {
+            error: dbErr instanceof Error ? dbErr.message : String(dbErr),
+          });
+        }
+        res.json({ errors: null, data: result.data });
+      } catch (err) {
+        console.error('[totalum] settings update failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(res, 500, 'SETTINGS_UPDATE_FAILED', 'Unable to save project settings.');
+      }
+    }
+  );
+
+  router.get(
+    '/projects/:projectId/state',
+    requireOwnedProject,
+    requireV2Project,
+    async (req: AuthedRequest, res) => {
+      try {
+        const result = await callTotalumApi<Record<string, unknown>>(
+          config,
+          totalumPath(req, '/state'),
+          { method: 'GET', timeoutMs: 20000 }
+        );
+        if (!result.ok || !result.data) {
+          forwardTotalumFailure(res, result);
+          return;
+        }
+        res.json({ errors: null, data: result.data });
+      } catch (err) {
+        console.error('[totalum] project state failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(res, 500, 'PROJECT_STATE_FAILED', 'Unable to load the project state.');
       }
     }
   );

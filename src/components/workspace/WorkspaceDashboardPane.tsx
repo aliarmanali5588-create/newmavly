@@ -14,22 +14,21 @@ import { ConnectorsPanel } from './panels/ConnectorsPanel';
 import { DatabasePanel } from './panels/DatabasePanel';
 import { DomainsPanel } from './panels/DomainsPanel';
 import { SiteSettingsPanel } from './panels/SiteSettingsPanel';
-import type {
-  WorkspaceDashboardTab,
-  WorkspaceDomainDraft,
-  WorkspaceSiteSettings,
-} from './workspaceData';
+import type { TotalumProjectSummary } from '../../services/totalumApi';
+import type { WorkspaceDashboardTab } from './workspaceData';
 
 const easeSlide = [0.4, 0, 0.2, 1] as const;
 
 interface WorkspaceDashboardPaneProps {
   activeTab: WorkspaceDashboardTab;
   onSelectTab: (tab: WorkspaceDashboardTab) => void;
-  domains: WorkspaceDomainDraft[];
-  onAddDomainDraft: (domain: string, target: 'project' | 'account') => void;
-  onRemoveDomainDraft: (id: string) => void;
-  siteSettings: WorkspaceSiteSettings;
-  onSaveSettings: (next: WorkspaceSiteSettings) => void;
+  accessToken: string | null;
+  projectId: string | null;
+  project: TotalumProjectSummary | null;
+  productionUrl: string | null;
+  onRefreshProject: () => void;
+  codeRefreshSignal: number;
+  agentRunning: boolean;
 }
 
 const DASHBOARD_NAV_ITEMS: readonly {
@@ -48,11 +47,13 @@ const DASHBOARD_NAV_ITEMS: readonly {
 export const WorkspaceDashboardPane: React.FC<WorkspaceDashboardPaneProps> = ({
   activeTab,
   onSelectTab,
-  domains,
-  onAddDomainDraft,
-  onRemoveDomainDraft,
-  siteSettings,
-  onSaveSettings,
+  accessToken,
+  projectId,
+  project,
+  productionUrl,
+  onRefreshProject,
+  codeRefreshSignal,
+  agentRunning,
 }) => {
   const shouldReduceMotion = useReducedMotion();
 
@@ -121,25 +122,41 @@ export const WorkspaceDashboardPane: React.FC<WorkspaceDashboardPaneProps> = ({
           animate={{ opacity: 1 }}
           transition={{ duration: 0.2, ease: easeSlide }}
         >
-          {activeTab === 'database' && <DatabasePanel />}
+          {activeTab === 'database' && (
+            <DatabasePanel accessToken={accessToken} projectId={projectId} />
+          )}
           {activeTab === 'domains' && (
             <DomainsPanel
-              domains={domains}
-              onAddDomainDraft={onAddDomainDraft}
-              onRemoveDomainDraft={onRemoveDomainDraft}
+              accessToken={accessToken}
+              projectId={projectId}
+              productionUrl={productionUrl}
+              onRefreshProject={onRefreshProject}
             />
           )}
           {activeTab === 'analytics' && (
             <AnalyticsPanel
+              accessToken={accessToken}
+              projectId={projectId}
               onManageDomains={() => onSelectTab('domains')}
             />
           )}
-          {activeTab === 'code' && <CodePanel />}
-          {activeTab === 'connectors' && <ConnectorsPanel />}
+          {activeTab === 'code' && (
+            <CodePanel
+              accessToken={accessToken}
+              projectId={projectId}
+              refreshSignal={codeRefreshSignal}
+              agentRunning={agentRunning}
+            />
+          )}
+          {activeTab === 'connectors' && (
+            <ConnectorsPanel projectId={projectId} />
+          )}
           {activeTab === 'settings' && (
             <SiteSettingsPanel
-              siteSettings={siteSettings}
-              onSaveSettings={onSaveSettings}
+              accessToken={accessToken}
+              projectId={projectId}
+              project={project}
+              onRefreshProject={onRefreshProject}
             />
           )}
         </motion.div>

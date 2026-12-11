@@ -105,8 +105,8 @@ export const ADMIN_MAVLY_PLANS: readonly AdminPlanDefinition[] = [
   {
     id: 'Starter',
     name: 'Starter',
-    monthlyUsdLabel: '$12 / mo',
-    yearlyMonthlyUsdLabel: '$9.60 / mo billed yearly',
+    monthlyUsdLabel: '$19 / mo',
+    yearlyMonthlyUsdLabel: '$15.20 / mo billed yearly',
     summary: 'For turning early ideas into structured websites.',
     isPaid: true,
   },

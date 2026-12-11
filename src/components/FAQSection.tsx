@@ -57,7 +57,7 @@ const FAQ_ITEMS: FAQItem[] = [
     number: '07',
     question: 'What pricing plans does Mavly offer?',
     answer:
-      'Mavly offers Starter ($12/month), Pro ($29/month), Agency ($59/month), and Custom plans. Choosing yearly billing saves 20% across all standard plans.',
+      'Mavly offers Starter ($19/month), Pro ($29/month), Agency ($59/month), and Custom plans. Choosing yearly billing saves 20% across all standard plans.',
   },
   {
     id: 'teams-larger-projects',

@@ -84,19 +84,19 @@ export const SettingsBillingPage: React.FC<SettingsBillingPageProps> = ({
 
             <div className="mt-2 flex items-baseline gap-2 tabular-nums">
               <span className="text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--color-text-primary)]">
-                {isYearly ? '$9.60' : '$12'}
+                {isYearly ? '$15.20' : '$19'}
               </span>
               <span className="text-[14px] text-[var(--color-text-muted)]">/ month</span>
               {isYearly && (
                 <span className="ml-1 text-[13px] text-[var(--color-text-muted)] line-through">
-                  $12
+                  $19
                 </span>
               )}
             </div>
 
             <p className="mt-1.5 text-[12.5px] text-[var(--color-text-muted)] tabular-nums">
               {isYearly
-                ? 'Billed $115.20 annually (USD) · Sample preview'
+                ? 'Billed $182.40 annually (USD) · Sample preview'
                 : 'Billed monthly in USD · Sample preview'}
             </p>
 
@@ -123,7 +123,7 @@ export const SettingsBillingPage: React.FC<SettingsBillingPageProps> = ({
             <ul className="mt-3 space-y-2 text-[13px] tabular-nums">
               <li className="flex items-center justify-between text-[var(--color-text-primary)]">
                 <span className="font-medium">Starter</span>
-                <span>{isYearly ? '$9.60/mo' : '$12/mo'}</span>
+                <span>{isYearly ? '$15.20/mo' : '$19/mo'}</span>
               </li>
               <li className="flex items-center justify-between text-[var(--color-text-secondary)]">
                 <span>Pro</span>

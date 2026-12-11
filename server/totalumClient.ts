@@ -38,7 +38,7 @@ export async function callTotalumApi<T = Record<string, unknown>>(
   config: ServerConfig,
   endpointPath: string,
   options: {
-    method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+    method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
     body?: unknown;
     timeoutMs?: number;
   } = {}

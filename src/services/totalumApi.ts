@@ -242,13 +242,15 @@ export class TotalumApiClientError extends Error {
   }
 }
 
-async function requestTotalumApi<T>(
+export async function requestTotalumApi<T>(
   path: string,
   accessToken: string | null,
   options: {
-    method?: 'GET' | 'POST' | 'PATCH';
+    method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
     body?: unknown;
     timeoutMs?: number;
+    /** Keep a documented `data: null` answer instead of returning `{}`. */
+    allowNull?: boolean;
   } = {}
 ): Promise<T> {
   const controller = new AbortController();
@@ -315,7 +317,9 @@ async function requestTotalumApi<T>(
       });
     }
 
-    return (payload?.data ?? ({} as T)) as T;
+    const data = payload?.data ?? null;
+    if (data === null && options.allowNull) return null as T;
+    return (data ?? ({} as T)) as T;
   } catch (err) {
     if (err instanceof TotalumApiClientError) {
       throw err;
