@@ -3,8 +3,16 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FC,
+  type ReactNode,
+} from 'react';
 import { MotionConfig } from 'motion/react';
+import { Loader2 } from 'lucide-react';
 import { Navbar, type HomepageSectionId } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { IdeaToWebsite } from './components/IdeaToWebsite';
@@ -30,7 +38,9 @@ import {
 import { AdminRouter } from './components/admin/AdminRouter';
 import { useAdaptiveFavicon } from './utils/adaptiveFavicon';
 import { ThemeProvider } from './context/ThemeContext';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { sanitizeRedirectPath } from './lib/authOAuth';
+import { MavlyLogo } from './components/MavlyLogo';
 
 const OBSERVED_SECTION_IDS: HomepageSectionId[] = [
   'website-showcase',
@@ -42,6 +52,50 @@ const OBSERVED_SECTION_IDS: HomepageSectionId[] = [
 function isHomepageSectionId(value: string): value is HomepageSectionId {
   return (OBSERVED_SECTION_IDS as string[]).includes(value);
 }
+
+const AuthGateScreen: FC<{ message: string }> = ({ message }) => (
+  <main className="flex min-h-[100dvh] w-full items-center justify-center bg-[var(--color-background)] px-4 py-10">
+    <section
+      aria-live="polite"
+      className="w-full max-w-[400px] rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center shadow-[var(--color-shadow-card)] sm:p-9"
+    >
+      <div className="mb-7 flex justify-center">
+        <MavlyLogo size="auth" />
+      </div>
+      <div className="flex items-center justify-center gap-2 text-[14px] font-medium text-[var(--color-text-primary)]">
+        <Loader2
+          aria-hidden="true"
+          className="h-4 w-4 animate-spin text-[var(--color-accent)]"
+          strokeWidth={2}
+        />
+        <span>{message}</span>
+      </div>
+    </section>
+  </main>
+);
+
+const RequireAuth: FC<{
+  children: ReactNode;
+  nextPath: string;
+}> = ({ children, nextPath }) => {
+  const { user, isLoading } = useAuth();
+
+  useEffect(() => {
+    if (isLoading || user) return;
+    const destination = sanitizeRedirectPath(nextPath);
+    window.location.replace(`/login?next=${encodeURIComponent(destination)}`);
+  }, [isLoading, user, nextPath]);
+
+  if (isLoading) {
+    return <AuthGateScreen message="Checking your session…" />;
+  }
+
+  if (!user) {
+    return <AuthGateScreen message="Redirecting to sign in…" />;
+  }
+
+  return <>{children}</>;
+};
 
 function AppRoutes() {
   useAdaptiveFavicon();
@@ -328,12 +382,14 @@ function AppRoutes() {
             : '/dashboard';
 
     return (
-      <MotionConfig reducedMotion="user">
-        <DashboardLayout
-          activeRoute={resolvedDashboardRoute}
-          onNavigate={navigateTo}
-        />
-      </MotionConfig>
+      <RequireAuth nextPath={`${pathname}${search}`}>
+        <MotionConfig reducedMotion="user">
+          <DashboardLayout
+            activeRoute={resolvedDashboardRoute}
+            onNavigate={navigateTo}
+          />
+        </MotionConfig>
+      </RequireAuth>
     );
   }
 
@@ -350,12 +406,14 @@ function AppRoutes() {
     const liveProjectId = workspaceSearchParams.get('project')?.trim() || null;
 
     return (
-      <MotionConfig reducedMotion="user">
-        <ProjectWorkspacePage
-          onNavigate={navigateTo}
-          liveProjectId={liveProjectId}
-        />
-      </MotionConfig>
+      <RequireAuth nextPath={`${pathname}${search}`}>
+        <MotionConfig reducedMotion="user">
+          <ProjectWorkspacePage
+            onNavigate={navigateTo}
+            liveProjectId={liveProjectId}
+          />
+        </MotionConfig>
+      </RequireAuth>
     );
   }
 

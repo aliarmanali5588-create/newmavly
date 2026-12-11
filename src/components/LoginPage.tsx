@@ -136,22 +136,30 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       pendingTimerRef.current = null;
     }
 
-    const { error } = await signInWithOAuth(provider, { next: nextPath });
+    try {
+      const { error } = await signInWithOAuth(provider, { next: nextPath });
 
-    if (error) {
+      if (error) {
+        oauthInFlightRef.current = false;
+        setAuthError(error);
+        setPendingProvider(null);
+        return;
+      }
+
+      // The browser normally navigates to the provider immediately. If that
+      // navigation is blocked, never leave the button spinning forever.
+      pendingTimerRef.current = window.setTimeout(() => {
+        oauthInFlightRef.current = false;
+        setPendingProvider(null);
+        pendingTimerRef.current = null;
+      }, 15000);
+    } catch {
       oauthInFlightRef.current = false;
-      setAuthError(error);
+      setAuthError(
+        'We could not start sign-in. Check your connection and try again.'
+      );
       setPendingProvider(null);
-      return;
     }
-
-    // The browser normally navigates to the provider immediately. If that
-    // navigation is blocked, never leave the button spinning forever.
-    pendingTimerRef.current = window.setTimeout(() => {
-      oauthInFlightRef.current = false;
-      setPendingProvider(null);
-      pendingTimerRef.current = null;
-    }, 15000);
   };
 
   return (
@@ -244,6 +252,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               size="lg"
               fullWidth
               disabled={!canAuthenticate}
+              aria-busy={pendingProvider === 'google'}
               onClick={() => void handleOAuthLogin('google')}
             >
               <GoogleIcon muted={!canAuthenticate} />
@@ -259,6 +268,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               size="lg"
               fullWidth
               disabled={!canAuthenticate}
+              aria-busy={pendingProvider === 'github'}
               onClick={() => void handleOAuthLogin('github')}
             >
               <GitHubIcon muted={!canAuthenticate} />

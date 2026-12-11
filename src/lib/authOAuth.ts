@@ -6,14 +6,58 @@
  * validated as a same-origin path to avoid open redirects.
  */
 
+export type OAuthProviderOption = 'google' | 'github';
+
+export const OAUTH_PROVIDERS: readonly OAuthProviderOption[] = [
+  'google',
+  'github',
+] as const;
+
 export const DEFAULT_AUTH_DESTINATION = '/dashboard';
 export const AUTH_CALLBACK_PATH = '/auth/callback';
+
+const FALLBACK_ORIGIN = 'http://localhost';
+const PENDING_FLOW_STORAGE_KEY = 'mavly:oauth-flow';
+const NEXT_STORAGE_KEY = 'mavly:oauth-next';
+const PENDING_FLOW_TTL_MS = 30 * 60 * 1000;
+
+export function isOAuthProviderOption(
+  value: unknown
+): value is OAuthProviderOption {
+  return (
+    typeof value === 'string' &&
+    (OAUTH_PROVIDERS as readonly string[]).includes(value)
+  );
+}
+
+function readPublicEnv(key: string): string | undefined {
+  const env = (
+    import.meta as ImportMeta & {
+      env?: Record<string, unknown>;
+    }
+  ).env;
+  const value = env?.[key];
+  return typeof value === 'string' ? value.trim() : undefined;
+}
+
+function normalizeHttpOrigin(value: string | null | undefined): string | null {
+  if (!value || typeof value !== 'string') return null;
+  try {
+    const parsed = new URL(value.trim());
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return null;
+    }
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
 
 function getOrigin(): string {
   if (typeof window !== 'undefined' && window.location?.origin) {
     return window.location.origin;
   }
-  return 'http://localhost';
+  return FALLBACK_ORIGIN;
 }
 
 /**
@@ -41,9 +85,11 @@ export function sanitizeRedirectPath(
   if (candidate.includes('\\')) return DEFAULT_AUTH_DESTINATION;
   if (/[\u0000-\u001f\u007f]/.test(candidate)) return DEFAULT_AUTH_DESTINATION;
 
+  const safeOrigin = normalizeHttpOrigin(origin) ?? FALLBACK_ORIGIN;
+
   try {
-    const parsed = new URL(candidate, origin);
-    if (parsed.origin !== origin) return DEFAULT_AUTH_DESTINATION;
+    const parsed = new URL(candidate, safeOrigin);
+    if (parsed.origin !== safeOrigin) return DEFAULT_AUTH_DESTINATION;
 
     const path = `${parsed.pathname}${parsed.search}${parsed.hash}`;
     if (
@@ -64,40 +110,42 @@ export function sanitizeRedirectPath(
 /**
  * Absolute callback URL registered in Supabase's redirect allow list.
  *
- * `origin` defaults to the current window origin, but production serves the app
- * from `www.mavly.xyz` while the apex 308-redirects there. If a sign-in is ever
- * started on the apex, the provider would return to a different host than the
- * one that holds the PKCE verifier, so an explicit canonical origin can be
- * passed in to keep the callback on one host.
+ * The callback must stay on the *same origin* that stored the PKCE verifier.
+ * A browser stores that verifier per origin, so silently swapping hosts would
+ * make the exchange fail. `getAuthOrigin()` therefore never overrides the
+ * current browser origin with a different configured host.
  */
 export function buildOAuthCallbackUrl(
   next: string | null | undefined,
   origin: string = getOrigin()
 ): string {
-  const destination = sanitizeRedirectPath(next, origin);
-  return `${origin}${AUTH_CALLBACK_PATH}?next=${encodeURIComponent(destination)}`;
+  const safeOrigin = normalizeHttpOrigin(origin) ?? FALLBACK_ORIGIN;
+  const destination = sanitizeRedirectPath(next, safeOrigin);
+  return `${safeOrigin}${AUTH_CALLBACK_PATH}?next=${encodeURIComponent(destination)}`;
 }
 
 /**
- * Canonical origin for OAuth callbacks.
+ * Resolves the origin used for OAuth initiation and callback URLs.
  *
- * Set `VITE_AUTH_ORIGIN` (e.g. `https://www.mavly.xyz`) when the deployment is
- * served from a canonical host, so the callback host always matches the host
- * that started the flow and holds the PKCE code verifier. Falls back to the
- * current origin, which is correct for local development and previews.
+ * `VITE_AUTH_ORIGIN` is treated as an optional canonical assertion. It is only
+ * used when there is no usable browser origin (for example SSR); a mismatch
+ * with the current browser origin is ignored so that localhost and Vercel
+ * preview deployments always keep their own PKCE verifier.
  */
+export function resolveAuthOrigin(
+  currentOrigin: string | null | undefined,
+  configuredOrigin: string | null | undefined
+): string {
+  const current = normalizeHttpOrigin(currentOrigin);
+  const configured = normalizeHttpOrigin(configuredOrigin);
+
+  if (current && current !== FALLBACK_ORIGIN) return current;
+  if (configured) return configured;
+  return current ?? FALLBACK_ORIGIN;
+}
+
 export function getAuthOrigin(): string {
-  const configured = (
-    import.meta.env.VITE_AUTH_ORIGIN as string | undefined
-  )?.trim();
-  if (configured) {
-    try {
-      return new URL(configured).origin;
-    } catch {
-      // Malformed value: fall through to the current origin.
-    }
-  }
-  return getOrigin();
+  return resolveAuthOrigin(getOrigin(), readPublicEnv('VITE_AUTH_ORIGIN'));
 }
 
 /** Reads `?next=` from the current login/callback URL. */
@@ -106,8 +154,6 @@ export function readNextFromLocation(): string {
   const params = new URLSearchParams(window.location.search);
   return sanitizeRedirectPath(params.get('next'));
 }
-
-const NEXT_STORAGE_KEY = 'mavly:oauth-next';
 
 /**
  * Remembers the post-login destination for the callback. Supabase normally
@@ -145,6 +191,169 @@ export function readRawNextParam(): string | null {
   return new URLSearchParams(window.location.search).get('next');
 }
 
+export interface PendingOAuthFlow {
+  provider: OAuthProviderOption;
+  flowId: string | null;
+  startedAt: number;
+}
+
+function isValidFlowId(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.length >= 8 &&
+    value.length <= 128 &&
+    /^[A-Za-z0-9_-]+$/.test(value)
+  );
+}
+
+/**
+ * Records which provider and PKCE flow the browser is currently leaving for.
+ *
+ * The `flowId` returned by `signInWithOAuth` lets the callback select the exact
+ * code verifier created by this attempt. Without it, concurrent attempts (for
+ * example Google in one tab and GitHub in another) can overwrite the single
+ * legacy verifier slot and make a valid callback fail.
+ */
+export function rememberOAuthFlow(
+  provider: OAuthProviderOption,
+  flowId: string | null | undefined
+): void {
+  if (typeof window === 'undefined') return;
+  const pending: PendingOAuthFlow = {
+    provider,
+    flowId: isValidFlowId(flowId) ? flowId : null,
+    startedAt: Date.now(),
+  };
+  try {
+    window.sessionStorage.setItem(
+      PENDING_FLOW_STORAGE_KEY,
+      JSON.stringify(pending)
+    );
+  } catch {
+    // The callback still works through the legacy verifier slot.
+  }
+}
+
+/** Reads and clears the pending flow recorded by `rememberOAuthFlow`. */
+export function readAndClearOAuthFlow(): PendingOAuthFlow | null {
+  if (typeof window === 'undefined') return null;
+  let raw: string | null = null;
+  try {
+    raw = window.sessionStorage.getItem(PENDING_FLOW_STORAGE_KEY);
+    window.sessionStorage.removeItem(PENDING_FLOW_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+  if (!raw) return null;
+
+  try {
+    const parsed = JSON.parse(raw) as Partial<PendingOAuthFlow>;
+    if (!isOAuthProviderOption(parsed.provider)) return null;
+    if (
+      typeof parsed.startedAt !== 'number' ||
+      !Number.isFinite(parsed.startedAt) ||
+      Date.now() - parsed.startedAt > PENDING_FLOW_TTL_MS
+    ) {
+      return null;
+    }
+    return {
+      provider: parsed.provider,
+      flowId: isValidFlowId(parsed.flowId) ? parsed.flowId : null,
+      startedAt: parsed.startedAt,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function clearOAuthFlowState(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.removeItem(PENDING_FLOW_STORAGE_KEY);
+    window.sessionStorage.removeItem(NEXT_STORAGE_KEY);
+  } catch {
+    // Ignore storage access failures.
+  }
+}
+
+export interface AuthProviderIdentity {
+  primary: string | null;
+  identities: string[];
+}
+
+/**
+ * Extracts the provider information Supabase exposes on the user object.
+ * `app_metadata.provider` is the primary provider; `identities` includes any
+ * linked providers. Never guesses from email address or UI state.
+ */
+export function getAuthProviderIdentity(user: unknown): AuthProviderIdentity {
+  const record =
+    user && typeof user === 'object'
+      ? (user as {
+          app_metadata?: Record<string, unknown> | null;
+          identities?: unknown;
+        })
+      : null;
+
+  const primaryRaw = record?.app_metadata?.provider;
+  const primary = typeof primaryRaw === 'string' ? primaryRaw : null;
+
+  const identities: string[] = [];
+  if (Array.isArray(record?.identities)) {
+    for (const identity of record.identities) {
+      const provider =
+        identity && typeof identity === 'object'
+          ? (identity as { provider?: unknown }).provider
+          : null;
+      if (typeof provider === 'string' && !identities.includes(provider)) {
+        identities.push(provider);
+      }
+    }
+  }
+
+  return { primary, identities };
+}
+
+/**
+ * Confirms that the session returned by Supabase really belongs to the
+ * provider whose button was pressed.
+ *
+ * A linked account can have a different primary provider while still carrying
+ * the expected identity, so either match is accepted. When Supabase returns no
+ * provider metadata at all, the caller keeps the flow working rather than
+ * blocking a valid login on an unexpected payload shape.
+ */
+export function userMatchesOAuthProvider(
+  user: unknown,
+  expected: OAuthProviderOption
+): boolean {
+  const { primary, identities } = getAuthProviderIdentity(user);
+  if (!primary && identities.length === 0) return true;
+  return primary === expected || identities.includes(expected);
+}
+
+type DiagnosticValue = string | number | boolean | null | undefined;
+
+/**
+ * Development-only, credential-free diagnostics. Production builds strip this
+ * because `import.meta.env.DEV` is false, and callers only pass provider and
+ * routing metadata - never codes, tokens or secrets.
+ */
+export function logAuthDiagnostic(
+  event: string,
+  details: Record<string, DiagnosticValue> = {}
+): void {
+  const env = (
+    import.meta as ImportMeta & { env?: Record<string, unknown> }
+  ).env;
+  if (!env?.DEV) return;
+  try {
+    console.info(`[mavly-auth] ${event}`, details);
+  } catch {
+    // Ignore diagnostic logging failures.
+  }
+}
+
 const PROVIDER_CACHE_TTL_MS = 5 * 60 * 1000;
 let providerCache: { at: number; enabled: Record<string, boolean> } | null =
   null;
@@ -171,10 +380,8 @@ export async function getEnabledOAuthProviders(): Promise<
     return providerCache.enabled;
   }
 
-  const url = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
-  const key = (
-    import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
-  )?.trim();
+  const url = readPublicEnv('VITE_SUPABASE_URL');
+  const key = readPublicEnv('VITE_SUPABASE_ANON_KEY');
   if (!url || !key) return null;
 
   try {
@@ -212,11 +419,23 @@ export function describeOAuthError(
 ): string {
   const normalizedCode = (code ?? '').trim().toLowerCase();
   const normalizedDescription = (description ?? '').trim().toLowerCase();
-  const haystack = `${normalizedCode} ${normalizedDescription}`;
+  // Normalise provider error codes such as `code_verifier_missing` and
+  // `redirect_uri_mismatch` so one set of checks covers both styles.
+  const haystack = `${normalizedCode} ${normalizedDescription}`.replace(
+    /[_-]+/g,
+    ' '
+  );
+
+  if (
+    normalizedCode === 'provider_mismatch' ||
+    haystack.includes('provider mismatch')
+  ) {
+    return 'Sign-in did not use the provider you selected. Please sign out and try again.';
+  }
 
   if (
     normalizedCode === 'access_denied' ||
-    haystack.includes('access_denied') ||
+    haystack.includes('access denied') ||
     haystack.includes('user denied') ||
     haystack.includes('cancelled') ||
     haystack.includes('canceled')
@@ -232,17 +451,36 @@ export function describeOAuthError(
   }
 
   if (
+    haystack.includes('redirect uri mismatch') ||
     haystack.includes('invalid redirect') ||
     haystack.includes('redirect url') ||
-    haystack.includes('redirect_to')
+    haystack.includes('redirect to')
   ) {
-    return 'Sign-in is temporarily unavailable because the return address is not allowed. Please contact support.';
+    return 'The sign-in provider is not configured for Mavly’s callback address. Please contact support.';
+  }
+
+  if (
+    haystack.includes('invalid client') ||
+    haystack.includes('client id') ||
+    haystack.includes('client secret') ||
+    haystack.includes('unauthorized client')
+  ) {
+    return 'The sign-in provider credentials are not accepted. Please contact support.';
+  }
+
+  if (
+    haystack.includes('identity already exists') ||
+    haystack.includes('email exists') ||
+    haystack.includes('already registered')
+  ) {
+    return 'This email is already connected to a different sign-in method. Sign in with the original provider or contact support.';
   }
 
   if (
     haystack.includes('code verifier') ||
     haystack.includes('code challenge') ||
     haystack.includes('both auth code and code verifier') ||
+    haystack.includes('flow state') ||
     haystack.includes('invalid request') ||
     haystack.includes('expired') ||
     haystack.includes('reused')

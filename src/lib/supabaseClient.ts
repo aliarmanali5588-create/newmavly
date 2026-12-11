@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const supabaseUrl =
+export const supabaseUrl =
   (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ?? '';
 const supabaseAnonKey =
   (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ?? '';
@@ -14,8 +14,11 @@ if (isSupabaseConfigured) {
     auth: {
       persistSession: true,
       autoRefreshToken: true,
-      // OAuth returns an authorization code to /auth/callback (PKCE flow).
-      detectSessionInUrl: true,
+      // The callback page performs exactly one exchange and passes the
+      // provider-specific PKCE flow id explicitly. Automatic URL detection
+      // would run a second, unsynchronised exchange with whichever verifier
+      // happened to be latest, which breaks concurrent attempts.
+      detectSessionInUrl: false,
       flowType: 'pkce',
     },
   });

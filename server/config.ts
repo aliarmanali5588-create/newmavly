@@ -87,18 +87,38 @@ export function assertServerConfig(): ServerConfig {
     process.env.TOTALUM_API_BASE_URL?.trim() ||
     'https://builder-api.totalum.app/api/v1/vcaas';
 
+  const supabaseUrl =
+    process.env.SUPABASE_URL?.trim() ||
+    process.env.VITE_SUPABASE_URL?.trim() ||
+    '';
+  const supabaseAnonKey =
+    process.env.SUPABASE_ANON_KEY?.trim() ||
+    process.env.VITE_SUPABASE_ANON_KEY?.trim() ||
+    '';
+  const supabaseServiceRoleKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? '';
+
+  // A publishable key cannot call the Auth admin API. Warn without ever
+  // printing the key itself so a local misconfiguration is easy to spot.
+  if (
+    supabaseServiceRoleKey &&
+    (supabaseServiceRoleKey.startsWith('sb_publishable_') ||
+      (supabaseAnonKey && supabaseServiceRoleKey === supabaseAnonKey))
+  ) {
+    console.warn(
+      '[mavly-server] WARNING: SUPABASE_SERVICE_ROLE_KEY is a publishable/anon key. ' +
+        'Server-side session verification requires the project secret/service-role key.'
+    );
+  }
+
   return {
     port,
     isProd,
     hmacSecret,
     totalumApiKey: process.env.TOTALUM_API_KEY?.trim() ?? '',
     totalumBaseUrl: totalumBaseRaw.replace(/\/+$/, ''),
-    supabaseUrl:
-      process.env.SUPABASE_URL?.trim() ||
-      process.env.VITE_SUPABASE_URL?.trim() ||
-      '',
-    supabaseServiceRoleKey:
-      process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? '',
+    supabaseUrl,
+    supabaseServiceRoleKey,
   };
 }
 
