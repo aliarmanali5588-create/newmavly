@@ -34,7 +34,6 @@ import type { LazyTemplateEntry } from '../../../templates/types';
 const easeMinimal = [0.16, 1, 0.3, 1] as const;
 
 interface DashboardHomePageProps {
-  onOpenWorkspace?: (prompt?: string) => void;
   onProjectLaunched?: (projectId: string) => void;
   onNavigateLogin?: () => void;
   onNavigateToTemplates?: () => void;
@@ -42,7 +41,6 @@ interface DashboardHomePageProps {
 }
 
 export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
-  onOpenWorkspace,
   onProjectLaunched,
   onNavigateLogin,
   onNavigateToTemplates,
@@ -174,7 +172,7 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
 
     setIsLaunching(true);
     setSubmissionNotice({
-      message: 'Launching your workspace and starting the build agent...',
+      message: 'Creating your project…',
     });
 
     try {
@@ -189,8 +187,6 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
 
       if (onProjectLaunched) {
         onProjectLaunched(launched.projectId);
-      } else if (onOpenWorkspace) {
-        onOpenWorkspace(prompt);
       }
     } catch (err) {
       let msg =
@@ -396,28 +392,16 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
                     </button>
                   </div>
 
-                  {(submissionNotice.needsAuth || onOpenWorkspace) && (
+                  {submissionNotice.needsAuth && onNavigateLogin && (
                     <div className="flex flex-wrap items-center justify-end gap-4 border-t border-[var(--color-divider)] pt-2">
-                      {submissionNotice.needsAuth && onNavigateLogin && (
-                        <button
-                          type="button"
-                          onClick={onNavigateLogin}
-                          className="inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] font-medium text-[var(--color-accent)] transition-colors hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-                        >
-                          <span>Sign in to launch</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                      {onOpenWorkspace && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenWorkspace(prompt)}
-                          className="inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] font-medium text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-                        >
-                          <span>Open Sample Workspace</span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={onNavigateLogin}
+                        className="inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] font-medium text-[var(--color-accent)] transition-colors hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+                      >
+                        <span>Sign in to launch</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   )}
                 </motion.div>

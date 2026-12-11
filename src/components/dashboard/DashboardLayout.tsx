@@ -252,7 +252,6 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         <main className="flex flex-1 flex-col">
           {activeRoute === '/dashboard' && (
             <DashboardHomePage
-              onOpenWorkspace={() => onNavigate('/projectworkspace')}
               onProjectLaunched={(projectId) => {
                 void refreshLiveProjects();
                 onNavigate(`/projectworkspace?project=${encodeURIComponent(projectId)}`);

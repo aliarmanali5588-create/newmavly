@@ -525,7 +525,11 @@ function AppRoutes() {
           onPromptChange={setPrompt}
           focusTrigger={focusTrigger}
           onNavigateToLogin={() => navigateTo('/login')}
-          onNavigateDashboard={() => navigateTo('/dashboard')}
+          onNavigateToWorkspace={(projectId) =>
+            navigateTo(
+              `${PROJECT_WORKSPACE_ROUTE}?project=${encodeURIComponent(projectId)}`
+            )
+          }
         />
 
         <IdeaToWebsite />

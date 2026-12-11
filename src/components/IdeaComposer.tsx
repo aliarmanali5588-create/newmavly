@@ -12,14 +12,21 @@ import {
   useComposerAttachments,
 } from './ComposerControls';
 import { useAuth } from '../context/AuthContext';
-import { savePendingPrompt } from '../lib/pendingPrompt';
+import {
+  clearPendingPrompt,
+  savePendingPrompt,
+} from '../lib/pendingPrompt';
+import {
+  launchTotalumProject,
+  TotalumApiClientError,
+} from '../services/totalumApi';
 
 interface IdeaComposerProps {
   prompt: string;
   onPromptChange: (value: string) => void;
   focusTrigger: number;
   onNavigateToLogin: () => void;
-  onNavigateDashboard: () => void;
+  onNavigateToWorkspace: (projectId: string) => void;
 }
 
 const TYPEWRITER_PLACEHOLDERS = [
@@ -183,9 +190,9 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
   onPromptChange,
   focusTrigger,
   onNavigateToLogin,
-  onNavigateDashboard,
+  onNavigateToWorkspace,
 }) => {
-  const { user } = useAuth();
+  const { user, accessToken } = useAuth();
   const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const blurDelayTimerRef = useRef<number | null>(null);
@@ -194,6 +201,7 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
   const [isFocused, setIsFocused] = useState(false);
   const [isBlurCooldown, setIsBlurCooldown] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const {
     attachments,
@@ -221,26 +229,65 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
 
   const canSubmit = prompt.trim().length > 0 || attachments.length > 0;
 
-  const handleSubmit = (e?: React.FormEvent) => {
+  const handleSubmit = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+    if (isSubmitting) return;
+
     const trimmed = prompt.trim();
-    if (!trimmed && attachments.length === 0) {
+    if (!trimmed) {
       setValidationError('Describe your website idea to begin.');
       textareaRef.current?.focus();
       return;
     }
     setValidationError(null);
 
-    // Keep the exact prompt across the auth boundary. Nothing is generated
-    // here: an anonymous visitor is sent to sign in, and an authenticated
-    // visitor gets the real Dashboard composer with the text restored.
+    // The exact prompt survives the auth boundary and any failed request.
     savePendingPrompt(prompt);
 
-    if (user) {
-      onNavigateDashboard();
+    if (!user || !accessToken) {
+      onNavigateToLogin();
       return;
     }
-    onNavigateToLogin();
+
+    setIsSubmitting(true);
+    try {
+      // Real project creation through the existing Totalum launch API: the
+      // backend verifies the Supabase session, inserts the owned
+      // totalum_projects row and starts the existing generation pipeline.
+      const launched = await launchTotalumProject(accessToken, {
+        prompt: trimmed,
+        tier: 'auto',
+      });
+
+      const projectId = launched.projectId?.trim();
+      if (!projectId) {
+        throw new Error(
+          'The backend did not return a project ID. Please try again.'
+        );
+      }
+
+      clearPendingPrompt();
+      onNavigateToWorkspace(projectId);
+    } catch (err) {
+      // Keep the composer text and the stored prompt for a safe retry.
+      savePendingPrompt(prompt, user.id);
+
+      if (err instanceof TotalumApiClientError && err.status === 401) {
+        setValidationError(
+          'Your session expired. Sign in again to create the project.'
+        );
+        onNavigateToLogin();
+        return;
+      }
+
+      setValidationError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to create your project. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -340,6 +387,7 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
             }}
             canSubmit={canSubmit}
             submitLabel="Build website"
+            isSubmitting={isSubmitting}
           />
         </div>
       </form>
