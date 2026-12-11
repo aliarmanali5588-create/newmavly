@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from 'react';
 import { MotionConfig } from 'motion/react';
-import { Loader2 } from 'lucide-react';
+import { AlertCircle, Loader2, RefreshCw } from 'lucide-react';
 import { Navbar, type HomepageSectionId } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { IdeaToWebsite } from './components/IdeaToWebsite';
@@ -74,20 +74,73 @@ const AuthGateScreen: FC<{ message: string }> = ({ message }) => (
   </main>
 );
 
+const AuthUnavailableScreen: FC<{
+  nextPath: string;
+  onRetry: () => void;
+}> = ({ nextPath, onRetry }) => {
+  const destination = sanitizeRedirectPath(nextPath);
+  return (
+    <main className="flex min-h-[100dvh] w-full items-center justify-center bg-[var(--color-background)] px-4 py-10">
+      <section
+        role="alert"
+        className="w-full max-w-[400px] rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center shadow-[var(--color-shadow-card)] sm:p-9"
+      >
+        <div className="mb-7 flex justify-center">
+          <MavlyLogo size="auth" />
+        </div>
+
+        <div className="flex items-start gap-2 rounded-xl border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-3 py-2.5 text-left text-[12.5px] text-[var(--color-danger)]">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            We couldn’t verify your session right now. This is usually a
+            temporary connection problem — your account is safe.
+          </span>
+        </div>
+
+        <div className="mt-6 flex flex-col gap-3">
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[14px] font-medium text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent)]/45 hover:text-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
+          >
+            <RefreshCw className="h-4 w-4" strokeWidth={2} />
+            Try again
+          </button>
+          <a
+            href={`/login?next=${encodeURIComponent(destination)}`}
+            className="text-[12.5px] font-medium text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text-primary)]"
+          >
+            Back to sign in
+          </a>
+        </div>
+      </section>
+    </main>
+  );
+};
+
 const RequireAuth: FC<{
   children: ReactNode;
   nextPath: string;
 }> = ({ children, nextPath }) => {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, status, retrySessionRestore } = useAuth();
 
   useEffect(() => {
-    if (isLoading || user) return;
+    if (isLoading || user || status !== 'unauthenticated') return;
     const destination = sanitizeRedirectPath(nextPath);
     window.location.replace(`/login?next=${encodeURIComponent(destination)}`);
-  }, [isLoading, user, nextPath]);
+  }, [isLoading, user, status, nextPath]);
 
   if (isLoading) {
     return <AuthGateScreen message="Checking your session…" />;
+  }
+
+  if (status === 'unavailable' && !user) {
+    return (
+      <AuthUnavailableScreen
+        nextPath={nextPath}
+        onRetry={retrySessionRestore}
+      />
+    );
   }
 
   if (!user) {
@@ -355,7 +408,6 @@ function AppRoutes() {
     '/dashboard',
     '/dashboard/templates',
     '/dashboard/websites',
-    '/dashboard/chat',
     '/dashboard/credits',
     '/dashboard/pricing',
     '/dashboard/settings/account',
@@ -473,6 +525,7 @@ function AppRoutes() {
           onPromptChange={setPrompt}
           focusTrigger={focusTrigger}
           onNavigateToLogin={() => navigateTo('/login')}
+          onNavigateDashboard={() => navigateTo('/dashboard')}
         />
 
         <IdeaToWebsite />

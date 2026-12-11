@@ -31,7 +31,6 @@ import {
   DashboardDocsPage,
   DashboardPricingPage,
 } from './DashboardSecondaryPages';
-import { DashboardChatPage } from './chat/DashboardChatPage';
 import { TemplatesGalleryPage } from './templates/TemplatesGalleryPage';
 import { TemplatePreviewPage } from './templates/TemplatePreviewPage';
 
@@ -246,18 +245,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           userProfile={userProfile}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onNavigateDashboard={(route) => handleNavigateDashboard(route, null)}
-          onNavigateExternalRoute={onNavigate}
           phaseNotice={phaseNotice}
           onDismissPhaseNotice={() => setPhaseNotice(null)}
         />
 
-        <main
-          className={
-            activeRoute === '/dashboard/chat'
-              ? 'flex h-[calc(100dvh-64px)] min-h-0 flex-col overflow-hidden'
-              : 'flex flex-1 flex-col'
-          }
-        >
+        <main className="flex flex-1 flex-col">
           {activeRoute === '/dashboard' && (
             <DashboardHomePage
               onOpenWorkspace={() => onNavigate('/projectworkspace')}
@@ -312,8 +304,6 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               onOpenWebsite={() => onNavigate('/projectworkspace')}
             />
           )}
-
-          {activeRoute === '/dashboard/chat' && <DashboardChatPage />}
 
           {activeRoute === '/dashboard/credits' && (
             <DashboardCreditsPage

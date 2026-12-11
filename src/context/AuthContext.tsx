@@ -29,12 +29,20 @@ import {
 
 export type { OAuthProviderOption } from '../lib/authOAuth';
 
+export type AuthStatus =
+  | 'loading'
+  | 'authenticated'
+  | 'unauthenticated'
+  | 'unavailable';
+
 interface AuthContextValue {
   user: User | null;
   session: Session | null;
   accessToken: string | null;
   isLoading: boolean;
+  status: AuthStatus;
   isSupabaseConfigured: boolean;
+  retrySessionRestore: () => void;
   signInWithOAuth: (
     provider: OAuthProviderOption,
     options?: { next?: string }
@@ -44,37 +52,59 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+// Upper bound for a single session-restore attempt. Supabase retries transient
+// network failures internally with backoff; without a bound, a real outage can
+// leave the UI on "Checking your session…" for a very long time.
+const SESSION_RESTORE_TIMEOUT_MS = 4000;
+const SESSION_RESTORE_MAX_ATTEMPTS = 2;
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [session, setSession] = useState<Session | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(isSupabaseConfigured);
+  const [status, setStatus] = useState<AuthStatus>(
+    isSupabaseConfigured ? 'loading' : 'unauthenticated'
+  );
+  const [restoreNonce, setRestoreNonce] = useState(0);
+
+  const isLoading = status === 'loading';
+
+  const retrySessionRestore = useCallback(() => {
+    setRestoreNonce((nonce) => nonce + 1);
+  }, []);
 
   useEffect(() => {
     if (!supabase) {
-      setIsLoading(false);
+      setSession(null);
+      setStatus('unauthenticated');
       return;
     }
 
-    let isMounted = true;
+    let cancelled = false;
+    let sawExplicitEvent = false;
+    let retryTimer: number | null = null;
 
-    supabase.auth
-      .getSession()
-      .then(({ data }) => {
-        if (!isMounted) return;
-        setSession(data.session ?? null);
-        setIsLoading(false);
-      })
-      .catch(() => {
-        if (!isMounted) return;
-        setSession(null);
-        setIsLoading(false);
-      });
+    const client = supabase;
 
+    setStatus('loading');
+
+    // `INITIAL_SESSION` is intentionally ignored. Supabase emits it with a
+    // `null` session both when there is genuinely no session and when session
+    // recovery failed transiently (offline, aborted request, Supabase outage).
+    // Treating that event as authoritative would log a valid user out during a
+    // temporary outage. The restore routine below owns the initial decision.
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, nextSession) => {
-      if (!isMounted) return;
+    } = client.auth.onAuthStateChange((event, nextSession) => {
+      if (cancelled) return;
+      if (event === 'INITIAL_SESSION') return;
+
+      // Any real auth event (including a cross-tab broadcast) supersedes a
+      // still-pending initial restore.
+      sawExplicitEvent = true;
+      setSession(nextSession ?? null);
+      setStatus(nextSession ? 'authenticated' : 'unauthenticated');
+
       logAuthDiagnostic('auth_state_change', {
         event,
         has_session: Boolean(nextSession),
@@ -83,15 +113,96 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
             ? nextSession.user.app_metadata.provider
             : null,
       });
-      setSession(nextSession ?? null);
-      setIsLoading(false);
     });
 
+    const restoreSession = async (attempt: number): Promise<void> => {
+      let timedOut = false;
+      let timeoutId: number | null = null;
+
+      const sessionPromise = client.auth.getSession();
+      const timeoutPromise = new Promise<null>((resolve) => {
+        timeoutId = window.setTimeout(() => {
+          timedOut = true;
+          resolve(null);
+        }, SESSION_RESTORE_TIMEOUT_MS);
+      });
+
+      let outcome: Awaited<typeof sessionPromise> | null = null;
+      try {
+        outcome = await Promise.race([sessionPromise, timeoutPromise]);
+      } catch {
+        outcome = null;
+      } finally {
+        if (timeoutId !== null) {
+          window.clearTimeout(timeoutId);
+        }
+      }
+
+      if (cancelled) return;
+
+      if (outcome && !outcome.error && !timedOut) {
+        logAuthDiagnostic('auth_restore_result', {
+          attempt,
+          has_session: Boolean(outcome.data.session),
+          superseded: sawExplicitEvent,
+        });
+
+        if (sawExplicitEvent) return;
+
+        setSession(outcome.data.session ?? null);
+        setStatus(outcome.data.session ? 'authenticated' : 'unauthenticated');
+        return;
+      }
+
+      // If a slow restoration eventually succeeds, adopt it instead of leaving
+      // the user on the recoverable error screen.
+      if (timedOut) {
+        sessionPromise
+          .then((result) => {
+            if (cancelled || sawExplicitEvent || result.error) return;
+            if (!result.data.session) return;
+            logAuthDiagnostic('auth_restore_recovered', { attempt });
+            setSession(result.data.session);
+            setStatus('authenticated');
+          })
+          .catch(() => {
+            // The user still has the manual retry action.
+          });
+      }
+
+      logAuthDiagnostic('auth_restore_attempt_failed', {
+        attempt,
+        timed_out: timedOut,
+        error_name: outcome?.error?.name ?? null,
+      });
+
+      // Transient failures are retried briefly before surfacing a recoverable
+      // "unavailable" state. A refresh-token rejection is permanent and
+      // `getSession` resolves without a session instead of throwing, so it
+      // still results in the normal signed-out state.
+      if (attempt < SESSION_RESTORE_MAX_ATTEMPTS - 1) {
+        retryTimer = window.setTimeout(
+          () => void restoreSession(attempt + 1),
+          900
+        );
+        return;
+      }
+
+      setStatus((previous) =>
+        previous === 'authenticated' ? previous : 'unavailable'
+      );
+    };
+
+    void restoreSession(0);
+
     return () => {
-      isMounted = false;
+      cancelled = true;
+      if (retryTimer !== null) {
+        window.clearTimeout(retryTimer);
+      }
       subscription.unsubscribe();
     };
-  }, []);
+  }, [restoreNonce]);
 
   const signInWithOAuth = useCallback(
     async (
@@ -245,6 +356,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       }
     } finally {
       setSession(null);
+      setStatus('unauthenticated');
     }
   }, []);
 
@@ -254,11 +366,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       session,
       accessToken: session?.access_token ?? null,
       isLoading,
+      status,
       isSupabaseConfigured,
+      retrySessionRestore,
       signInWithOAuth,
       signOut,
     }),
-    [session, isLoading, signInWithOAuth, signOut]
+    [
+      session,
+      isLoading,
+      status,
+      retrySessionRestore,
+      signInWithOAuth,
+      signOut,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

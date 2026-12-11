@@ -19,6 +19,11 @@ import {
 } from '../IdeaComposer';
 import { useAuth } from '../../context/AuthContext';
 import {
+  claimPendingPrompt,
+  clearPendingPrompt,
+  savePendingPrompt,
+} from '../../lib/pendingPrompt';
+import {
   launchTotalumProject,
   TotalumApiClientError,
   type AgentTier,
@@ -43,13 +48,17 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
   onNavigateToTemplates,
   onSelectTemplate,
 }) => {
-  const { accessToken } = useAuth();
+  const { accessToken, user } = useAuth();
   const shouldReduceMotion = useReducedMotion();
   const heroComposerRef = useRef<HTMLFormElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const blurDelayTimerRef = useRef<number | null>(null);
   const isComposerInView = useInView(heroComposerRef, { amount: 0.15 });
   const [prompt, setPrompt] = useState('');
+  // A pending prompt from the landing page is claimed once, then kept in
+  // storage so refreshes, remounts and new tabs all restore the same text.
+  const restoredPendingPromptRef = useRef(false);
+  const draftDirtyRef = useRef(false);
 
   const [isFocused, setIsFocused] = useState(false);
   const [isBlurCooldown, setIsBlurCooldown] = useState(false);
@@ -79,6 +88,30 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
       }
     };
   }, []);
+
+  // Restore the prompt that was entered on the landing page before sign-in.
+  // It is not submitted automatically; the user reviews and sends it.
+  useEffect(() => {
+    if (restoredPendingPromptRef.current || !user?.id) return;
+    restoredPendingPromptRef.current = true;
+    const pending = claimPendingPrompt(user.id);
+    if (pending) {
+      setPrompt((current) => current || pending);
+    }
+  }, [user?.id]);
+
+  // Keep editable text across refreshes until it is submitted or cleared.
+  useEffect(() => {
+    if (!user?.id || !draftDirtyRef.current) return;
+    const timer = window.setTimeout(() => {
+      if (prompt.trim()) {
+        savePendingPrompt(prompt, user.id);
+      } else {
+        clearPendingPrompt();
+      }
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [prompt, user?.id]);
 
   const homeTemplates = useMemo(() => {
     return getAllTemplates().slice(0, 4);
@@ -149,6 +182,10 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
         prompt: combinedPrompt,
         tier: selectedTier,
       });
+
+      // The prompt is now a real project, so the local draft is no longer
+      // needed. A failed launch keeps it for recovery.
+      clearPendingPrompt();
 
       if (onProjectLaunched) {
         onProjectLaunched(launched.projectId);
@@ -286,6 +323,7 @@ export const DashboardHomePage: React.FC<DashboardHomePageProps> = ({
                   id="dashboard-prompt-input"
                   value={prompt}
                   onChange={(e) => {
+                    draftDirtyRef.current = true;
                     setPrompt(e.target.value);
                     if (submissionNotice) setSubmissionNotice(null);
                   }}

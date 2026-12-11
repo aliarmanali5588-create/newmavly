@@ -5,20 +5,21 @@ import {
   useInView,
   useReducedMotion,
 } from 'motion/react';
-import { ArrowRight, Check, RotateCcw } from 'lucide-react';
 import {
   ComposerBottomToolbar,
   ComposerStatusBars,
   FixedComposerTextarea,
   useComposerAttachments,
 } from './ComposerControls';
-import { MavlyButton } from './MavlyButton';
+import { useAuth } from '../context/AuthContext';
+import { savePendingPrompt } from '../lib/pendingPrompt';
 
 interface IdeaComposerProps {
   prompt: string;
   onPromptChange: (value: string) => void;
   focusTrigger: number;
   onNavigateToLogin: () => void;
+  onNavigateDashboard: () => void;
 }
 
 const TYPEWRITER_PLACEHOLDERS = [
@@ -175,58 +176,6 @@ const PROMPT_STARTERS: PromptStarter[] = [
   },
 ];
 
-interface GeneratedBrief {
-  title: string;
-  direction: string;
-  sections: string[];
-  originalPrompt: string;
-  attachmentNames: string[];
-}
-
-function synthesizeBrief(
-  rawPrompt: string,
-  options: { attachmentNames: string[] }
-): GeneratedBrief {
-  const lower = rawPrompt.toLowerCase();
-
-  let title = 'Custom Architectural Concept';
-  if (lower.includes('architect') || lower.includes('studio') || lower.includes('interior')) {
-    title = 'Architectural Studio Showcase';
-  } else if (lower.includes('skincare') || lower.includes('botanical') || lower.includes('luxury') || lower.includes('fashion')) {
-    title = 'Luxury Editorial Flagship';
-  } else if (lower.includes('saas') || lower.includes('platform') || lower.includes('software') || lower.includes('ai')) {
-    title = 'Enterprise Product Platform';
-  } else if (lower.includes('hotel') || lower.includes('hospitality') || lower.includes('restaurant')) {
-    title = 'Hospitality & Reservations Site';
-  } else if (lower.includes('portfolio') || lower.includes('agency') || lower.includes('design')) {
-    title = 'Creative Practice Portfolio';
-  }
-
-  let direction = 'Porcelain canvas, balanced grid rhythm, high-contrast editorial typography';
-  if (lower.includes('minimal') || lower.includes('clean') || lower.includes('modern')) {
-    direction = 'Ultra-minimal layout, generous negative space, crisp neo-grotesque hierarchy';
-  } else if (lower.includes('store') || lower.includes('shop') || lower.includes('commerce') || lower.includes('product')) {
-    direction = 'Gallery product framing, tactile surfaces, frictionless conversion flow';
-  }
-
-  const sections = [
-    '01. Editorial Hero & Primary Proposition',
-    '02. Structured Capabilities & Spatial Grid',
-    '03. Curated Case Showcase',
-    '04. Direct Inquiry & Conversion Flow',
-  ];
-
-  return {
-    title,
-    direction,
-    sections,
-    originalPrompt:
-      rawPrompt.trim() ||
-      `Reference attachment (${options.attachmentNames.join(', ')})`,
-    attachmentNames: options.attachmentNames,
-  };
-}
-
 const easeMinimal = [0.16, 1, 0.3, 1] as const;
 
 export const IdeaComposer: React.FC<IdeaComposerProps> = ({
@@ -234,7 +183,9 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
   onPromptChange,
   focusTrigger,
   onNavigateToLogin,
+  onNavigateDashboard,
 }) => {
+  const { user } = useAuth();
   const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const blurDelayTimerRef = useRef<number | null>(null);
@@ -243,7 +194,6 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
   const [isFocused, setIsFocused] = useState(false);
   const [isBlurCooldown, setIsBlurCooldown] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
-  const [submittedBrief, setSubmittedBrief] = useState<GeneratedBrief | null>(null);
 
   const {
     attachments,
@@ -263,7 +213,6 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
 
   useEffect(() => {
     if (focusTrigger > 0) {
-      setSubmittedBrief(null);
       requestAnimationFrame(() => {
         textareaRef.current?.focus();
       });
@@ -281,11 +230,17 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
       return;
     }
     setValidationError(null);
-    setSubmittedBrief(
-      synthesizeBrief(trimmed, {
-        attachmentNames: attachments.map((a) => a.name),
-      })
-    );
+
+    // Keep the exact prompt across the auth boundary. Nothing is generated
+    // here: an anonymous visitor is sent to sign in, and an authenticated
+    // visitor gets the real Dashboard composer with the text restored.
+    savePendingPrompt(prompt);
+
+    if (user) {
+      onNavigateDashboard();
+      return;
+    }
+    onNavigateToLogin();
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -298,7 +253,6 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
 
   const handleSelectStarter = (starterText: string) => {
     setValidationError(null);
-    setSubmittedBrief(null);
     onPromptChange(starterText);
     requestAnimationFrame(() => {
       textareaRef.current?.focus();
@@ -417,7 +371,6 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
             type="button"
             onClick={() => {
               onPromptChange('');
-              setSubmittedBrief(null);
               setValidationError(null);
               textareaRef.current?.focus();
             }}
@@ -441,75 +394,6 @@ export const IdeaComposer: React.FC<IdeaComposerProps> = ({
           >
             {validationError}
           </motion.p>
-        )}
-      </AnimatePresence>
-
-      {/* Minimalist Architectural Brief Output */}
-      <AnimatePresence>
-        {submittedBrief && (
-          <motion.div
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 4 }}
-            transition={{ duration: 0.22, ease: easeMinimal }}
-            className="mt-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 text-left sm:p-6"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--color-divider)] pb-4">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-[var(--color-accent)]">
-                  <Check className="h-3.5 w-3.5" />
-                  <span>Architectural brief prepared</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="tabular-nums">4 sections</span>
-                </div>
-                <h2 className="mt-1 text-[18px] font-semibold tracking-[-0.02em] text-[var(--color-text-primary)]">
-                  {submittedBrief.title}
-                </h2>
-                <p className="mt-1 text-[14px] text-[var(--color-text-secondary)]">
-                  {submittedBrief.direction}
-                </p>
-                {submittedBrief.attachmentNames.length > 0 && (
-                  <p className="mt-1 text-[12px] text-[var(--color-text-muted)]">
-                    Attached references:{' '}
-                    {submittedBrief.attachmentNames.join(', ')}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                <MavlyButton
-                  variant="subtle"
-                  size="sm"
-                  onClick={() => {
-                    setSubmittedBrief(null);
-                    textareaRef.current?.focus();
-                  }}
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span>Refine</span>
-                </MavlyButton>
-                <MavlyButton
-                  variant="primary"
-                  size="sm"
-                  onClick={onNavigateToLogin}
-                >
-                  <span>Generate draft</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </MavlyButton>
-              </div>
-            </div>
-
-            <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {submittedBrief.sections.map((section) => (
-                <div
-                  key={section}
-                  className="rounded-lg border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-3.5 py-2.5 text-[13px] font-medium text-[var(--color-text-secondary)] tabular-nums"
-                >
-                  {section}
-                </div>
-              ))}
-            </div>
-          </motion.div>
         )}
       </AnimatePresence>
     </div>

@@ -8,6 +8,7 @@ interface HeroProps {
   onPromptChange: (value: string) => void;
   focusTrigger: number;
   onNavigateToLogin: () => void;
+  onNavigateDashboard: () => void;
 }
 
 const easeMinimal = [0.16, 1, 0.3, 1] as const;
@@ -153,6 +154,7 @@ export const Hero: React.FC<HeroProps> = ({
   onPromptChange,
   focusTrigger,
   onNavigateToLogin,
+  onNavigateDashboard,
 }) => {
   return (
     <main className="relative flex min-h-[calc(100dvh-68px)] sm:min-h-[calc(100dvh-76px)] w-full flex-col items-center justify-center overflow-hidden px-4 pt-12 pb-16 sm:px-10 sm:pt-20 sm:pb-28">
@@ -194,6 +196,7 @@ export const Hero: React.FC<HeroProps> = ({
             onPromptChange={onPromptChange}
             focusTrigger={focusTrigger}
             onNavigateToLogin={onNavigateToLogin}
+            onNavigateDashboard={onNavigateDashboard}
           />
         </motion.div>
       </div>

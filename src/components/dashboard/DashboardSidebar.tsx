@@ -8,7 +8,6 @@ import {
   Globe,
   House,
   LayoutTemplate,
-  MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
@@ -58,12 +57,6 @@ const PRIMARY_NAV = [
     label: 'All Websites',
     icon: Folder,
     route: '/dashboard/websites' as DashboardRoute,
-  },
-  {
-    id: 'chat',
-    label: 'Chat',
-    icon: MessageSquare,
-    route: '/dashboard/chat' as DashboardRoute,
   },
 ] as const;
 

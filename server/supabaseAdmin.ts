@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Request } from 'express';
 import {
+  isServiceRoleKey,
   verifyOwnershipHmac,
   type AgentTier,
   type CreditLimits,
@@ -32,54 +33,220 @@ export interface TotalumProjectRecord {
   updated_at: string;
 }
 
-let cachedClient: SupabaseClient | null = null;
-let cachedKeySignature = '';
+/**
+ * A recognized PostgREST/Postgres failure on a totalum_projects write.
+ * `publicMessage` is safe to return to the browser; the Postgres message,
+ * details and hint stay in server logs.
+ */
+export class SupabaseProjectWriteError extends Error {
+  readonly dbCode: string | null;
+  readonly status: number;
+  readonly errorCode: string;
+  readonly publicMessage: string;
+  readonly details: string | null;
 
+  constructor(options: {
+    dbCode: string | null;
+    status: number;
+    errorCode: string;
+    publicMessage: string;
+    details: string | null;
+  }) {
+    super(`totalum_projects write failed (${options.errorCode})`);
+    this.name = 'SupabaseProjectWriteError';
+    this.dbCode = options.dbCode;
+    this.status = options.status;
+    this.errorCode = options.errorCode;
+    this.publicMessage = options.publicMessage;
+    this.details = options.details;
+  }
+}
+
+interface PostgrestLikeError {
+  code?: string;
+  message?: string;
+  details?: string | null;
+  hint?: string | null;
+}
+
+function clientOptions(accessToken?: string) {
+  return {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+    ...(accessToken
+      ? { global: { headers: { Authorization: `Bearer ${accessToken}` } } }
+      : {}),
+  };
+}
+
+let cachedAdminClient: SupabaseClient | null = null;
+let cachedAdminSignature = '';
+
+let cachedAuthClient: SupabaseClient | null = null;
+let cachedAuthSignature = '';
+
+/**
+ * Service-role client: bypasses RLS, so every query that uses it must filter
+ * by owner_id explicitly. It is only created when the configured key really is
+ * a service-role/secret key — an anon key here would silently downgrade every
+ * write to the `anon` role and RLS would reject it.
+ */
 export function getSupabaseAdminClient(config: ServerConfig): {
   client: SupabaseClient | null;
   missing: string[];
 } {
   const missing: string[] = [];
   if (!config.supabaseUrl) missing.push('SUPABASE_URL');
-  if (!config.supabaseServiceRoleKey) missing.push('SUPABASE_SERVICE_ROLE_KEY');
+  if (!isServiceRoleKey(config.supabaseServiceRoleKey)) {
+    missing.push('SUPABASE_SERVICE_ROLE_KEY');
+  }
 
   if (missing.length > 0) {
     return { client: null, missing };
   }
 
   const nextSig = `${config.supabaseUrl}::${config.supabaseServiceRoleKey}`;
-  if (!cachedClient || cachedKeySignature !== nextSig) {
-    cachedClient = createClient(
+  if (!cachedAdminClient || cachedAdminSignature !== nextSig) {
+    cachedAdminClient = createClient(
       config.supabaseUrl,
       config.supabaseServiceRoleKey,
-      {
-        auth: {
-          persistSession: false,
-          autoRefreshToken: false,
-          detectSessionInUrl: false,
-        },
-      }
+      clientOptions()
     );
-    cachedKeySignature = nextSig;
+    cachedAdminSignature = nextSig;
   }
 
-  return { client: cachedClient, missing: [] };
+  return { client: cachedAdminClient, missing: [] };
+}
+
+/**
+ * Plain key-only client used to validate a bearer token. `auth.getUser(token)`
+ * is a GoTrue call and does not touch RLS, so the public anon key is enough —
+ * and it keeps session verification working when only the anon key is
+ * configured server-side.
+ */
+export function getSupabaseAuthClient(config: ServerConfig): SupabaseClient | null {
+  const key = config.supabaseAnonKey || config.supabaseServiceRoleKey;
+  if (!config.supabaseUrl || !key) return null;
+
+  const nextSig = `${config.supabaseUrl}::${key}`;
+  if (!cachedAuthClient || cachedAuthSignature !== nextSig) {
+    cachedAuthClient = createClient(config.supabaseUrl, key, clientOptions());
+    cachedAuthSignature = nextSig;
+  }
+
+  return cachedAuthClient;
+}
+
+/**
+ * User-scoped client: forwards the verified access token so PostgREST executes
+ * as the authenticated role and `auth.uid()` resolves to this user. This is
+ * what makes `with check (auth.uid() = owner_id)` succeed for the row owner and
+ * fail for anyone else, without trusting a user id from the request body.
+ */
+export function getSupabaseUserClient(
+  config: ServerConfig,
+  accessToken: string
+): SupabaseClient | null {
+  const key = config.supabaseAnonKey || config.supabaseServiceRoleKey;
+  if (!config.supabaseUrl || !key || !accessToken) return null;
+  return createClient(config.supabaseUrl, key, clientOptions(accessToken));
+}
+
+function classifyProjectWriteError(
+  error: PostgrestLikeError,
+  operation: 'insert' | 'update'
+): SupabaseProjectWriteError {
+  const dbCode = typeof error.code === 'string' ? error.code : null;
+  const details = error.details ?? null;
+
+  // Server-side diagnostics only; never returned to the browser.
+  console.error(`[supabase] totalum_projects ${operation} failed`, {
+    code: dbCode,
+    message: error.message ?? null,
+    details,
+    hint: error.hint ?? null,
+  });
+
+  switch (dbCode) {
+    case '23505':
+      return new SupabaseProjectWriteError({
+        dbCode,
+        status: 409,
+        errorCode: 'PROJECT_ID_CONFLICT',
+        publicMessage: 'A project with that ID already exists.',
+        details,
+      });
+    case '42501':
+      // RLS rejected the row (or the role lacks the table privilege).
+      return new SupabaseProjectWriteError({
+        dbCode,
+        status: 403,
+        errorCode: 'PROJECT_WRITE_FORBIDDEN',
+        publicMessage:
+          'Your account is not permitted to save this project. Please sign in again and retry.',
+        details,
+      });
+    case '23503':
+      return new SupabaseProjectWriteError({
+        dbCode,
+        status: 403,
+        errorCode: 'PROJECT_OWNER_INVALID',
+        publicMessage:
+          'Your account could not be linked to this project. Please sign in again.',
+        details,
+      });
+    case '23514':
+    case '22001':
+    case '22P02':
+      return new SupabaseProjectWriteError({
+        dbCode,
+        status: 400,
+        errorCode: 'INVALID_PROJECT_DATA',
+        publicMessage: 'The project details were rejected as invalid.',
+        details,
+      });
+    default:
+      return new SupabaseProjectWriteError({
+        dbCode,
+        status: 500,
+        errorCode: 'PROJECT_STORAGE_FAILED',
+        publicMessage: 'The project could not be saved. Please try again.',
+        details,
+      });
+  }
 }
 
 export async function verifySupabaseRequestUser(
   req: Request,
   config: ServerConfig
 ): Promise<
-  | { ok: true; user: VerifiedSupabaseUser; client: SupabaseClient }
+  | {
+      ok: true;
+      user: VerifiedSupabaseUser;
+      /** RLS-scoped client when the user token is forwarded, else admin. */
+      client: SupabaseClient;
+      accessToken: string;
+      userScoped: boolean;
+    }
   | { ok: false; status: number; code: string; message: string }
 > {
-  const { client, missing } = getSupabaseAdminClient(config);
-  if (!client) {
+  const authClient = getSupabaseAuthClient(config);
+  if (!authClient) {
+    const missing: string[] = [];
+    if (!config.supabaseUrl) missing.push('SUPABASE_URL');
+    if (!config.supabaseAnonKey && !config.supabaseServiceRoleKey) {
+      missing.push('SUPABASE_ANON_KEY or SUPABASE_SERVICE_ROLE_KEY');
+    }
     return {
       ok: false,
       status: 503,
       code: 'SUPABASE_UNCONFIGURED',
-      message: `Server authentication is not configured (missing ${missing.join(', ')}).`,
+      message: `Server authentication is not configured (missing ${missing.join(
+        ', '
+      )}).`,
     };
   }
 
@@ -103,7 +270,7 @@ export async function verifySupabaseRequestUser(
     };
   }
 
-  const { data, error } = await client.auth.getUser(token);
+  const { data, error } = await authClient.auth.getUser(token);
   if (error || !data?.user) {
     return {
       ok: false,
@@ -124,15 +291,34 @@ export async function verifySupabaseRequestUser(
     };
   }
 
+  // Prefer the user-scoped client so the database — not this process — decides
+  // whether the row belongs to the caller. The service-role client remains the
+  // fallback for deployments that only configure a (valid) secret key.
+  const userClient = getSupabaseUserClient(config, token);
+  const { client: adminClient } = getSupabaseAdminClient(config);
+  const client = userClient ?? adminClient;
+  if (!client) {
+    return {
+      ok: false,
+      status: 503,
+      code: 'SUPABASE_UNCONFIGURED',
+      message: 'Server database access is not configured.',
+    };
+  }
+
   return {
     ok: true,
     user: { id: data.user.id, email },
     client,
+    accessToken: token,
+    userScoped: Boolean(userClient),
   };
 }
 
 /**
- * Explicitly filter every service-role query by owner_id because the service-role key bypasses RLS.
+ * Explicitly filter every query by owner_id as defense in depth: this is
+ * required for the service-role fallback and harmless (RLS already restricts
+ * them) for the user-scoped client.
  */
 export async function listOwnedProjectsFromDb(
   client: SupabaseClient,
@@ -223,7 +409,7 @@ export async function insertOwnedProjectToDb(
     .single();
 
   if (error) {
-    throw new Error(`Supabase project insert failed: ${error.message}`);
+    throw classifyProjectWriteError(error, 'insert');
   }
 
   return data as TotalumProjectRecord;
@@ -253,7 +439,7 @@ export async function updateOwnedProjectInDb(
     .maybeSingle();
 
   if (error) {
-    throw new Error(`Supabase project update failed: ${error.message}`);
+    throw classifyProjectWriteError(error, 'update');
   }
 
   return (data as TotalumProjectRecord | null) ?? null;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Menu, Plus, X } from 'lucide-react';
+import { Menu, Plus, X } from 'lucide-react';
 import { MavlyButton } from '../MavlyButton';
 import {
   type AccountProfileState,
@@ -12,7 +12,6 @@ interface DashboardTopBarProps {
   userProfile: AccountProfileState;
   onOpenMobileMenu: () => void;
   onNavigateDashboard: (route: DashboardRoute) => void;
-  onNavigateExternalRoute: (path: string) => void;
   phaseNotice: string | null;
   onDismissPhaseNotice: () => void;
 }
@@ -21,7 +20,6 @@ const ROUTE_TITLES: Partial<Record<DashboardRoute, string>> = {
   '/dashboard': 'Home',
   '/dashboard/templates': 'Templates',
   '/dashboard/websites': 'All Websites',
-  '/dashboard/chat': 'Chat',
   '/dashboard/credits': 'Credits',
   '/dashboard/pricing': 'Pricing',
   '/dashboard/settings/account': 'Account',
@@ -38,7 +36,6 @@ export const DashboardTopBar: React.FC<DashboardTopBarProps> = ({
   userProfile,
   onOpenMobileMenu,
   onNavigateDashboard,
-  onNavigateExternalRoute,
   phaseNotice,
   onDismissPhaseNotice,
 }) => {
@@ -120,15 +117,6 @@ export const DashboardTopBar: React.FC<DashboardTopBarProps> = ({
 
         {/* Right: Utility Actions */}
         <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
-          <button
-            type="button"
-            onClick={() => onNavigateExternalRoute('/')}
-            className="hidden cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-[var(--color-text-muted)] transition-colors duration-150 hover:bg-[var(--color-accent-tint-soft)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] sm:inline-flex whitespace-nowrap"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.8} />
-            <span>Landing page</span>
-          </button>
-
           {activeRoute !== '/dashboard' && (
             <MavlyButton
               variant="primary"

@@ -1,6 +1,7 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import {
   computeOwnershipHmac,
+  isServiceRoleKey,
   isValidTotalumProjectId,
   normalizeAgentTier,
   normalizeCreditLimits,
@@ -14,6 +15,7 @@ import {
   listOwnedProjectsFromDb,
   updateOwnedProjectInDb,
   verifySupabaseRequestUser,
+  SupabaseProjectWriteError,
   type TotalumProjectRecord,
   type VerifiedSupabaseUser,
 } from '../supabaseAdmin.ts';
@@ -49,6 +51,27 @@ function sendError(
     },
     data: null,
   });
+}
+
+/**
+ * Maps a recognized totalum_projects write failure to its HTTP status.
+ * Postgres code/message/details stay in server logs; the browser gets a
+ * generic, actionable message. Returns false for unrelated errors.
+ */
+function sendProjectWriteFailure(
+  res: Response,
+  err: unknown,
+  context: string
+): boolean {
+  if (!(err instanceof SupabaseProjectWriteError)) return false;
+
+  console.error(`[totalum] ${context}`, {
+    errorCode: err.errorCode,
+    dbCode: err.dbCode,
+    details: err.details,
+  });
+  sendError(res, err.status, err.errorCode, err.publicMessage);
+  return true;
 }
 
 function forwardTotalumFailure(
@@ -384,13 +407,19 @@ export function createTotalumRouter(config: ServerConfig): Router {
         hmacReady: Boolean(config.hmacSecret),
         totalumConfigured: Boolean(config.totalumApiKey),
         supabaseConfigured: Boolean(
-          config.supabaseUrl && config.supabaseServiceRoleKey
+          config.supabaseUrl &&
+            (config.supabaseAnonKey || config.supabaseServiceRoleKey)
+        ),
+        // False means writes run user-scoped under RLS instead of through a
+        // service-role client. Both are valid; this makes the mode visible.
+        supabaseServiceRoleKeyValid: isServiceRoleKey(
+          config.supabaseServiceRoleKey
         ),
         ready: Boolean(
           config.hmacSecret &&
             config.totalumApiKey &&
             config.supabaseUrl &&
-            config.supabaseServiceRoleKey
+            (config.supabaseAnonKey || config.supabaseServiceRoleKey)
         ),
       },
     });
@@ -411,9 +440,15 @@ export function createTotalumRouter(config: ServerConfig): Router {
       req.supabaseAdmin = auth.client;
       next();
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : 'Authentication check failed.';
-      sendError(res, 500, 'AUTH_CHECK_FAILED', msg);
+      console.error('[totalum] authentication check failed:', {
+        error: err instanceof Error ? err.message : String(err),
+      });
+      sendError(
+        res,
+        500,
+        'AUTH_CHECK_FAILED',
+        'Authentication could not be verified. Please try again.'
+      );
     }
   };
 
@@ -461,9 +496,15 @@ export function createTotalumRouter(config: ServerConfig): Router {
       req.ownedProject = owned;
       next();
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : 'Ownership verification failed.';
-      sendError(res, 500, 'OWNERSHIP_CHECK_FAILED', msg);
+      console.error('[totalum] ownership verification failed:', {
+        error: err instanceof Error ? err.message : String(err),
+      });
+      sendError(
+        res,
+        500,
+        'OWNERSHIP_CHECK_FAILED',
+        'Project ownership could not be verified. Please try again.'
+      );
     }
   };
 
@@ -520,9 +561,15 @@ export function createTotalumRouter(config: ServerConfig): Router {
 
       res.json({ errors: null, data: { projects: merged } });
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : 'Unable to list projects.';
-      sendError(res, 500, 'LIST_PROJECTS_FAILED', msg);
+      console.error('[totalum] project list failed:', {
+        error: err instanceof Error ? err.message : String(err),
+      });
+      sendError(
+        res,
+        500,
+        'LIST_PROJECTS_FAILED',
+        'Unable to load your projects. Please try again.'
+      );
     }
   });
 
@@ -670,32 +717,67 @@ export function createTotalumRouter(config: ServerConfig): Router {
         projectSnapshot?.temporalDevelopmentProjectUrl
       );
 
-      const savedRow = await insertOwnedProjectToDb(client, {
-        project_id: authorativeProjectId,
-        requested_project_id:
-          requestedProjectId ??
-          (authorativeProjectId !== launchProjectId
-            ? launchProjectId
-            : null),
-        owner_id: user.id,
-        owner_email: user.email,
-        ownership_hmac: ownershipHmac,
-        label,
-        description,
-        default_tier: tier,
-        credit_limits: creditLimits,
-        agent_status: agentSnapshot.status ?? 'init',
-        preview_url: previewUrl,
-        production_url: null,
-        deployment_status: 'not_deployed',
-        last_build_error: null,
-      });
+      // owner_id and owner_email come from the verified JWT, never from the
+      // request body, and the write runs with that user's Supabase context so
+      // RLS evaluates `auth.uid() = owner_id`.
+      let savedRow: TotalumProjectRecord;
+      let projectAlreadyStored = false;
+      try {
+        savedRow = await insertOwnedProjectToDb(client, {
+          project_id: authorativeProjectId,
+          requested_project_id:
+            requestedProjectId ??
+            (authorativeProjectId !== launchProjectId
+              ? launchProjectId
+              : null),
+          owner_id: user.id,
+          owner_email: user.email,
+          ownership_hmac: ownershipHmac,
+          label,
+          description,
+          default_tier: tier,
+          credit_limits: creditLimits,
+          agent_status: agentSnapshot.status ?? 'init',
+          preview_url: previewUrl,
+          production_url: null,
+          deployment_status: 'not_deployed',
+          last_build_error: null,
+        });
+      } catch (insertErr) {
+        // A duplicate submission (or a retried launch whose row already
+        // exists) is safe to resolve to the caller's existing row — but only
+        // if that row is owned by this user and its HMAC verifies.
+        if (
+          insertErr instanceof SupabaseProjectWriteError &&
+          insertErr.dbCode === '23505'
+        ) {
+          const existing = await getOwnedProjectFromDb(
+            client,
+            authorativeProjectId,
+            user.id,
+            config.hmacSecret
+          );
+          if (!existing) {
+            sendError(
+              res,
+              409,
+              'PROJECT_ID_CONFLICT',
+              'That project ID is already in use. Retry with a different name.'
+            );
+            return;
+          }
+          savedRow = existing;
+          projectAlreadyStored = true;
+        } else {
+          throw insertErr;
+        }
+      }
 
       const mergedSnapshot = projectSnapshot
         ? normalizeRemoteProjectSnapshot(projectSnapshot, savedRow)
         : normalizeRemoteProjectSnapshot(null, savedRow);
 
-      res.status(201).json({
+      res.status(projectAlreadyStored ? 200 : 201).json({
         errors: null,
         data: {
           project: mergedSnapshot,
@@ -713,9 +795,18 @@ export function createTotalumRouter(config: ServerConfig): Router {
         },
       });
     } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : 'Unable to launch project.';
-      sendError(res, 500, 'LAUNCH_PROJECT_FAILED', msg);
+      if (sendProjectWriteFailure(res, err, 'project launch save failed')) {
+        return;
+      }
+      console.error('[totalum] project launch failed:', {
+        error: err instanceof Error ? err.message : String(err),
+      });
+      sendError(
+        res,
+        500,
+        'LAUNCH_PROJECT_FAILED',
+        'Unable to launch the project right now. Please try again.'
+      );
     }
   });
 
@@ -752,9 +843,18 @@ export function createTotalumRouter(config: ServerConfig): Router {
           data: normalizeRemoteProjectSnapshot(remoteData, updatedRow),
         });
       } catch (err) {
-        const msg =
-          err instanceof Error ? err.message : 'Failed to load project.';
-        sendError(res, 500, 'GET_PROJECT_FAILED', msg);
+        if (sendProjectWriteFailure(res, err, 'project read save failed')) {
+          return;
+        }
+        console.error('[totalum] project read failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(
+          res,
+          500,
+          'GET_PROJECT_FAILED',
+          'Unable to load the project. Please try again.'
+        );
       }
     }
   );
@@ -821,9 +921,18 @@ export function createTotalumRouter(config: ServerConfig): Router {
 
         res.json({ errors: null, data: sanitizeDbProjectRow(updated) });
       } catch (err) {
-        const msg =
-          err instanceof Error ? err.message : 'Failed to update project.';
-        sendError(res, 500, 'UPDATE_PROJECT_FAILED', msg);
+        if (sendProjectWriteFailure(res, err, 'project update failed')) {
+          return;
+        }
+        console.error('[totalum] project update failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(
+          res,
+          500,
+          'UPDATE_PROJECT_FAILED',
+          'Unable to update the project. Please try again.'
+        );
       }
     }
   );
@@ -894,9 +1003,18 @@ export function createTotalumRouter(config: ServerConfig): Router {
           },
         });
       } catch (err) {
-        const msg =
-          err instanceof Error ? err.message : 'Failed to start agent run.';
-        sendError(res, 500, 'AGENT_START_FAILED', msg);
+        if (sendProjectWriteFailure(res, err, 'agent start save failed')) {
+          return;
+        }
+        console.error('[totalum] agent start failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(
+          res,
+          500,
+          'AGENT_START_FAILED',
+          'Unable to start the build agent. Please try again.'
+        );
       }
     }
   );
@@ -951,9 +1069,18 @@ export function createTotalumRouter(config: ServerConfig): Router {
           },
         });
       } catch (err) {
-        const msg =
-          err instanceof Error ? err.message : 'Failed to check agent status.';
-        sendError(res, 500, 'AGENT_STATUS_FAILED', msg);
+        if (sendProjectWriteFailure(res, err, 'agent status save failed')) {
+          return;
+        }
+        console.error('[totalum] agent status failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(
+          res,
+          500,
+          'AGENT_STATUS_FAILED',
+          'Unable to check the build status. Please try again.'
+        );
       }
     }
   );
@@ -988,11 +1115,15 @@ export function createTotalumRouter(config: ServerConfig): Router {
           },
         });
       } catch (err) {
-        const msg =
-          err instanceof Error
-            ? err.message
-            : 'Failed to check agent progress.';
-        sendError(res, 500, 'AGENT_PROGRESS_FAILED', msg);
+        console.error('[totalum] agent progress failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(
+          res,
+          500,
+          'AGENT_PROGRESS_FAILED',
+          'Unable to check build progress. Please try again.'
+        );
       }
     }
   );
@@ -1016,9 +1147,15 @@ export function createTotalumRouter(config: ServerConfig): Router {
         const probe = await probePreviewWorkerStatus(queryUrl);
         res.json({ errors: null, data: probe });
       } catch (err) {
-        const msg =
-          err instanceof Error ? err.message : 'Preview status probe failed.';
-        sendError(res, 500, 'PREVIEW_PROBE_FAILED', msg);
+        console.error('[totalum] preview status probe failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(
+          res,
+          500,
+          'PREVIEW_PROBE_FAILED',
+          'Unable to check the preview status. Please try again.'
+        );
       }
     }
   );
@@ -1058,9 +1195,18 @@ export function createTotalumRouter(config: ServerConfig): Router {
 
         res.json({ errors: null, data: remoteRes.data ?? {} });
       } catch (err) {
-        const msg =
-          err instanceof Error ? err.message : 'Failed to start deployment.';
-        sendError(res, 500, 'DEPLOY_START_FAILED', msg);
+        if (sendProjectWriteFailure(res, err, 'deployment start save failed')) {
+          return;
+        }
+        console.error('[totalum] deployment start failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(
+          res,
+          500,
+          'DEPLOY_START_FAILED',
+          'Unable to start the deployment. Please try again.'
+        );
       }
     }
   );
@@ -1131,11 +1277,18 @@ export function createTotalumRouter(config: ServerConfig): Router {
           },
         });
       } catch (err) {
-        const msg =
-          err instanceof Error
-            ? err.message
-            : 'Failed to check deployment status.';
-        sendError(res, 500, 'DEPLOY_STATUS_FAILED', msg);
+        if (sendProjectWriteFailure(res, err, 'deployment status save failed')) {
+          return;
+        }
+        console.error('[totalum] deployment status failed:', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+        sendError(
+          res,
+          500,
+          'DEPLOY_STATUS_FAILED',
+          'Unable to check the deployment status. Please try again.'
+        );
       }
     }
   );

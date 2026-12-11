@@ -32,6 +32,7 @@ export interface ServerConfig {
   totalumApiKey: string;
   totalumBaseUrl: string;
   supabaseUrl: string;
+  supabaseAnonKey: string;
   supabaseServiceRoleKey: string;
 }
 
@@ -50,6 +51,31 @@ export function loadEnvFiles(): void {
   }
   if (fs.existsSync(envPath)) {
     dotenv.config({ path: envPath });
+  }
+}
+
+const JWT_PATTERN = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
+
+/**
+ * Legacy service-role keys are JWTs whose payload role is `service_role`;
+ * newer secret keys are prefixed `sb_secret_`. An anon/publishable key must
+ * never be used as an admin client: with RLS enabled every write would execute
+ * as `anon` and be rejected by the owner-only policies.
+ */
+export function isServiceRoleKey(key: string): boolean {
+  const trimmed = key.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('sb_secret_')) return true;
+  if (trimmed.startsWith('sb_publishable_')) return false;
+  if (!JWT_PATTERN.test(trimmed)) return false;
+
+  try {
+    const payload = JSON.parse(
+      Buffer.from(trimmed.split('.')[1]!, 'base64url').toString('utf8')
+    ) as { role?: unknown };
+    return payload.role === 'service_role';
+  } catch {
+    return false;
   }
 }
 
@@ -98,16 +124,13 @@ export function assertServerConfig(): ServerConfig {
   const supabaseServiceRoleKey =
     process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ?? '';
 
-  // A publishable key cannot call the Auth admin API. Warn without ever
-  // printing the key itself so a local misconfiguration is easy to spot.
-  if (
-    supabaseServiceRoleKey &&
-    (supabaseServiceRoleKey.startsWith('sb_publishable_') ||
-      (supabaseAnonKey && supabaseServiceRoleKey === supabaseAnonKey))
-  ) {
+  // A publishable/anon key is not an admin client. The server still verifies
+  // sessions and writes through the user's JWT, so RLS stays in charge; warn
+  // without ever printing the key so the misconfiguration stays visible.
+  if (supabaseServiceRoleKey && !isServiceRoleKey(supabaseServiceRoleKey)) {
     console.warn(
-      '[mavly-server] WARNING: SUPABASE_SERVICE_ROLE_KEY is a publishable/anon key. ' +
-        'Server-side session verification requires the project secret/service-role key.'
+      '[mavly-server] WARNING: SUPABASE_SERVICE_ROLE_KEY is not a service-role/secret key. ' +
+        'Database access will be user-scoped so RLS authorizes every write.'
     );
   }
 
@@ -118,6 +141,7 @@ export function assertServerConfig(): ServerConfig {
     totalumApiKey: process.env.TOTALUM_API_KEY?.trim() ?? '',
     totalumBaseUrl: totalumBaseRaw.replace(/\/+$/, ''),
     supabaseUrl,
+    supabaseAnonKey,
     supabaseServiceRoleKey,
   };
 }
