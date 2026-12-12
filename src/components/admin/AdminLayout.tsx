@@ -12,7 +12,6 @@ import { useAuth } from '../../context/AuthContext';
 import {
   ADMIN_ROUTES,
   INITIAL_ADMIN_ACTIVITY_LOG,
-  INITIAL_ADMIN_USERS,
   INITIAL_GENERATION_HEALTH,
   INITIAL_MAINTENANCE_BANNER,
   formatAdminTimestampNow,
@@ -20,11 +19,8 @@ import {
   type AdminActivityLogEntry,
   type AdminDashboardRoute,
   type AdminSession,
-  type AdminDemoUser,
-  type AdminUserStatus,
   type GenerationHealthSnapshot,
   type MaintenanceBannerConfig,
-  type MavlyPlanTier,
   type WorkerStatusState,
 } from './adminData';
 
@@ -47,7 +43,6 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const [users, setUsers] = useState<AdminDemoUser[]>(INITIAL_ADMIN_USERS);
   const [banner, setBanner] = useState<MaintenanceBannerConfig | null>(
     INITIAL_MAINTENANCE_BANNER
   );
@@ -92,60 +87,6 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       origin: 'Local demo action',
     };
     setActivityLog((prev) => [entry, ...prev]);
-  };
-
-  const handleChangeUserPlan = (userId: string, nextPlan: MavlyPlanTier) => {
-    const targetUser = users.find((u) => u.id === userId);
-    if (!targetUser || targetUser.plan === nextPlan) return;
-
-    const prevPlan = targetUser.plan;
-    setUsers((prev) =>
-      prev.map((u) =>
-        u.id === userId
-          ? {
-              ...u,
-              plan: nextPlan,
-              billingCycle: nextPlan === 'Free' ? 'None' : u.billingCycle === 'None' ? 'Monthly' : u.billingCycle,
-              billingCurrency: nextPlan === 'Free' ? '—' : u.billingCurrency === '—' ? 'USD' : u.billingCurrency,
-              renewalLabel:
-                nextPlan === 'Free'
-                  ? 'Free tier (Demo update)'
-                  : `Demo change to ${nextPlan} · Not billed`,
-            }
-          : u
-      )
-    );
-
-    appendActivityLog(
-      'Plan Change',
-      `${targetUser.name} (${targetUser.email})`,
-      `Demo plan change from ${prevPlan} to ${nextPlan}. Not applied to a real account.`,
-      prevPlan,
-      nextPlan
-    );
-  };
-
-  const handleToggleUserStatus = (
-    userId: string,
-    nextStatus: AdminUserStatus
-  ) => {
-    const targetUser = users.find((u) => u.id === userId);
-    if (!targetUser || targetUser.status === nextStatus) return;
-
-    const prevStatus = targetUser.status;
-    setUsers((prev) =>
-      prev.map((u) => (u.id === userId ? { ...u, status: nextStatus } : u))
-    );
-
-    appendActivityLog(
-      nextStatus === 'Suspended'
-        ? 'Account Suspension'
-        : 'Account Reactivation',
-      `${targetUser.name} (${targetUser.email})`,
-      `Marked account ${nextStatus} in local demonstration table.`,
-      prevStatus,
-      nextStatus
-    );
   };
 
   const handleCreateBanner = (
@@ -284,13 +225,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               <AdminOverviewPage />
             )}
 
-            {activeRoute === ADMIN_ROUTES.users && (
-              <AdminUsersPage
-                users={users}
-                onChangeUserPlan={handleChangeUserPlan}
-                onToggleUserStatus={handleToggleUserStatus}
-              />
-            )}
+            {activeRoute === ADMIN_ROUTES.users && <AdminUsersPage />}
 
             {activeRoute === ADMIN_ROUTES.payments && <AdminPaymentsPage />}
 

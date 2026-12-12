@@ -13,6 +13,20 @@ interface ConfirmationDialogProps {
   cancelLabel?: string;
   tone?: 'neutral' | 'warning' | 'danger';
   demoNotice?: string;
+  /** Optional short reason captured inside the existing confirmation UI. */
+  reasonField?: {
+    value: string;
+    onChange: (value: string) => void;
+    label?: string;
+    placeholder?: string;
+    maxLength?: number;
+    error?: string | null;
+    disabled?: boolean;
+  };
+  confirmDisabled?: boolean;
+  busy?: boolean;
+  /** Optional danger-styled inline error shown above the notice. */
+  errorMessage?: string | null;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -25,6 +39,10 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
   cancelLabel = 'Cancel',
   tone = 'neutral',
   demoNotice = 'Frontend demo action only — updates local UI state and records a local Activity Log entry.',
+  reasonField,
+  confirmDisabled = false,
+  busy = false,
+  errorMessage = null,
   onConfirm,
   onCancel,
 }) => {
@@ -102,25 +120,83 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
               </button>
             </div>
 
+            {errorMessage && (
+              <div
+                role="alert"
+                className="mt-4 rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-3 py-2 text-[12px] leading-[1.45] text-[var(--color-danger)]"
+              >
+                {errorMessage}
+              </div>
+            )}
+
+            {reasonField && (
+              <div className="mt-4">
+                <label
+                  htmlFor="admin-confirm-reason"
+                  className="block text-[12px] font-medium text-[var(--color-text-primary)]"
+                >
+                  {reasonField.label ?? 'Suspension reason'}
+                </label>
+                <textarea
+                  id="admin-confirm-reason"
+                  value={reasonField.value}
+                  onChange={(event) => reasonField.onChange(event.target.value)}
+                  placeholder={
+                    reasonField.placeholder ??
+                    'Explain why this account is being suspended.'
+                  }
+                  maxLength={reasonField.maxLength ?? 500}
+                  disabled={reasonField.disabled || busy}
+                  rows={3}
+                  className="mt-1.5 w-full resize-none rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[13px] leading-[1.5] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]/20 disabled:opacity-70"
+                />
+                <div className="mt-1 flex items-center justify-between gap-3 text-[11px] text-[var(--color-text-muted)]">
+                  <span>
+                    {reasonField.error ? (
+                      <span className="text-[var(--color-danger)]">
+                        {reasonField.error}
+                      </span>
+                    ) : (
+                      'This reason is shown to the account holder.'
+                    )}
+                  </span>
+                  <span className="tabular-nums">
+                    {reasonField.value.length}/{reasonField.maxLength ?? 500}
+                  </span>
+                </div>
+              </div>
+            )}
+
             <p className="mt-4 rounded-lg border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-3 py-2 text-[12px] leading-[1.45] text-[var(--color-text-muted)]">
               {demoNotice}
             </p>
 
             <div className="mt-5 flex flex-wrap items-center justify-end gap-2.5">
-              <MavlyButton variant="secondary" size="sm" onClick={onCancel}>
+              <MavlyButton
+                variant="secondary"
+                size="sm"
+                onClick={onCancel}
+                disabled={busy}
+              >
                 {cancelLabel}
               </MavlyButton>
               {tone === 'danger' ? (
                 <button
                   type="button"
                   onClick={onConfirm}
-                  className="inline-flex h-[36px] cursor-pointer items-center justify-center rounded-lg border border-[#B91C1C] bg-[#B91C1C] px-3.5 text-[13px] font-medium text-[#FFFFFF] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#991B1B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C]/40"
+                  disabled={confirmDisabled || busy}
+                  className="inline-flex h-[36px] cursor-pointer items-center justify-center rounded-lg border border-[#B91C1C] bg-[#B91C1C] px-3.5 text-[13px] font-medium text-[#FFFFFF] whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-[#991B1B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C]/40 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {confirmLabel}
+                  {busy ? 'Working…' : confirmLabel}
                 </button>
               ) : (
-                <MavlyButton variant="primary" size="sm" onClick={onConfirm}>
-                  {confirmLabel}
+                <MavlyButton
+                  variant="primary"
+                  size="sm"
+                  onClick={onConfirm}
+                  disabled={confirmDisabled || busy}
+                >
+                  {busy ? 'Working…' : confirmLabel}
                 </MavlyButton>
               )}
             </div>

@@ -102,18 +102,31 @@ export class AdminApiError extends Error {
   }
 }
 
-export async function fetchAdminJson<T>(
+export interface AdminRequestOptions {
+  method?: 'GET' | 'POST';
+  body?: unknown;
+  signal?: AbortSignal;
+}
+
+export async function requestAdminJson<T>(
   path: string,
   accessToken: string,
-  signal?: AbortSignal
+  options: AdminRequestOptions = {}
 ): Promise<T> {
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${accessToken}`,
+    Accept: 'application/json',
+  };
+  if (options.body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+  }
+
   const response = await fetch(path, {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      Accept: 'application/json',
-    },
-    signal,
+    method: options.method ?? 'GET',
+    headers,
+    body:
+      options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    signal: options.signal,
   });
 
   let payload: unknown = null;
@@ -155,6 +168,14 @@ export async function fetchAdminJson<T>(
   }
 
   return data as T;
+}
+
+export async function fetchAdminJson<T>(
+  path: string,
+  accessToken: string,
+  signal?: AbortSignal
+): Promise<T> {
+  return requestAdminJson<T>(path, accessToken, { signal });
 }
 
 export async function fetchAdminSession(

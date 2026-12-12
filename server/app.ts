@@ -1,4 +1,5 @@
 import express, { type Express } from 'express';
+import { createAccountRouter } from './routes/accountRouter.ts';
 import { createAdminRouter } from './routes/adminRouter.ts';
 import { createTotalumRouter } from './routes/totalumRouter.ts';
 import type { ServerConfig } from './config.ts';
@@ -22,6 +23,7 @@ export function createApiApp(config: ServerConfig): Express {
   });
 
   app.use('/api/totalum', createTotalumRouter(config));
+  app.use('/api/account', createAccountRouter(config));
   app.use('/api/admin', createAdminRouter(config));
 
   app.use('/api', (_req, res) => {

@@ -183,163 +183,58 @@ export function formatInr(amount: number): string {
 /* -------------------------------------------------------------------------- */
 export type AdminUserStatus = 'Active' | 'Suspended';
 
-export interface AdminDemoUser {
+/**
+ * A real Mavly account returned by the admin API. `credits` is null whenever
+ * Mavly has no durable credit-balance source for that account; the UI renders
+ * an honest em dash instead of inventing a number.
+ */
+export interface AdminUserRecord {
   id: string;
   name: string;
   email: string;
   initials: string;
   plan: MavlyPlanTier;
-  credits: number;
+  credits: number | null;
   joinedDate: string; // YYYY-MM-DD
+  joinedAt?: string;
   status: AdminUserStatus;
+  accountStatus?: 'active' | 'suspended';
   billingCycle: 'Monthly' | 'Yearly' | 'None';
   billingCurrency: 'USD' | 'INR' | '—';
   renewalLabel: string;
   websitesCount: number;
+  suspensionReason?: string | null;
+  suspendedAt?: string | null;
+  reactivatedAt?: string | null;
 }
 
-export const INITIAL_ADMIN_USERS: AdminDemoUser[] = [
-  {
-    id: 'usr_demo_0194',
-    name: 'Ananya Rao',
-    email: 'ananya.rao@studio-example.test',
-    initials: 'AR',
-    plan: 'Pro',
-    credits: 142,
-    joinedDate: '2026-11-28',
-    status: 'Active',
-    billingCycle: 'Monthly',
-    billingCurrency: 'INR',
-    renewalLabel: 'Sample renewal · Dec 28, 2026',
-    websitesCount: 6,
-  },
-  {
-    id: 'usr_demo_0191',
-    name: 'Daniel Brooks',
-    email: 'dbrooks@northbridge-example.test',
-    initials: 'DB',
-    plan: 'Agency',
-    credits: 410,
-    joinedDate: '2026-11-19',
-    status: 'Active',
-    billingCycle: 'Yearly',
-    billingCurrency: 'USD',
-    renewalLabel: 'Sample renewal · Nov 19, 2027',
-    websitesCount: 14,
-  },
-  {
-    id: 'usr_demo_0186',
-    name: 'Kavya Nair',
-    email: 'kavya.nair@botanical-example.test',
-    initials: 'KN',
-    plan: 'Starter',
-    credits: 24,
-    joinedDate: '2026-12-03',
-    status: 'Active',
-    billingCycle: 'Monthly',
-    billingCurrency: 'INR',
-    renewalLabel: 'Sample renewal · Jan 3, 2027',
-    websitesCount: 3,
-  },
-  {
-    id: 'usr_demo_0182',
-    name: 'Lucas Meyer',
-    email: 'lucas.meyer@kestrel-example.test',
-    initials: 'LM',
-    plan: 'Free',
-    credits: 8,
-    joinedDate: '2026-12-06',
-    status: 'Active',
-    billingCycle: 'None',
-    billingCurrency: '—',
-    renewalLabel: 'No active subscription',
-    websitesCount: 1,
-  },
-  {
-    id: 'usr_demo_0175',
-    name: 'Priya Subramanian',
-    email: 'priya@verve-example.test',
-    initials: 'PS',
-    plan: 'Custom',
-    credits: 950,
-    joinedDate: '2026-09-14',
-    status: 'Active',
-    billingCycle: 'Yearly',
-    billingCurrency: 'USD',
-    renewalLabel: 'Custom demo agreement · Sep 2027',
-    websitesCount: 22,
-  },
-  {
-    id: 'usr_demo_0169',
-    name: 'Hannah Lindqvist',
-    email: 'hannah@nordiccraft-example.test',
-    initials: 'HL',
-    plan: 'Pro',
-    credits: 88,
-    joinedDate: '2026-10-22',
-    status: 'Suspended',
-    billingCycle: 'Monthly',
-    billingCurrency: 'USD',
-    renewalLabel: 'Paused during demo suspension',
-    websitesCount: 4,
-  },
-  {
-    id: 'usr_demo_0164',
-    name: 'Rohan Kulkarni',
-    email: 'rohan.k@atelier-example.test',
-    initials: 'RK',
-    plan: 'Starter',
-    credits: 19,
-    joinedDate: '2026-11-04',
-    status: 'Active',
-    billingCycle: 'Yearly',
-    billingCurrency: 'INR',
-    renewalLabel: 'Sample renewal · Nov 4, 2027',
-    websitesCount: 2,
-  },
-  {
-    id: 'usr_demo_0158',
-    name: 'Claire Dupont',
-    email: 'claire.dupont@lumiere-example.test',
-    initials: 'CD',
-    plan: 'Free',
-    credits: 5,
-    joinedDate: '2026-12-07',
-    status: 'Active',
-    billingCycle: 'None',
-    billingCurrency: '—',
-    renewalLabel: 'No active subscription',
-    websitesCount: 1,
-  },
-  {
-    id: 'usr_demo_0149',
-    name: 'Vikram Deshmukh',
-    email: 'vikram@meridian-example.test',
-    initials: 'VD',
-    plan: 'Agency',
-    credits: 320,
-    joinedDate: '2026-08-18',
-    status: 'Active',
-    billingCycle: 'Monthly',
-    billingCurrency: 'INR',
-    renewalLabel: 'Sample renewal · Dec 18, 2026',
-    websitesCount: 11,
-  },
-  {
-    id: 'usr_demo_0142',
-    name: 'Noah Alvarez',
-    email: 'noah.alvarez@oakline-example.test',
-    initials: 'NA',
-    plan: 'Free',
-    credits: 0,
-    joinedDate: '2026-10-09',
-    status: 'Suspended',
-    billingCycle: 'None',
-    billingCurrency: '—',
-    renewalLabel: 'Suspended in demo dataset',
-    websitesCount: 0,
-  },
-];
+export interface AdminUsersSummary {
+  total: number;
+  free: number;
+  paid: number;
+  suspended: number;
+}
+
+export interface AdminUserAuditEntry {
+  id: string;
+  action: 'suspended' | 'reactivated';
+  reason: string | null;
+  performedBy: string | null;
+  performedByEmail: string | null;
+  createdAt: string;
+}
+
+export interface AdminUserDetail {
+  user: AdminUserRecord;
+  audit: AdminUserAuditEntry[];
+}
+
+export interface AdminUserFilters {
+  search: string;
+  plan: 'all' | MavlyPlanTier;
+  status: 'all' | AdminUserStatus;
+  joinDate: 'all' | '7d' | '30d' | '90d';
+}
 
 /* -------------------------------------------------------------------------- */
 /* Payments & Transactions Sample Data                                        */

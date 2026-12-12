@@ -309,6 +309,21 @@ export async function requestTotalumApi<T>(
       const message =
         payload?.errors?.errorMessage ??
         `Request failed with status ${response.status}.`;
+
+      if (code === 'ACCOUNT_SUSPENDED') {
+        const details = payload?.errors?.errorDetails as
+          | { reason?: unknown }
+          | undefined;
+        window.dispatchEvent(
+          new CustomEvent('mavly:account-suspended', {
+            detail: {
+              reason:
+                typeof details?.reason === 'string' ? details.reason : null,
+            },
+          })
+        );
+      }
+
       throw new TotalumApiClientError(message, {
         status: response.status,
         errorCode: code,

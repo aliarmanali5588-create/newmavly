@@ -729,6 +729,120 @@ async function buildProjects(
 /* Router                                                                     */
 /* -------------------------------------------------------------------------- */
 
+const ADMIN_USER_PLANS = new Set(['Free', 'Starter', 'Pro', 'Agency', 'Custom']);
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+interface PostgrestFailure {
+  code?: string;
+  message?: string;
+  details?: string | null;
+  hint?: string | null;
+}
+
+function isPostgrestFailure(value: unknown): value is PostgrestFailure {
+  return Boolean(value) && typeof value === 'object';
+}
+
+function isMissingAccountManagementRelation(error: PostgrestFailure): boolean {
+  if (
+    error.code === 'PGRST202' ||
+    error.code === 'PGRST205' ||
+    error.code === '42P01'
+  ) {
+    return true;
+  }
+  const message = (error.message ?? '').toLowerCase();
+  return (
+    message.includes('could not find the function') ||
+    message.includes('could not find the table') ||
+    message.includes('does not exist')
+  );
+}
+
+function sendAccountManagementFailure(
+  res: Response,
+  error: unknown,
+  context: string
+): void {
+  const failure = isPostgrestFailure(error) ? error : {};
+  console.error(`[admin-users] ${context} failed`, {
+    code: failure.code ?? null,
+    message: failure.message ?? (error instanceof Error ? error.message : null),
+  });
+
+  if (isMissingAccountManagementRelation(failure)) {
+    sendAdminError(
+      res,
+      503,
+      'ACCOUNT_MANAGEMENT_UNAVAILABLE',
+      'Account management requires the 005_account_suspension.sql migration. Apply it in Supabase and retry.'
+    );
+    return;
+  }
+
+  if (failure.code === '42501') {
+    sendAdminError(
+      res,
+      403,
+      'ADMIN_ACCESS_DENIED',
+      'The database rejected this administrator action.'
+    );
+    return;
+  }
+
+  if (failure.code === 'P0002') {
+    sendAdminError(res, 404, 'USER_NOT_FOUND', 'That Mavly account was not found.');
+    return;
+  }
+
+  if (failure.code === '22023') {
+    sendAdminError(
+      res,
+      400,
+      'INVALID_REQUEST',
+      failure.message ?? 'The request was rejected as invalid.'
+    );
+    return;
+  }
+
+  sendAdminError(
+    res,
+    500,
+    'ADMIN_USER_ACTION_FAILED',
+    'The account action could not be completed.'
+  );
+}
+
+function readOptionalQueryString(value: unknown, maxLength = 120): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.toLowerCase() === 'all') return null;
+  return trimmed.slice(0, maxLength);
+}
+
+function readJoinDays(value: unknown): number | null {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const normalized = value.trim().toLowerCase();
+  const preset: Record<string, number> = { '7d': 7, '30d': 30, '90d': 90 };
+  if (preset[normalized]) return preset[normalized];
+  const parsed = Number(normalized);
+  if (!Number.isFinite(parsed) || parsed <= 0) return null;
+  return Math.min(Math.round(parsed), 3650);
+}
+
+function readBoundedInteger(
+  value: unknown,
+  fallback: number,
+  min: number,
+  max: number
+): number {
+  if (typeof value !== 'string' || !value.trim()) return fallback;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(Math.max(Math.round(parsed), min), max);
+}
+
 export function createAdminRouter(config: ServerConfig): Router {
   const router = Router();
 
@@ -1039,6 +1153,210 @@ export function createAdminRouter(config: ServerConfig): Router {
         'ADMIN_PROJECTS_FAILED',
         'Project metrics could not be loaded.'
       );
+    }
+  });
+
+  /* ------------------------------------------------------------------------ */
+  /* Real user directory and account status management                        */
+  /* ------------------------------------------------------------------------ */
+
+  router.get('/users', async (req: AdminRequest, res) => {
+    const client = req.mavlyAdminSupabase;
+    if (!client) {
+      sendAdminError(
+        res,
+        503,
+        'SUPABASE_UNCONFIGURED',
+        'Admin user management database access is not configured.'
+      );
+      return;
+    }
+
+    const search = readOptionalQueryString(req.query.search);
+    const plan = readOptionalQueryString(req.query.plan, 40);
+    if (plan && !ADMIN_USER_PLANS.has(plan)) {
+      sendAdminError(
+        res,
+        400,
+        'INVALID_PLAN_FILTER',
+        'Plan must be Free, Starter, Pro, Agency or Custom.'
+      );
+      return;
+    }
+
+    const rawStatus = readOptionalQueryString(req.query.status, 40);
+    let status: string | null = null;
+    if (rawStatus) {
+      const normalized = rawStatus.toLowerCase();
+      if (normalized !== 'active' && normalized !== 'suspended') {
+        sendAdminError(
+          res,
+          400,
+          'INVALID_STATUS_FILTER',
+          'Status must be Active or Suspended.'
+        );
+        return;
+      }
+      status = normalized;
+    }
+
+    const joinDays = readJoinDays(req.query.joinDays);
+    const limit = readBoundedInteger(req.query.limit, 100, 1, 200);
+    const offset = readBoundedInteger(req.query.offset, 0, 0, 100000);
+
+    try {
+      const { data, error } = await client.rpc('admin_list_users', {
+        p_search: search,
+        p_plan: plan,
+        p_status: status,
+        p_join_days: joinDays,
+        p_limit: limit,
+        p_offset: offset,
+      });
+
+      if (error) {
+        sendAccountManagementFailure(res, error, 'list users');
+        return;
+      }
+
+      res.json({ errors: null, data });
+    } catch (err) {
+      sendAccountManagementFailure(res, err, 'list users');
+    }
+  });
+
+  router.get('/users/:userId', async (req: AdminRequest, res) => {
+    const client = req.mavlyAdminSupabase;
+    if (!client) {
+      sendAdminError(
+        res,
+        503,
+        'SUPABASE_UNCONFIGURED',
+        'Admin user management database access is not configured.'
+      );
+      return;
+    }
+
+    const userId = typeof req.params.userId === 'string' ? req.params.userId.trim() : '';
+    if (!UUID_PATTERN.test(userId)) {
+      sendAdminError(res, 400, 'INVALID_USER_ID', 'A valid user id is required.');
+      return;
+    }
+
+    try {
+      const { data, error } = await client.rpc('admin_get_user', {
+        p_user_id: userId,
+      });
+
+      if (error) {
+        sendAccountManagementFailure(res, error, 'load user');
+        return;
+      }
+
+      if (
+        !data ||
+        typeof data !== 'object' ||
+        !(data as { user?: unknown }).user
+      ) {
+        sendAdminError(res, 404, 'USER_NOT_FOUND', 'That Mavly account was not found.');
+        return;
+      }
+
+      res.json({ errors: null, data });
+    } catch (err) {
+      sendAccountManagementFailure(res, err, 'load user');
+    }
+  });
+
+  router.post('/users/:userId/suspend', async (req: AdminRequest, res) => {
+    const client = req.mavlyAdminSupabase;
+    if (!client) {
+      sendAdminError(
+        res,
+        503,
+        'SUPABASE_UNCONFIGURED',
+        'Admin user management database access is not configured.'
+      );
+      return;
+    }
+
+    const userId = typeof req.params.userId === 'string' ? req.params.userId.trim() : '';
+    if (!UUID_PATTERN.test(userId)) {
+      sendAdminError(res, 400, 'INVALID_USER_ID', 'A valid user id is required.');
+      return;
+    }
+
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const reason =
+      typeof body.reason === 'string' ? body.reason.trim() : '';
+    if (reason.length < 3 || reason.length > 500) {
+      sendAdminError(
+        res,
+        400,
+        'INVALID_SUSPENSION_REASON',
+        'A suspension reason between 3 and 500 characters is required.'
+      );
+      return;
+    }
+
+    try {
+      const { data, error } = await client.rpc('admin_suspend_user', {
+        p_user_id: userId,
+        p_reason: reason,
+      });
+
+      if (error) {
+        sendAccountManagementFailure(res, error, 'suspend user');
+        return;
+      }
+
+      console.info('[admin-users] account suspended', {
+        targetUserId: userId,
+        adminId: req.mavlyAdmin?.id ?? null,
+      });
+
+      res.json({ errors: null, data });
+    } catch (err) {
+      sendAccountManagementFailure(res, err, 'suspend user');
+    }
+  });
+
+  router.post('/users/:userId/reactivate', async (req: AdminRequest, res) => {
+    const client = req.mavlyAdminSupabase;
+    if (!client) {
+      sendAdminError(
+        res,
+        503,
+        'SUPABASE_UNCONFIGURED',
+        'Admin user management database access is not configured.'
+      );
+      return;
+    }
+
+    const userId = typeof req.params.userId === 'string' ? req.params.userId.trim() : '';
+    if (!UUID_PATTERN.test(userId)) {
+      sendAdminError(res, 400, 'INVALID_USER_ID', 'A valid user id is required.');
+      return;
+    }
+
+    try {
+      const { data, error } = await client.rpc('admin_reactivate_user', {
+        p_user_id: userId,
+      });
+
+      if (error) {
+        sendAccountManagementFailure(res, error, 'reactivate user');
+        return;
+      }
+
+      console.info('[admin-users] account reactivated', {
+        targetUserId: userId,
+        adminId: req.mavlyAdmin?.id ?? null,
+      });
+
+      res.json({ errors: null, data });
+    } catch (err) {
+      sendAccountManagementFailure(res, err, 'reactivate user');
     }
   });
 

@@ -39,6 +39,11 @@ import { AdminRouter } from './components/admin/AdminRouter';
 import { useAdaptiveFavicon } from './utils/adaptiveFavicon';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import {
+  AccountStatusProvider,
+  useAccountStatus,
+} from './context/AccountStatusContext';
+import { SuspendedAccountPage } from './components/auth/SuspendedAccountPage';
 import { sanitizeRedirectPath } from './lib/authOAuth';
 import { MavlyLogo } from './components/MavlyLogo';
 
@@ -152,7 +157,11 @@ const RequireAuth: FC<{
 
 function AppRoutes() {
   useAdaptiveFavicon();
-  const { user, status, retrySessionRestore } = useAuth();
+  const { user, status, retrySessionRestore, signOut } = useAuth();
+  const {
+    status: accountAccessStatus,
+    reason: suspensionReason,
+  } = useAccountStatus();
 
   const [pathname, setPathname] = useState(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/'
@@ -373,6 +382,22 @@ function AppRoutes() {
     return (
       <MotionConfig reducedMotion="user">
         <AuthCallbackPage />
+      </MotionConfig>
+    );
+  }
+
+  // Real-time restriction gate: when the authoritative account status changes
+  // to suspended, every authenticated route is replaced immediately without a
+  // refresh. The backend independently rejects protected API calls.
+  if (user && accountAccessStatus === 'suspended') {
+    return (
+      <MotionConfig reducedMotion="user">
+        <SuspendedAccountPage
+          reason={suspensionReason}
+          onSignOut={() => {
+            void signOut();
+          }}
+        />
       </MotionConfig>
     );
   }
@@ -599,7 +624,9 @@ export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <AppRoutes />
+        <AccountStatusProvider>
+          <AppRoutes />
+        </AccountStatusProvider>
       </AuthProvider>
     </ThemeProvider>
   );

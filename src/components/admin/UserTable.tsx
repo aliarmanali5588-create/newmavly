@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowDownRight,
@@ -14,25 +14,47 @@ import { ConfirmationDialog } from './ConfirmationDialog';
 import {
   ADMIN_MAVLY_PLANS,
   PLAN_RANK,
-  type AdminDemoUser,
+  type AdminUserDetail,
+  type AdminUserFilters,
+  type AdminUserRecord,
   type AdminUserStatus,
   type MavlyPlanTier,
 } from './adminData';
 
 const easeMinimal = [0.16, 1, 0.3, 1] as const;
 
-type DateFilterOption = 'all' | '7d' | '30d' | '90d';
+type DateFilterOption = AdminUserFilters['joinDate'];
 
 interface UserTableProps {
-  users: AdminDemoUser[];
+  users: AdminUserRecord[];
+  total: number;
+  pageOffset: number;
+  pageLimit: number;
+  onPageChange: (offset: number) => void;
+  loading: boolean;
+  error: string | null;
+  onFiltersChange: (filters: AdminUserFilters) => void;
+  onRetry: () => void;
   onChangeUserPlan: (userId: string, nextPlan: MavlyPlanTier) => void;
-  onToggleUserStatus: (userId: string, nextStatus: AdminUserStatus) => void;
+  onSuspendUser: (userId: string, reason: string) => Promise<AdminUserDetail>;
+  onReactivateUser: (userId: string) => Promise<AdminUserDetail>;
+  onLoadUserDetail: (userId: string) => Promise<AdminUserDetail>;
 }
 
 export const UserTable: React.FC<UserTableProps> = ({
   users,
+  total,
+  pageOffset,
+  pageLimit,
+  onPageChange,
+  loading,
+  error,
+  onFiltersChange,
+  onRetry,
   onChangeUserPlan,
-  onToggleUserStatus,
+  onSuspendUser,
+  onReactivateUser,
+  onLoadUserDetail,
 }) => {
   const shouldReduceMotion = useReducedMotion();
   const [search, setSearch] = useState('');
@@ -43,24 +65,85 @@ export const UserTable: React.FC<UserTableProps> = ({
   const [dateFilter, setDateFilter] = useState<DateFilterOption>('all');
 
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [selectedDetail, setSelectedDetail] = useState<AdminUserDetail | null>(
+    null
+  );
+  const [detailError, setDetailError] = useState<string | null>(null);
+  const [detailRefreshKey, setDetailRefreshKey] = useState(0);
   const [isChangingPlan, setIsChangingPlan] = useState(false);
   const [draftPlan, setDraftPlan] = useState<MavlyPlanTier>('Starter');
-  const [demoNotice, setDemoNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const [pendingStatusAction, setPendingStatusAction] = useState<{
-    user: AdminDemoUser;
+    user: AdminUserRecord;
     nextStatus: AdminUserStatus;
+    reason: string;
   } | null>(null);
+  const [statusSubmitting, setStatusSubmitting] = useState(false);
+  const [statusError, setStatusError] = useState<string | null>(null);
 
   const [pendingPlanConfirm, setPendingPlanConfirm] = useState<{
-    user: AdminDemoUser;
+    user: AdminUserRecord;
     nextPlan: MavlyPlanTier;
   } | null>(null);
 
+  const firstFilterSync = useRef(true);
+
   const selectedUser = useMemo(
-    () => users.find((u) => u.id === selectedUserId) ?? null,
-    [users, selectedUserId]
+    () =>
+      (selectedDetail?.user.id === selectedUserId
+        ? selectedDetail.user
+        : null) ??
+      users.find((u) => u.id === selectedUserId) ??
+      null,
+    [users, selectedUserId, selectedDetail]
   );
+
+  // Push filter state up to the page, which performs the real server-side
+  // search/filter request. The first run is skipped because the page already
+  // fetches the initial directory.
+  useEffect(() => {
+    if (firstFilterSync.current) {
+      firstFilterSync.current = false;
+      return;
+    }
+    onFiltersChange({
+      search,
+      plan: planFilter,
+      status: statusFilter,
+      joinDate: dateFilter,
+    });
+  }, [search, planFilter, statusFilter, dateFilter, onFiltersChange]);
+
+  // Load the authoritative selected-account record (and audit history) from
+  // the backend instead of relying on a local sample object.
+  useEffect(() => {
+    if (!selectedUserId) {
+      setSelectedDetail(null);
+      setDetailError(null);
+      return;
+    }
+
+    let cancelled = false;
+    setDetailError(null);
+    onLoadUserDetail(selectedUserId)
+      .then((detail) => {
+        if (!cancelled) setSelectedDetail(detail);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setSelectedDetail(null);
+        setDetailError(
+          err instanceof Error
+            ? err.message
+            : 'The selected account details could not be loaded.'
+        );
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedUserId, detailRefreshKey, onLoadUserDetail]);
 
   useEffect(() => {
     if (!selectedUser) {
@@ -70,45 +153,38 @@ export const UserTable: React.FC<UserTableProps> = ({
     setDraftPlan(selectedUser.plan);
   }, [selectedUser]);
 
+  // Keep an open drawer in sync when the directory refreshes (for example after
+  // a Realtime status change from another admin tab) without issuing a second
+  // request or closing the drawer.
+  useEffect(() => {
+    if (!selectedUserId) return;
+    const row = users.find((u) => u.id === selectedUserId);
+    if (!row) return;
+
+    setSelectedDetail((previous) => {
+      if (!previous || previous.user.id !== row.id) return previous;
+      if (
+        previous.user.status === row.status &&
+        previous.user.plan === row.plan &&
+        previous.user.suspensionReason === row.suspensionReason &&
+        previous.user.reactivatedAt === row.reactivatedAt
+      ) {
+        return previous;
+      }
+      return { ...previous, user: row };
+    });
+  }, [users, selectedUserId]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !pendingStatusAction && !pendingPlanConfirm) {
+      const busy = pendingStatusAction !== null && statusSubmitting;
+      if (e.key === 'Escape' && !pendingStatusAction && !pendingPlanConfirm && !busy) {
         setSelectedUserId(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [pendingStatusAction, pendingPlanConfirm]);
-
-  const filteredUsers = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    const referenceDate = new Date('2026-12-08T00:00:00Z').getTime();
-
-    return users.filter((u) => {
-      if (
-        q &&
-        !u.name.toLowerCase().includes(q) &&
-        !u.email.toLowerCase().includes(q) &&
-        !u.id.toLowerCase().includes(q)
-      ) {
-        return false;
-      }
-      if (planFilter !== 'all' && u.plan !== planFilter) {
-        return false;
-      }
-      if (statusFilter !== 'all' && u.status !== statusFilter) {
-        return false;
-      }
-      if (dateFilter !== 'all') {
-        const joinedMs = new Date(`${u.joinedDate}T00:00:00Z`).getTime();
-        const diffDays = (referenceDate - joinedMs) / (1000 * 60 * 60 * 24);
-        if (dateFilter === '7d' && diffDays > 7) return false;
-        if (dateFilter === '30d' && diffDays > 30) return false;
-        if (dateFilter === '90d' && diffDays > 90) return false;
-      }
-      return true;
-    });
-  }, [users, search, planFilter, statusFilter, dateFilter]);
+  }, [pendingStatusAction, pendingPlanConfirm, statusSubmitting]);
 
   const clearFilters = () => {
     setSearch('');
@@ -129,6 +205,63 @@ export const UserTable: React.FC<UserTableProps> = ({
         ? 'Upgrade'
         : 'Downgrade'
       : null;
+
+  const creditsLabel =
+    selectedUser && selectedUser.credits !== null
+      ? selectedUser.credits.toLocaleString('en-US')
+      : '—';
+
+  const openUser = (userId: string) => {
+    setSelectedUserId(userId);
+    setIsChangingPlan(false);
+  };
+
+  const requestStatusChange = (
+    user: AdminUserRecord,
+    nextStatus: AdminUserStatus
+  ) => {
+    setStatusError(null);
+    setPendingStatusAction({ user, nextStatus, reason: '' });
+  };
+
+  const handleConfirmStatus = async () => {
+    if (!pendingStatusAction) return;
+    const { user, nextStatus, reason } = pendingStatusAction;
+
+    if (nextStatus === 'Suspended' && reason.trim().length < 3) {
+      setStatusError('Enter a suspension reason of at least 3 characters.');
+      return;
+    }
+
+    setStatusSubmitting(true);
+    setStatusError(null);
+
+    try {
+      const detail =
+        nextStatus === 'Suspended'
+          ? await onSuspendUser(user.id, reason.trim())
+          : await onReactivateUser(user.id);
+
+      setSelectedDetail(detail);
+      setDetailRefreshKey((key) => key + 1);
+      setNotice(
+        nextStatus === 'Suspended'
+          ? `${user.name || user.email}'s account is suspended. Protected Mavly access is blocked immediately.`
+          : `${user.name || user.email}'s account is active again. Access is restored without deleting projects or data.`
+      );
+      setPendingStatusAction(null);
+    } catch (err) {
+      setStatusError(
+        err instanceof Error
+          ? err.message
+          : 'The account action could not be completed.'
+      );
+    } finally {
+      setStatusSubmitting(false);
+    }
+  };
+
+  const showEmptyState = !loading && !error && users.length === 0;
 
   return (
     <>
@@ -218,9 +351,31 @@ export const UserTable: React.FC<UserTableProps> = ({
           </div>
         </div>
 
-        {/* Inline Demo Confirmation Banner */}
+        {/* Backend error banner */}
         <AnimatePresence>
-          {demoNotice && (
+          {error && (
+            <motion.div
+              role="alert"
+              initial={shouldReduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0 }}
+              transition={{ duration: 0.18, ease: easeMinimal }}
+              className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-4 py-2.5 text-[12.5px] text-[var(--color-danger)]"
+            >
+              <span className="flex items-center gap-2">
+                <ShieldAlert className="h-4 w-4 shrink-0" strokeWidth={1.85} />
+                <span>{error}</span>
+              </span>
+              <MavlyButton variant="secondary" size="sm" onClick={onRetry}>
+                Retry
+              </MavlyButton>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Live action confirmation banner */}
+        <AnimatePresence>
+          {notice && (
             <motion.div
               role="status"
               initial={shouldReduceMotion ? false : { opacity: 0 }}
@@ -231,12 +386,12 @@ export const UserTable: React.FC<UserTableProps> = ({
             >
               <span className="flex items-center gap-2">
                 <Check className="h-4 w-4 shrink-0 text-[var(--color-accent)]" />
-                <span>{demoNotice}</span>
+                <span>{notice}</span>
               </span>
               <button
                 type="button"
-                onClick={() => setDemoNotice(null)}
-                aria-label="Dismiss demo notice"
+                onClick={() => setNotice(null)}
+                aria-label="Dismiss notice"
                 className="cursor-pointer rounded p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
               >
                 <X className="h-3.5 w-3.5" />
@@ -246,14 +401,24 @@ export const UserTable: React.FC<UserTableProps> = ({
         </AnimatePresence>
 
         {/* Responsive Table */}
-        {filteredUsers.length === 0 ? (
+        {loading && users.length === 0 && !error ? (
           <div className="px-6 py-12 text-center">
             <p className="text-[14.5px] font-medium text-[var(--color-text-primary)]">
-              No matching demonstration accounts
+              Loading Mavly accounts…
             </p>
             <p className="mt-1 text-[13px] text-[var(--color-text-muted)]">
-              Try adjusting your search query or clearing the active plan and
-              status filters.
+              Reading real registered accounts from Supabase.
+            </p>
+          </div>
+        ) : showEmptyState ? (
+          <div className="px-6 py-12 text-center">
+            <p className="text-[14.5px] font-medium text-[var(--color-text-primary)]">
+              {hasActiveFilters ? 'No matching accounts' : 'No registered accounts yet'}
+            </p>
+            <p className="mt-1 text-[13px] text-[var(--color-text-muted)]">
+              {hasActiveFilters
+                ? 'Try adjusting your search query or clearing the active plan and status filters.'
+                : 'Accounts will appear here after users sign in to Mavly.'}
             </p>
             {hasActiveFilters && (
               <div className="mt-4">
@@ -266,6 +431,15 @@ export const UserTable: React.FC<UserTableProps> = ({
                 </MavlyButton>
               </div>
             )}
+          </div>
+        ) : users.length === 0 ? (
+          <div className="px-6 py-12 text-center">
+            <p className="text-[14.5px] font-medium text-[var(--color-text-primary)]">
+              User directory unavailable
+            </p>
+            <p className="mt-1 text-[13px] text-[var(--color-text-muted)]">
+              Retry once the database connection is available.
+            </p>
           </div>
         ) : (
           <div className="overflow-x-auto overscroll-x-contain">
@@ -293,13 +467,10 @@ export const UserTable: React.FC<UserTableProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--color-divider)] text-[13.5px]">
-                {filteredUsers.map((user) => (
+                {users.map((user) => (
                   <tr
                     key={user.id}
-                    onClick={() => {
-                      setSelectedUserId(user.id);
-                      setIsChangingPlan(false);
-                    }}
+                    onClick={() => openUser(user.id)}
                     className="cursor-pointer transition-colors duration-150 hover:bg-[var(--color-surface-hover)]"
                   >
                     <td className="px-4 py-3">
@@ -321,7 +492,9 @@ export const UserTable: React.FC<UserTableProps> = ({
                       {user.plan}
                     </td>
                     <td className="px-4 py-3 text-right font-medium text-[var(--color-text-secondary)] tabular-nums">
-                      {user.credits.toLocaleString('en-US')}
+                      {user.credits === null
+                        ? '—'
+                        : user.credits.toLocaleString('en-US')}
                     </td>
                     <td className="px-4 py-3 text-[var(--color-text-secondary)] tabular-nums">
                       {user.joinedDate}
@@ -342,8 +515,7 @@ export const UserTable: React.FC<UserTableProps> = ({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setSelectedUserId(user.id);
-                          setIsChangingPlan(false);
+                          openUser(user.id);
                         }}
                         className="cursor-pointer rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-[12px] font-medium text-[var(--color-text-primary)] whitespace-nowrap transition-colors duration-150 hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
                       >
@@ -354,6 +526,32 @@ export const UserTable: React.FC<UserTableProps> = ({
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+        {total > pageLimit && (
+          <div className="flex items-center justify-between gap-3 border-t border-[var(--color-divider)] px-4 py-3">
+            <p className="text-[12px] text-[var(--color-text-muted)]">
+              Showing {total === 0 ? 0 : pageOffset + 1}–
+              {Math.min(pageOffset + users.length, total)} of {total}
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onPageChange(Math.max(0, pageOffset - pageLimit))}
+                disabled={loading || pageOffset === 0}
+                className="h-8 cursor-pointer rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[12px] font-medium text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                onClick={() => onPageChange(pageOffset + pageLimit)}
+                disabled={loading || pageOffset + pageLimit >= total}
+                className="h-8 cursor-pointer rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-[12px] font-medium text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
           </div>
         )}
       </section>
@@ -414,9 +612,24 @@ export const UserTable: React.FC<UserTableProps> = ({
 
               {/* Drawer Body */}
               <div className="flex-1 space-y-6 overflow-y-auto overscroll-y-contain p-4 sm:p-6">
+                {detailError && (
+                  <div
+                    role="alert"
+                    className="rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-3.5 py-3 text-[12.5px] text-[var(--color-danger)]"
+                  >
+                    <p>{detailError}</p>
+                    <button
+                      type="button"
+                      onClick={() => setDetailRefreshKey((key) => key + 1)}
+                      className="mt-2 cursor-pointer font-medium underline underline-offset-2"
+                    >
+                      Retry loading account details
+                    </button>
+                  </div>
+                )}
                 <div className="rounded-lg border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-3.5 py-2.5 text-[12px] text-[var(--color-text-muted)]">
-                  Sample demonstration record · Changes affect local UI state
-                  only and are logged in the local Activity Log.
+                  Live Mavly account · Administrative status changes apply to the
+                  real account immediately.
                 </div>
 
                 {/* Key Attributes */}
@@ -453,10 +666,16 @@ export const UserTable: React.FC<UserTableProps> = ({
                   </div>
                   <div>
                     <dt className="text-[11.5px] text-[var(--color-text-muted)]">
-                      Credit Balance (Demo)
+                      Credit Balance
                     </dt>
                     <dd className="mt-0.5 font-semibold text-[var(--color-text-primary)] tabular-nums">
-                      {selectedUser.credits.toLocaleString('en-US')} credits
+                      {creditsLabel}
+                      {selectedUser.credits !== null && (
+                        <span className="font-normal text-[var(--color-text-muted)]">
+                          {' '}
+                          credits
+                        </span>
+                      )}
                     </dd>
                   </div>
                   <div>
@@ -469,7 +688,7 @@ export const UserTable: React.FC<UserTableProps> = ({
                   </div>
                   <div>
                     <dt className="text-[11.5px] text-[var(--color-text-muted)]">
-                      Sample Websites
+                      Projects
                     </dt>
                     <dd className="mt-0.5 text-[var(--color-text-primary)] tabular-nums">
                       {selectedUser.websitesCount}
@@ -480,7 +699,7 @@ export const UserTable: React.FC<UserTableProps> = ({
                 {/* Subscription Details */}
                 <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4">
                   <h3 className="text-[13px] font-semibold text-[var(--color-text-primary)]">
-                    Subscription Details (Sample)
+                    Subscription Details
                   </h3>
                   <div className="mt-2.5 space-y-1.5 text-[12.5px] text-[var(--color-text-secondary)]">
                     <p>
@@ -493,7 +712,9 @@ export const UserTable: React.FC<UserTableProps> = ({
                         {selectedUser.billingCurrency}
                       </span>
                     </p>
-                    <p className="text-[var(--color-text-muted)]">{selectedUser.renewalLabel}</p>
+                    <p className="text-[var(--color-text-muted)]">
+                      {selectedUser.renewalLabel}
+                    </p>
                   </div>
                 </div>
 
@@ -573,7 +794,7 @@ export const UserTable: React.FC<UserTableProps> = ({
                             )}
                             {draftDirection}: {selectedUser.plan} → {draftPlan}
                           </span>
-                          <span className="text-[var(--color-text-muted)]">Demo preview</span>
+                          <span className="text-[var(--color-text-muted)]">Preview only</span>
                         </div>
                       )}
 
@@ -609,19 +830,23 @@ export const UserTable: React.FC<UserTableProps> = ({
                     Account Status Controls
                   </h3>
                   <p className="mt-0.5 text-[12px] text-[var(--color-text-muted)]">
-                    Suspending or reactivating updates only the local frontend
-                    demonstration list.
+                    Suspension is enforced by the Mavly server on every protected
+                    request and is reversible without deleting projects or data.
                   </p>
+
+                  {selectedUser.status === 'Suspended' &&
+                    selectedUser.suspensionReason && (
+                      <p className="mt-2 rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-3 py-2 text-[12px] leading-[1.45] text-[var(--color-danger)]">
+                        Reason: {selectedUser.suspensionReason}
+                      </p>
+                    )}
 
                   <div className="mt-3">
                     {selectedUser.status === 'Active' ? (
                       <button
                         type="button"
                         onClick={() =>
-                          setPendingStatusAction({
-                            user: selectedUser,
-                            nextStatus: 'Suspended',
-                          })
+                          requestStatusChange(selectedUser, 'Suspended')
                         }
                         className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-surface)] px-3.5 text-[13px] font-medium text-[var(--color-danger)] transition-colors duration-150 hover:border-[var(--color-danger)] hover:bg-[var(--color-danger-bg)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-danger)]/30"
                       >
@@ -633,10 +858,7 @@ export const UserTable: React.FC<UserTableProps> = ({
                         variant="secondary"
                         size="sm"
                         onClick={() =>
-                          setPendingStatusAction({
-                            user: selectedUser,
-                            nextStatus: 'Active',
-                          })
+                          requestStatusChange(selectedUser, 'Active')
                         }
                       >
                         <UserCheck className="h-4 w-4" strokeWidth={1.85} />
@@ -661,25 +883,31 @@ export const UserTable: React.FC<UserTableProps> = ({
                 PLAN_RANK[pendingPlanConfirm.user.plan]
                   ? 'Upgrade'
                   : 'Downgrade'
-              } Plan for ${pendingPlanConfirm.user.name}?`
+            } Plan for ${pendingPlanConfirm.user.name || pendingPlanConfirm.user.email}?`
             : 'Confirm Plan Change'
         }
         description={
           pendingPlanConfirm
-            ? `Change local demo subscription tier from ${pendingPlanConfirm.user.plan} to ${pendingPlanConfirm.nextPlan} for ${pendingPlanConfirm.user.email}.`
+            ? `Change the plan preview from ${pendingPlanConfirm.user.plan} to ${pendingPlanConfirm.nextPlan} for ${pendingPlanConfirm.user.email}.`
             : ''
         }
-        confirmLabel="Confirm Demo Change"
-        demoNotice="Demo change only — not applied to a real account. No billing charge or live subscription update will occur."
+        confirmLabel="Apply Preview"
+        demoNotice="Plan assignment is not connected to billing yet. This preview does not change the real subscription or charge the account."
         onCancel={() => setPendingPlanConfirm(null)}
         onConfirm={() => {
           if (!pendingPlanConfirm) return;
-          onChangeUserPlan(
-            pendingPlanConfirm.user.id,
-            pendingPlanConfirm.nextPlan
+          const { user, nextPlan } = pendingPlanConfirm;
+          onChangeUserPlan(user.id, nextPlan);
+          setSelectedDetail((previous) =>
+            previous
+              ? {
+                  ...previous,
+                  user: { ...previous.user, plan: nextPlan },
+                }
+              : previous
           );
-          setDemoNotice(
-            `Demo change only — not applied to a real account: updated ${pendingPlanConfirm.user.name} from ${pendingPlanConfirm.user.plan} to ${pendingPlanConfirm.nextPlan}.`
+          setNotice(
+            `Plan preview only — no billing or subscription change was applied for ${user.name || user.email}.`
           );
           setPendingPlanConfirm(null);
           setIsChangingPlan(false);
@@ -691,34 +919,53 @@ export const UserTable: React.FC<UserTableProps> = ({
         open={pendingStatusAction !== null}
         title={
           pendingStatusAction?.nextStatus === 'Suspended'
-            ? `Suspend ${pendingStatusAction.user.name}?`
-            : `Reactivate ${pendingStatusAction?.user.name ?? 'Account'}?`
+            ? `Suspend ${pendingStatusAction.user.name || pendingStatusAction.user.email}?`
+            : `Reactivate ${pendingStatusAction?.user.name || pendingStatusAction?.user.email || 'Account'}?`
         }
         description={
           pendingStatusAction?.nextStatus === 'Suspended'
-            ? `This will mark ${pendingStatusAction.user.email} as Suspended in the local demonstration table.`
-            : `This will restore ${pendingStatusAction?.user.email} to Active status in the local demonstration table.`
+            ? `This immediately blocks ${pendingStatusAction.user.email} from protected Mavly features, including the dashboard, workspace, generation, publishing and project APIs.`
+            : `This restores ${pendingStatusAction?.user.email} to active status. Existing projects, credits and account data are preserved.`
         }
         confirmLabel={
           pendingStatusAction?.nextStatus === 'Suspended'
-            ? 'Suspend Demo Account'
-            : 'Reactivate Demo Account'
+            ? 'Suspend Account'
+            : 'Reactivate Account'
         }
         tone={
           pendingStatusAction?.nextStatus === 'Suspended' ? 'danger' : 'neutral'
         }
-        demoNotice="Demo change only — not applied to a real account. Actual user sessions and access are unaffected."
-        onCancel={() => setPendingStatusAction(null)}
-        onConfirm={() => {
-          if (!pendingStatusAction) return;
-          onToggleUserStatus(
-            pendingStatusAction.user.id,
-            pendingStatusAction.nextStatus
-          );
-          setDemoNotice(
-            `Demo change only — not applied to a real account: ${pendingStatusAction.user.name} is now marked ${pendingStatusAction.nextStatus}.`
-          );
+        demoNotice={
+          pendingStatusAction?.nextStatus === 'Suspended'
+            ? 'The account status is stored in Supabase and broadcast to the affected user’s open sessions in real time.'
+            : 'Reactivation is stored in Supabase and restores access in the affected user’s open sessions in real time.'
+        }
+        errorMessage={statusError}
+        reasonField={
+          pendingStatusAction?.nextStatus === 'Suspended'
+            ? {
+                value: pendingStatusAction.reason,
+                onChange: (value) =>
+                  setPendingStatusAction((previous) =>
+                    previous ? { ...previous, reason: value } : previous
+                  ),
+                error: null,
+                disabled: statusSubmitting,
+              }
+            : undefined
+        }
+        busy={statusSubmitting}
+        confirmDisabled={
+          pendingStatusAction?.nextStatus === 'Suspended' &&
+          pendingStatusAction.reason.trim().length < 3
+        }
+        onCancel={() => {
+          if (statusSubmitting) return;
           setPendingStatusAction(null);
+          setStatusError(null);
+        }}
+        onConfirm={() => {
+          void handleConfirmStatus();
         }}
       />
     </>

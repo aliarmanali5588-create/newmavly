@@ -24,6 +24,7 @@ import {
   probePreviewWorkerStatus,
   type TotalumCallResult,
 } from '../totalumClient.ts';
+import { readAccountStatus } from '../accountStatus.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 interface AuthedRequest extends Request {
@@ -207,6 +208,29 @@ function sendError(
       errorCode,
       errorMessage,
       ...(errorDetails !== undefined ? { errorDetails } : {}),
+    },
+    data: null,
+  });
+}
+
+/**
+ * Structured suspension response used by every protected user endpoint.
+ * The duplicated top-level fields make the contract explicit for API clients
+ * while `errors` keeps compatibility with the rest of the Mavly API.
+ */
+function sendAccountSuspendedError(
+  res: Response,
+  reason: string | null
+): void {
+  const message = 'Your Mavly account has been suspended.';
+  res.status(403).json({
+    error: 'ACCOUNT_SUSPENDED',
+    message,
+    reason,
+    errors: {
+      errorCode: 'ACCOUNT_SUSPENDED',
+      errorMessage: message,
+      errorDetails: { reason },
     },
     data: null,
   });
@@ -595,6 +619,48 @@ export function createTotalumRouter(config: ServerConfig): Router {
         sendError(res, auth.status, auth.code, auth.message);
         return;
       }
+
+      // Centralized account-status gate. It runs before every protected
+      // operation (project launch, generation, publishing, management,
+      // usage and credit-consuming calls) so a suspended account can never
+      // reach a handler that spends credits or mutates data.
+      let accountStatus;
+      try {
+        accountStatus = await readAccountStatus(auth.client, auth.user.id);
+      } catch (statusError) {
+        console.error('[totalum] account status check failed:', {
+          error:
+            statusError instanceof Error
+              ? statusError.message
+              : String(statusError),
+        });
+        sendError(
+          res,
+          503,
+          'ACCOUNT_STATUS_UNAVAILABLE',
+          'Your account status could not be verified. Please try again.'
+        );
+        return;
+      }
+
+      if (!accountStatus.available) {
+        sendError(
+          res,
+          503,
+          'ACCOUNT_STATUS_UNAVAILABLE',
+          'Your account status could not be verified. Please try again.'
+        );
+        return;
+      }
+
+      if (accountStatus.status === 'suspended') {
+        console.warn('[totalum] blocked suspended account', {
+          userId: auth.user.id,
+        });
+        sendAccountSuspendedError(res, accountStatus.reason);
+        return;
+      }
+
       req.verifiedUser = auth.user;
       req.supabaseAdmin = auth.client;
       next();
