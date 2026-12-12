@@ -120,10 +120,10 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           {collapsed ? (
             <div className="flex items-center gap-1">
               <a
-                href="/"
+                href="/dashboard"
                 onClick={(e) => {
                   e.preventDefault();
-                  onNavigateExternalRoute('/');
+                  onNavigateExternalRoute('/dashboard');
                 }}
                 aria-label="Mavly homepage"
                 className="flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-150 hover:bg-[var(--color-accent-tint-soft)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
@@ -147,11 +147,11 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           ) : (
             <>
               <a
-                href="/"
+                href="/dashboard"
                 onClick={(e) => {
                   e.preventDefault();
                   if (isMobileDrawer) onCloseMobile();
-                  onNavigateExternalRoute('/');
+                  onNavigateExternalRoute('/dashboard');
                 }}
                 aria-label="Mavly homepage"
                 className="inline-flex items-center rounded-md py-1 transition-opacity duration-150 hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"

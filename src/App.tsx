@@ -152,6 +152,7 @@ const RequireAuth: FC<{
 
 function AppRoutes() {
   useAdaptiveFavicon();
+  const { user, status, retrySessionRestore } = useAuth();
 
   const [pathname, setPathname] = useState(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/'
@@ -345,6 +346,12 @@ function AppRoutes() {
     setSearch(window.location.search);
   }, []);
 
+  useEffect(() => {
+    if (isHomePage && user && status === 'authenticated') {
+      replacePathTo('/dashboard');
+    }
+  }, [isHomePage, replacePathTo, status, user]);
+
   const navigateToSection = (sectionId: HomepageSectionId) => {
     const targetUrl = `/#${sectionId}`;
     if (isHomePage) {
@@ -402,6 +409,35 @@ function AppRoutes() {
         />
       </MotionConfig>
     );
+  }
+
+  if (isHomePage) {
+    if (status === 'loading') {
+      return (
+        <MotionConfig reducedMotion="user">
+          <AuthGateScreen message="Checking your session…" />
+        </MotionConfig>
+      );
+    }
+
+    if (status === 'unavailable' && !user) {
+      return (
+        <MotionConfig reducedMotion="user">
+          <AuthUnavailableScreen
+            nextPath={`${pathname}${search}`}
+            onRetry={retrySessionRestore}
+          />
+        </MotionConfig>
+      );
+    }
+
+    if (user) {
+      return (
+        <MotionConfig reducedMotion="user">
+          <AuthGateScreen message="Opening your dashboard…" />
+        </MotionConfig>
+      );
+    }
   }
 
   const DASHBOARD_ROUTES: DashboardRoute[] = [
