@@ -8,18 +8,18 @@ import { AdminSidebar } from './AdminSidebar';
 import { AdminUsersPage } from './AdminUsersPage';
 import { BannerEditor } from './BannerEditor';
 import { GenerationHealthPanel } from './GenerationHealthPanel';
+import { useAuth } from '../../context/AuthContext';
 import {
   ADMIN_ROUTES,
   INITIAL_ADMIN_ACTIVITY_LOG,
   INITIAL_ADMIN_USERS,
   INITIAL_GENERATION_HEALTH,
   INITIAL_MAINTENANCE_BANNER,
-  clearAdminDemoSession,
   formatAdminTimestampNow,
   type AdminActivityActionType,
   type AdminActivityLogEntry,
   type AdminDashboardRoute,
-  type AdminDemoSession,
+  type AdminSession,
   type AdminDemoUser,
   type AdminUserStatus,
   type GenerationHealthSnapshot,
@@ -32,7 +32,7 @@ const easeMinimal = [0.16, 1, 0.3, 1] as const;
 
 interface AdminLayoutProps {
   activeRoute: AdminDashboardRoute;
-  session: AdminDemoSession;
+  session: AdminSession;
   onNavigate: (path: string) => void;
 }
 
@@ -42,6 +42,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   onNavigate,
 }) => {
   const shouldReduceMotion = useReducedMotion();
+  const { signOut } = useAuth();
   const mainScrollRef = useRef<HTMLDivElement>(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -82,7 +83,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       id: `act_local_${Date.now()}`,
       timestamp: display,
       dateIso,
-      adminName: `${session.name} (Demo)`,
+      adminName: session.name,
       action,
       target,
       details,
@@ -244,8 +245,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     }));
   };
 
-  const handleSignOut = () => {
-    clearAdminDemoSession();
+  const handleSignOut = async () => {
+    await signOut();
     onNavigate(ADMIN_ROUTES.auth);
   };
 
@@ -280,7 +281,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             transition={{ duration: 0.22, ease: easeMinimal }}
           >
             {activeRoute === ADMIN_ROUTES.overview && (
-              <AdminOverviewPage users={users} />
+              <AdminOverviewPage />
             )}
 
             {activeRoute === ADMIN_ROUTES.users && (

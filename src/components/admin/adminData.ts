@@ -11,72 +11,13 @@ export const ADMIN_ROUTES = {
 export type AdminRoute = (typeof ADMIN_ROUTES)[keyof typeof ADMIN_ROUTES];
 export type AdminDashboardRoute = Exclude<AdminRoute, typeof ADMIN_ROUTES.auth>;
 
-export const ADMIN_SESSION_STORAGE_KEY = 'mavly_admin_demo_session';
-
-export interface AdminDemoSession {
+export interface AdminSession {
   id: string;
   name: string;
   email: string;
   initials: string;
   roleLabel: string;
   signedInAt: string;
-  isDemo: true;
-}
-
-export const DEMO_ADMIN_IDENTITY: Omit<AdminDemoSession, 'signedInAt'> = {
-  id: 'admin-demo-01',
-  name: 'Arjun Mehta',
-  email: 'arjun.demo@mavly.example',
-  initials: 'AM',
-  roleLabel: 'Founder · Demo Mode',
-  isDemo: true,
-};
-
-export function readAdminDemoSession(): AdminDemoSession | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = window.sessionStorage.getItem(ADMIN_SESSION_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<AdminDemoSession>;
-    if (
-      parsed &&
-      parsed.isDemo === true &&
-      typeof parsed.email === 'string' &&
-      typeof parsed.name === 'string'
-    ) {
-      return parsed as AdminDemoSession;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-export function createAdminDemoSession(): AdminDemoSession {
-  const session: AdminDemoSession = {
-    ...DEMO_ADMIN_IDENTITY,
-    signedInAt: new Date().toISOString(),
-  };
-  if (typeof window !== 'undefined') {
-    try {
-      window.sessionStorage.setItem(
-        ADMIN_SESSION_STORAGE_KEY,
-        JSON.stringify(session)
-      );
-    } catch {
-      // Ignore storage errors in restricted browsing modes
-    }
-  }
-  return session;
-}
-
-export function clearAdminDemoSession(): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.sessionStorage.removeItem(ADMIN_SESSION_STORAGE_KEY);
-  } catch {
-    // Ignore storage errors
-  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -195,194 +136,31 @@ export interface RevenuePoint {
   inrGross: number;
   inrRefunds: number;
   inrNet: number;
-  newUsers: number;
-  prevPeriodUsers: number;
+}
+
+export interface PeriodRevenueSummary {
+  gross: number;
+  refunds: number;
+  net: number;
+  deltaPercent: string;
+  successfulTx: number;
+  failedOrRefundedTx: number;
 }
 
 export interface PeriodAnalyticsSnapshot {
   periodId: ReportingPeriodId;
-  usd: {
-    gross: number;
-    refunds: number;
-    net: number;
-    deltaPercent: string;
-    successfulTx: number;
-    failedOrRefundedTx: number;
-  };
-  inr: {
-    gross: number;
-    refunds: number;
-    net: number;
-    deltaPercent: string;
-    successfulTx: number;
-    failedOrRefundedTx: number;
-  };
+  /** False when the payment source is not installed or cannot be read. */
+  available?: boolean;
+  /** False when the bucketed revenue series cannot be read. */
+  seriesAvailable?: boolean;
+  unavailableReason?: string;
+  usd: PeriodRevenueSummary;
+  inr: PeriodRevenueSummary;
   newUsers: number;
   newUsersDelta: string;
   paidSubscribersDelta: string;
   series: RevenuePoint[];
 }
-
-// Lifetime total base (independent of reporting period; dynamically offset by user table changes if needed)
-export const LIFETIME_REGISTERED_USERS_BASE = 2840;
-
-export const PERIOD_ANALYTICS_DATA: Record<
-  ReportingPeriodId,
-  PeriodAnalyticsSnapshot
-> = {
-  '7d': {
-    periodId: '7d',
-    usd: {
-      gross: 2480,
-      refunds: 58,
-      net: 2422,
-      deltaPercent: '+8.4%',
-      successfulTx: 89,
-      failedOrRefundedTx: 5,
-    },
-    inr: {
-      gross: 114200,
-      refunds: 2499,
-      net: 111701,
-      deltaPercent: '+6.1%',
-      successfulTx: 47,
-      failedOrRefundedTx: 3,
-    },
-    newUsers: 138,
-    newUsersDelta: '+11.2%',
-    paidSubscribersDelta: '+4.6%',
-    series: [
-      { dateLabel: 'Dec 2', usdGross: 310, usdRefunds: 0, usdNet: 310, inrGross: 14200, inrRefunds: 0, inrNet: 14200, newUsers: 17, prevPeriodUsers: 15 },
-      { dateLabel: 'Dec 3', usdGross: 365, usdRefunds: 29, usdNet: 336, inrGross: 16800, inrRefunds: 0, inrNet: 16800, newUsers: 21, prevPeriodUsers: 18 },
-      { dateLabel: 'Dec 4', usdGross: 295, usdRefunds: 0, usdNet: 295, inrGross: 13500, inrRefunds: 0, inrNet: 13500, newUsers: 16, prevPeriodUsers: 17 },
-      { dateLabel: 'Dec 5', usdGross: 412, usdRefunds: 0, usdNet: 412, inrGross: 18900, inrRefunds: 2499, inrNet: 16401, newUsers: 24, prevPeriodUsers: 19 },
-      { dateLabel: 'Dec 6', usdGross: 348, usdRefunds: 29, usdNet: 319, inrGross: 16400, inrRefunds: 0, inrNet: 16400, newUsers: 19, prevPeriodUsers: 16 },
-      { dateLabel: 'Dec 7', usdGross: 390, usdRefunds: 0, usdNet: 390, inrGross: 17200, inrRefunds: 0, inrNet: 17200, newUsers: 20, prevPeriodUsers: 19 },
-      { dateLabel: 'Dec 8', usdGross: 360, usdRefunds: 0, usdNet: 360, inrGross: 17200, inrRefunds: 0, inrNet: 17200, newUsers: 21, prevPeriodUsers: 20 },
-    ],
-  },
-  '30d': {
-    periodId: '30d',
-    usd: {
-      gross: 10640,
-      refunds: 264,
-      net: 10376,
-      deltaPercent: '+14.2%',
-      successfulTx: 382,
-      failedOrRefundedTx: 19,
-    },
-    inr: {
-      gross: 486500,
-      refunds: 12495,
-      net: 474005,
-      deltaPercent: '+11.8%',
-      successfulTx: 196,
-      failedOrRefundedTx: 11,
-    },
-    newUsers: 562,
-    newUsersDelta: '+16.5%',
-    paidSubscribersDelta: '+9.2%',
-    series: [
-      { dateLabel: 'Nov 10', usdGross: 1320, usdRefunds: 29, usdNet: 1291, inrGross: 61200, inrRefunds: 0, inrNet: 61200, newUsers: 68, prevPeriodUsers: 59 },
-      { dateLabel: 'Nov 15', usdGross: 1490, usdRefunds: 58, usdNet: 1432, inrGross: 68400, inrRefunds: 2499, inrNet: 65901, newUsers: 76, prevPeriodUsers: 64 },
-      { dateLabel: 'Nov 20', usdGross: 1410, usdRefunds: 29, usdNet: 1381, inrGross: 64800, inrRefunds: 2499, inrNet: 62301, newUsers: 74, prevPeriodUsers: 66 },
-      { dateLabel: 'Nov 25', usdGross: 1620, usdRefunds: 59, usdNet: 1561, inrGross: 73100, inrRefunds: 0, inrNet: 73100, newUsers: 85, prevPeriodUsers: 72 },
-      { dateLabel: 'Nov 30', usdGross: 1580, usdRefunds: 29, usdNet: 1551, inrGross: 71900, inrRefunds: 2499, inrNet: 69401, newUsers: 82, prevPeriodUsers: 70 },
-      { dateLabel: 'Dec 4', usdGross: 1590, usdRefunds: 29, usdNet: 1561, inrGross: 72400, inrRefunds: 2499, inrNet: 69901, newUsers: 88, prevPeriodUsers: 75 },
-      { dateLabel: 'Dec 8', usdGross: 1630, usdRefunds: 31, usdNet: 1599, inrGross: 74700, inrRefunds: 2499, inrNet: 72201, newUsers: 89, prevPeriodUsers: 76 },
-    ],
-  },
-  '3m': {
-    periodId: '3m',
-    usd: {
-      gross: 28940,
-      refunds: 740,
-      net: 28200,
-      deltaPercent: '+21.4%',
-      successfulTx: 1044,
-      failedOrRefundedTx: 52,
-    },
-    inr: {
-      gross: 1318000,
-      refunds: 34986,
-      net: 1283014,
-      deltaPercent: '+18.9%',
-      successfulTx: 541,
-      failedOrRefundedTx: 29,
-    },
-    newUsers: 1490,
-    newUsersDelta: '+22.8%',
-    paidSubscribersDelta: '+15.4%',
-    series: [
-      { dateLabel: 'Sep W2', usdGross: 3820, usdRefunds: 88, usdNet: 3732, inrGross: 174000, inrRefunds: 4998, inrNet: 169002, newUsers: 194, prevPeriodUsers: 162 },
-      { dateLabel: 'Sep W4', usdGross: 4210, usdRefunds: 118, usdNet: 4092, inrGross: 192000, inrRefunds: 4998, inrNet: 187002, newUsers: 218, prevPeriodUsers: 178 },
-      { dateLabel: 'Oct W2', usdGross: 4590, usdRefunds: 88, usdNet: 4502, inrGross: 209000, inrRefunds: 4998, inrNet: 204002, newUsers: 234, prevPeriodUsers: 190 },
-      { dateLabel: 'Oct W4', usdGross: 4920, usdRefunds: 147, usdNet: 4773, inrGross: 224000, inrRefunds: 7497, inrNet: 216503, newUsers: 256, prevPeriodUsers: 205 },
-      { dateLabel: 'Nov W2', usdGross: 5420, usdRefunds: 147, usdNet: 5273, inrGross: 247000, inrRefunds: 4998, inrNet: 242002, newUsers: 282, prevPeriodUsers: 228 },
-      { dateLabel: 'Dec W1', usdGross: 5980, usdRefunds: 152, usdNet: 5828, inrGross: 272000, inrRefunds: 7497, inrNet: 264503, newUsers: 306, prevPeriodUsers: 250 },
-    ],
-  },
-  '6m': {
-    periodId: '6m',
-    usd: {
-      gross: 51280,
-      refunds: 1290,
-      net: 49990,
-      deltaPercent: '+29.6%',
-      successfulTx: 1842,
-      failedOrRefundedTx: 94,
-    },
-    inr: {
-      gross: 2342000,
-      refunds: 62475,
-      net: 2279525,
-      deltaPercent: '+26.3%',
-      successfulTx: 964,
-      failedOrRefundedTx: 48,
-    },
-    newUsers: 2140,
-    newUsersDelta: '+31.0%',
-    paidSubscribersDelta: '+22.1%',
-    series: [
-      { dateLabel: 'Jul', usdGross: 6420, usdRefunds: 176, usdNet: 6244, inrGross: 294000, inrRefunds: 7497, inrNet: 286503, newUsers: 272, prevPeriodUsers: 210 },
-      { dateLabel: 'Aug', usdGross: 7180, usdRefunds: 196, usdNet: 6984, inrGross: 328000, inrRefunds: 9996, inrNet: 318004, newUsers: 304, prevPeriodUsers: 235 },
-      { dateLabel: 'Sep', usdGross: 8040, usdRefunds: 210, usdNet: 7830, inrGross: 368000, inrRefunds: 9996, inrNet: 358004, newUsers: 342, prevPeriodUsers: 260 },
-      { dateLabel: 'Oct', usdGross: 9120, usdRefunds: 235, usdNet: 8885, inrGross: 416000, inrRefunds: 12495, inrNet: 403505, newUsers: 388, prevPeriodUsers: 294 },
-      { dateLabel: 'Nov', usdGross: 9880, usdRefunds: 245, usdNet: 9635, inrGross: 451000, inrRefunds: 12495, inrNet: 438505, newUsers: 412, prevPeriodUsers: 318 },
-      { dateLabel: 'Dec*', usdGross: 10640, usdRefunds: 228, usdNet: 10412, inrGross: 485000, inrRefunds: 9996, inrNet: 475004, newUsers: 422, prevPeriodUsers: 316 },
-    ],
-  },
-  '1y': {
-    periodId: '1y',
-    usd: {
-      gross: 84620,
-      refunds: 2140,
-      net: 82480,
-      deltaPercent: '+44.8%',
-      successfulTx: 3048,
-      failedOrRefundedTx: 148,
-    },
-    inr: {
-      gross: 3890000,
-      refunds: 104958,
-      net: 3785042,
-      deltaPercent: '+41.2%',
-      successfulTx: 1592,
-      failedOrRefundedTx: 79,
-    },
-    newUsers: 2840,
-    newUsersDelta: '+48.5%',
-    paidSubscribersDelta: '+37.4%',
-    series: [
-      { dateLabel: 'Jan–Feb', usdGross: 9240, usdRefunds: 260, usdNet: 8980, inrGross: 418000, inrRefunds: 12495, inrNet: 405505, newUsers: 328, prevPeriodUsers: 215 },
-      { dateLabel: 'Mar–Apr', usdGross: 11420, usdRefunds: 310, usdNet: 11110, inrGross: 524000, inrRefunds: 14994, inrNet: 509006, newUsers: 396, prevPeriodUsers: 268 },
-      { dateLabel: 'May–Jun', usdGross: 13680, usdRefunds: 340, usdNet: 13340, inrGross: 628000, inrRefunds: 17493, inrNet: 610507, newUsers: 454, prevPeriodUsers: 310 },
-      { dateLabel: 'Jul–Aug', usdGross: 15440, usdRefunds: 390, usdNet: 15050, inrGross: 710000, inrRefunds: 19992, inrNet: 690008, newUsers: 512, prevPeriodUsers: 348 },
-      { dateLabel: 'Sep–Oct', usdGross: 17160, usdRefunds: 420, usdNet: 16740, inrGross: 792000, inrRefunds: 22491, inrNet: 769509, newUsers: 564, prevPeriodUsers: 384 },
-      { dateLabel: 'Nov–Dec', usdGross: 17680, usdRefunds: 420, usdNet: 17260, inrGross: 818000, inrRefunds: 17493, inrNet: 800507, newUsers: 586, prevPeriodUsers: 387 },
-    ],
-  },
-};
 
 export function formatUsd(amount: number): string {
   return new Intl.NumberFormat('en-US', {

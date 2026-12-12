@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   CreditCard,
@@ -9,71 +9,205 @@ import {
 } from 'lucide-react';
 import { MetricCard } from './MetricCard';
 import { RevenueChart } from './RevenueChart';
+import { useAuth } from '../../context/AuthContext';
+import {
+  AdminApiError,
+  fetchAdminOverview,
+  readStoredAdminPeriod,
+  storeAdminPeriod,
+  type AdminOverviewResponse,
+  type AdminReportingPeriodId,
+} from './adminAnalyticsApi';
 import {
   ADMIN_MAVLY_PLANS,
-  LIFETIME_REGISTERED_USERS_BASE,
-  PERIOD_ANALYTICS_DATA,
   REPORTING_PERIODS,
   formatInr,
   formatUsd,
-  type AdminDemoUser,
-  type MavlyPlanTier,
-  type ReportingPeriodId,
+  type PeriodAnalyticsSnapshot,
+  type PeriodRevenueSummary,
 } from './adminData';
 
 const easeMinimal = [0.16, 1, 0.3, 1] as const;
 
-interface AdminOverviewPageProps {
-  users: AdminDemoUser[];
+function percentChange(current: number, previous: number): string {
+  if (!Number.isFinite(current) || !Number.isFinite(previous)) return '—';
+  if (previous === 0) {
+    return current === 0 ? '0.0%' : 'New';
+  }
+  const change = ((current - previous) / previous) * 100;
+  return `${change >= 0 ? '+' : ''}${change.toFixed(1)}%`;
 }
 
-export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
-  users,
-}) => {
+function toSummary(
+  metrics: {
+    gross: number;
+    refunds: number;
+    net: number;
+    successfulTx: number;
+    failedOrRefundedTx: number;
+  },
+  previous: { net: number }
+): PeriodRevenueSummary {
+  return {
+    gross: metrics.gross,
+    refunds: metrics.refunds,
+    net: metrics.net,
+    deltaPercent: percentChange(metrics.net, previous.net),
+    successfulTx: metrics.successfulTx,
+    failedOrRefundedTx: metrics.failedOrRefundedTx,
+  };
+}
+
+const EMPTY_SUMMARY: PeriodRevenueSummary = {
+  gross: 0,
+  refunds: 0,
+  net: 0,
+  deltaPercent: '—',
+  successfulTx: 0,
+  failedOrRefundedTx: 0,
+};
+
+export const AdminOverviewPage: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
-  const [period, setPeriod] = useState<ReportingPeriodId>('30d');
+  const { accessToken } = useAuth();
+  const [period, setPeriod] = useState<AdminReportingPeriodId>(() =>
+    readStoredAdminPeriod()
+  );
+  const [overview, setOverview] = useState<AdminOverviewResponse | null>(null);
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>(
+    'loading'
+  );
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [hoveredUserIdx, setHoveredUserIdx] = useState<number | null>(null);
 
+  useEffect(() => {
+    if (!accessToken) {
+      setOverview(null);
+      setLoadState('error');
+      setErrorMessage('Your admin session is not available. Please sign in again.');
+      return;
+    }
+
+    let cancelled = false;
+    const controller = new AbortController();
+
+    setLoadState('loading');
+    setErrorMessage(null);
+    setOverview(null);
+    setHoveredUserIdx(null);
+
+    fetchAdminOverview(accessToken, period, controller.signal)
+      .then((data) => {
+        if (cancelled) return;
+        setOverview(data);
+        setLoadState('ready');
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        if (error instanceof DOMException && error.name === 'AbortError') {
+          return;
+        }
+        setOverview(null);
+        setLoadState('error');
+        setErrorMessage(
+          error instanceof AdminApiError
+            ? error.message
+            : 'The admin overview could not be loaded.'
+        );
+      });
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [accessToken, period]);
+
   const activePeriodMeta =
-    REPORTING_PERIODS.find((p) => p.id === period) ?? REPORTING_PERIODS[1];
-  const snapshot = PERIOD_ANALYTICS_DATA[period];
+    REPORTING_PERIODS.find((p) => p.id === period) ?? REPORTING_PERIODS[1]!;
 
-  // Lifetime user figure stays constant across reporting period changes
-  const totalLifetimeUsers = LIFETIME_REGISTERED_USERS_BASE;
+  const revenue = overview?.revenue;
+  const users = overview?.users;
+  const plans = overview?.plans;
 
-  // Paid subscriber count reflects Mavly plan mix + live local user changes
-  const planDistribution = useMemo(() => {
-    const samplePaidBase: Record<MavlyPlanTier, number> = {
-      Free: 1940,
-      Starter: 486,
-      Pro: 298,
-      Agency: 94,
-      Custom: 22,
-    };
+  const revenueAvailable = revenue?.available === true;
+  const revenueSeriesAvailable =
+    revenueAvailable && revenue.seriesAvailable === true;
+  const usersAvailable = users?.available === true;
+  const usersSeriesAvailable =
+    usersAvailable && users.seriesAvailable === true;
+  const plansAvailable = plans?.available === true;
+  const isLoading = loadState === 'loading';
 
-    // Adjust slightly for any demo changes made inside Users table relative to initial 10 users
-    const planCounts = { ...samplePaidBase };
-    const totalShown = Object.values(planCounts).reduce((a, b) => a + b, 0);
-
+  const snapshot: PeriodAnalyticsSnapshot = useMemo(() => {
     return {
-      totalShown,
-      items: ADMIN_MAVLY_PLANS.map((plan) => {
-        const localSampleMatches = users.filter(
-          (u) => u.plan === plan.id
-        ).length;
-        return {
-          plan,
-          count: planCounts[plan.id],
-          localSampleMatches,
-          percent: Math.round((planCounts[plan.id] / totalShown) * 1000) / 10,
-        };
-      }),
+      periodId: period,
+      available: revenueAvailable,
+      seriesAvailable: revenueSeriesAvailable,
+      unavailableReason:
+        revenue?.reason ??
+        (loadState === 'error' ? errorMessage ?? undefined : undefined),
+      usd: revenue
+        ? toSummary(revenue.usd, revenue.previousUsd)
+        : EMPTY_SUMMARY,
+      inr: revenue
+        ? toSummary(revenue.inr, revenue.previousInr)
+        : EMPTY_SUMMARY,
+      newUsers: users?.newUsers ?? 0,
+      newUsersDelta: usersAvailable ? users.deltaPercent : '—',
+      paidSubscribersDelta: plansAvailable ? plans.paidDeltaPercent : '—',
+      series: revenue?.series ?? [],
     };
-  }, [users]);
+  }, [
+    period,
+    revenue,
+    revenueAvailable,
+    revenueSeriesAvailable,
+    users,
+    usersAvailable,
+    plansAvailable,
+    loadState,
+    errorMessage,
+  ]);
 
-  const paidSubscribersCount = planDistribution.items
-    .filter((entry) => entry.plan.isPaid)
-    .reduce((sum, entry) => sum + entry.count, 0);
+  const usdDeltaPositive = !snapshot.usd.deltaPercent.startsWith('-');
+
+  const hasRevenueActivity = Boolean(
+    revenueAvailable &&
+      revenue &&
+      revenue.usd.successfulTx +
+        revenue.usd.failedOrRefundedTx +
+        revenue.inr.successfulTx +
+        revenue.inr.failedOrRefundedTx >
+        0
+  );
+
+  const revenueHelper = revenueAvailable
+    ? `${activePeriodMeta.label} (${activePeriodMeta.comparisonLabel})${
+        hasRevenueActivity ? '' : ' · No payments recorded in this period'
+      }`
+    : isLoading
+      ? 'Loading live revenue data…'
+      : revenue?.reason ?? errorMessage ?? 'Revenue data is unavailable.';
+
+  const usersHelper = usersAvailable
+    ? `Registrations in ${activePeriodMeta.label}`
+    : isLoading
+      ? 'Loading live user data…'
+      : users?.reason ?? errorMessage ?? 'User data is unavailable.';
+
+  const lifetimeHelper = usersAvailable
+    ? 'Lifetime registered accounts · Independent of period'
+    : isLoading
+      ? 'Loading live user data…'
+      : users?.reason ?? errorMessage ?? 'User data is unavailable.';
+
+  const paidHelper = plansAvailable
+    ? 'Active paid subscriptions across Starter, Pro, Agency & Custom'
+    : isLoading
+      ? 'Loading live subscription data…'
+      : plans?.reason ?? errorMessage ?? 'Subscription data is unavailable.';
+
+
 
   // User Growth Chart dimensions
   const ugW = 540;
@@ -85,22 +219,24 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
   const chartW = ugW - padL - padR;
   const chartH = ugH - padT - padB;
 
+  const growthSeries = usersSeriesAvailable ? users?.series ?? [] : [];
+
   const maxNewUsers = Math.max(
-    ...snapshot.series.map((p) => Math.max(p.newUsers, p.prevPeriodUsers)),
+    ...growthSeries.map((p) => Math.max(p.newUsers, p.prevPeriodUsers)),
     10
   );
   const niceMaxUsers = Math.ceil((maxNewUsers * 1.18) / 10) * 10;
 
   const ugX = (idx: number) =>
-    snapshot.series.length <= 1
+    growthSeries.length <= 1
       ? padL + chartW / 2
-      : padL + (idx / (snapshot.series.length - 1)) * chartW;
+      : padL + (idx / (growthSeries.length - 1)) * chartW;
   const ugY = (val: number) => padT + chartH - (val / niceMaxUsers) * chartH;
 
-  const currentGrowthPath = snapshot.series
+  const currentGrowthPath = growthSeries
     .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${ugX(idx)} ${ugY(pt.newUsers)}`)
     .join(' ');
-  const prevGrowthPath = snapshot.series
+  const prevGrowthPath = growthSeries
     .map(
       (pt, idx) =>
         `${idx === 0 ? 'M' : 'L'} ${ugX(idx)} ${ugY(pt.prevPeriodUsers)}`
@@ -108,9 +244,24 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
     .join(' ');
 
   const activeUgPoint =
-    hoveredUserIdx !== null && snapshot.series[hoveredUserIdx]
-      ? snapshot.series[hoveredUserIdx]
+    hoveredUserIdx !== null && growthSeries[hoveredUserIdx]
+      ? growthSeries[hoveredUserIdx]
       : null;
+
+  const planCards = ADMIN_MAVLY_PLANS.map((plan) => {
+    const item = plans?.items.find((entry) => entry.plan === plan.id);
+    return {
+      plan,
+      count: item?.count ?? 0,
+      percent: item?.percent ?? 0,
+    };
+  });
+
+  const planTotalLabel = plansAvailable
+    ? `${(plans?.total ?? 0).toLocaleString('en-US')} total accounts`
+    : isLoading
+      ? 'Loading plan data…'
+      : 'Plan data unavailable';
 
   return (
     <div className="space-y-6">
@@ -121,8 +272,7 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
             Revenue &amp; Growth Overview
           </h2>
           <p className="mt-1 text-[13.5px] text-[var(--color-text-secondary)]">
-            Illustrative frontend demonstration metrics across Mavly plans,
-            separated by currency.
+            Live platform metrics across Mavly plans, separated by currency.
           </p>
         </div>
 
@@ -140,6 +290,7 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
                 aria-pressed={active}
                 onClick={() => {
                   setPeriod(item.id);
+                  storeAdminPeriod(item.id);
                   setHoveredUserIdx(null);
                 }}
                 className={`relative cursor-pointer rounded-lg px-2.5 py-1.5 text-[12px] font-medium whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] sm:px-3 ${
@@ -155,37 +306,57 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
         </div>
       </div>
 
+      {loadState === 'error' && errorMessage && (
+        <div
+          role="alert"
+          className="rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-3.5 py-2.5 text-[12.5px] leading-[1.45] text-[var(--color-danger)]"
+        >
+          {errorMessage}
+        </div>
+      )}
+
       {/* B. Four Primary Metric Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           label="Total Revenue (Net · Separate)"
-          value={`${formatUsd(snapshot.usd.net)} USD`}
-          secondaryValue={`${formatInr(snapshot.inr.net)} INR`}
-          delta={snapshot.usd.deltaPercent}
-          helperText={`${activePeriodMeta.label} (${activePeriodMeta.comparisonLabel}) · Sample data`}
+          value={revenueAvailable ? `${formatUsd(snapshot.usd.net)} USD` : '—'}
+          secondaryValue={
+            revenueAvailable ? `${formatInr(snapshot.inr.net)} INR` : undefined
+          }
+          delta={revenueAvailable ? snapshot.usd.deltaPercent : undefined}
+          deltaPositive={usdDeltaPositive}
+          helperText={revenueHelper}
           icon={DollarSign}
         />
 
         <MetricCard
           label="New Users"
-          value={snapshot.newUsers.toLocaleString('en-US')}
-          delta={snapshot.newUsersDelta}
-          helperText={`Registrations in ${activePeriodMeta.label} · Demo data`}
+          value={
+            usersAvailable
+              ? (users?.newUsers ?? 0).toLocaleString('en-US')
+              : '—'
+          }
+          delta={usersAvailable ? snapshot.newUsersDelta : undefined}
+          helperText={usersHelper}
           icon={UserPlus}
         />
 
         <MetricCard
           label="Total Users (Lifetime)"
-          value={totalLifetimeUsers.toLocaleString('en-US')}
-          helperText="Lifetime registered accounts · Independent of period"
+          value={
+            usersAvailable ? (users?.total ?? 0).toLocaleString('en-US') : '—'
+          }
+          helperText={lifetimeHelper}
           icon={Users}
         />
 
         <MetricCard
           label="Paid Subscribers"
-          value={paidSubscribersCount.toLocaleString('en-US')}
-          delta={snapshot.paidSubscribersDelta}
-          helperText="Starter, Pro, Agency & Custom sample tiers"
+          value={
+            plansAvailable ? (plans?.paidCount ?? 0).toLocaleString('en-US') : '—'
+          }
+          delta={plansAvailable ? snapshot.paidSubscribersDelta : undefined}
+          helperText={paidHelper}
           icon={UserCheck}
         />
       </div>
@@ -195,6 +366,17 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
         <RevenueChart
           snapshot={snapshot}
           periodLabel={activePeriodMeta.label}
+          status={
+            isLoading
+              ? 'loading'
+              : revenueAvailable
+                ? 'ready'
+                : 'unavailable'
+          }
+          statusMessage={
+            snapshot.unavailableReason ??
+            'Revenue analytics are not available for this period.'
+          }
         />
 
         {/* D. User Growth Analytics */}
@@ -213,11 +395,10 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
                 </h2>
                 <p className="mt-0.5 text-[12.5px] text-[var(--color-text-muted)]">
                   {activePeriodMeta.label} registrations vs previous period
-                  (Demo)
                 </p>
               </div>
               <span className="text-[12.5px] font-medium text-[var(--color-accent)] tabular-nums">
-                {snapshot.newUsersDelta}
+                {usersAvailable ? snapshot.newUsersDelta : '—'}
               </span>
             </div>
 
@@ -227,13 +408,17 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
                   New in {activePeriodMeta.shortLabel}
                 </p>
                 <p className="mt-0.5 text-[18px] font-semibold text-[var(--color-text-primary)] tabular-nums">
-                  {snapshot.newUsers.toLocaleString('en-US')}
+                  {usersAvailable
+                    ? (users?.newUsers ?? 0).toLocaleString('en-US')
+                    : '—'}
                 </p>
               </div>
               <div>
                 <p className="text-[11.5px] text-[var(--color-text-muted)]">Lifetime Total</p>
                 <p className="mt-0.5 text-[18px] font-semibold text-[var(--color-text-primary)] tabular-nums">
-                  {totalLifetimeUsers.toLocaleString('en-US')}
+                  {usersAvailable
+                    ? (users?.total ?? 0).toLocaleString('en-US')
+                    : '—'}
                 </p>
               </div>
             </div>
@@ -258,102 +443,112 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
                 )}
               </div>
 
-              <motion.div
-                key={period}
-                initial={shouldReduceMotion ? false : { opacity: 0.45 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.24, ease: easeMinimal }}
-              >
-                <svg
-                  viewBox={`0 0 ${ugW} ${ugH}`}
-                  role="img"
-                  aria-label={`User growth trend for ${activePeriodMeta.label}`}
-                  className="h-auto w-full overflow-visible"
+              {!usersSeriesAvailable ? (
+                <div className="flex min-h-[183px] w-full items-center justify-center rounded-lg border border-dashed border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-4 py-8 text-center text-[12.5px] text-[var(--color-text-muted)]">
+                  {isLoading
+                    ? 'Loading live user growth…'
+                    : users?.reason ??
+                      errorMessage ??
+                      'User growth analytics are unavailable.'}
+                </div>
+              ) : (
+                <motion.div
+                  key={period}
+                  initial={shouldReduceMotion ? false : { opacity: 0.45 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.24, ease: easeMinimal }}
                 >
-                  {[0, 0.33, 0.66, 1].map((ratio) => {
-                    const val = Math.round(niceMaxUsers * ratio);
-                    const y = padT + chartH - ratio * chartH;
-                    return (
-                      <g key={ratio}>
-                        <line
-                          x1={padL}
-                          y1={y}
-                          x2={ugW - padR}
-                          y2={y}
-                          stroke="var(--color-divider)"
-                          strokeWidth="1"
-                        />
-                        <text
-                          x={padL - 8}
-                          y={y + 4}
-                          textAnchor="end"
-                          fill="var(--color-text-muted)"
-                          fontSize="11"
-                          style={{ fontVariantNumeric: 'tabular-nums' }}
-                        >
-                          {val}
-                        </text>
-                      </g>
-                    );
-                  })}
+                  <svg
+                    viewBox={`0 0 ${ugW} ${ugH}`}
+                    role="img"
+                    aria-label={`User growth trend for ${activePeriodMeta.label}`}
+                    className="h-auto w-full overflow-visible"
+                  >
+                    {[0, 0.33, 0.66, 1].map((ratio) => {
+                      const val = Math.round(niceMaxUsers * ratio);
+                      const y = padT + chartH - ratio * chartH;
+                      return (
+                        <g key={ratio}>
+                          <line
+                            x1={padL}
+                            y1={y}
+                            x2={ugW - padR}
+                            y2={y}
+                            stroke="var(--color-divider)"
+                            strokeWidth="1"
+                          />
+                          <text
+                            x={padL - 8}
+                            y={y + 4}
+                            textAnchor="end"
+                            fill="var(--color-text-muted)"
+                            fontSize="11"
+                            style={{ fontVariantNumeric: 'tabular-nums' }}
+                          >
+                            {val}
+                          </text>
+                        </g>
+                      );
+                    })}
 
-                  <path
-                    d={prevGrowthPath}
-                    fill="none"
-                    stroke="var(--color-text-muted)"
-                    strokeWidth="1.5"
-                    strokeDasharray="4 4"
-                  />
-                  <path
-                    d={currentGrowthPath}
-                    fill="none"
-                    stroke="var(--color-accent)"
-                    strokeWidth="2.25"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
+                    <path
+                      d={prevGrowthPath}
+                      fill="none"
+                      stroke="var(--color-text-muted)"
+                      strokeWidth="1.5"
+                      strokeDasharray="4 4"
+                    />
+                    <path
+                      d={currentGrowthPath}
+                      fill="none"
+                      stroke="var(--color-accent)"
+                      strokeWidth="2.25"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
 
-                  {snapshot.series.map((pt, idx) => {
-                    const cx = ugX(idx);
-                    const cy = ugY(pt.newUsers);
-                    const hovered = hoveredUserIdx === idx;
-                    return (
-                      <g key={pt.dateLabel}>
-                        <circle
-                          cx={cx}
-                          cy={cy}
-                          r={hovered ? 4.5 : 3}
-                          fill={hovered ? 'var(--color-text-primary)' : 'var(--color-surface-elevated)'}
-                          stroke="var(--color-accent)"
-                          strokeWidth="2"
-                        />
-                        <text
-                          x={cx}
-                          y={ugH - 8}
-                          textAnchor="middle"
-                          fill={hovered ? 'var(--color-text-primary)' : 'var(--color-text-muted)'}
-                          fontSize="10.5"
-                        >
-                          {pt.dateLabel}
-                        </text>
-                        <rect
-                          x={cx - 22}
-                          y={padT}
-                          width={44}
-                          height={chartH + 22}
-                          fill="transparent"
-                          tabIndex={0}
-                          onMouseEnter={() => setHoveredUserIdx(idx)}
-                          onMouseLeave={() => setHoveredUserIdx(null)}
-                          onFocus={() => setHoveredUserIdx(idx)}
-                          onBlur={() => setHoveredUserIdx(null)}
-                          className="cursor-pointer outline-none"
-                        />
-                      </g>
-                    );
-                  })}
-                </svg>
-              </motion.div>
+                    {growthSeries.map((pt, idx) => {
+                      const cx = ugX(idx);
+                      const cy = ugY(pt.newUsers);
+                      const hovered = hoveredUserIdx === idx;
+                      return (
+                        <g key={`${pt.dateLabel}-${idx}`}>
+                          <circle
+                            cx={cx}
+                            cy={cy}
+                            r={hovered ? 4.5 : 3}
+                            fill={hovered ? 'var(--color-text-primary)' : 'var(--color-surface-elevated)'}
+                            stroke="var(--color-accent)"
+                            strokeWidth="2"
+                          />
+                          <text
+                            x={cx}
+                            y={ugH - 8}
+                            textAnchor="middle"
+                            fill={hovered ? 'var(--color-text-primary)' : 'var(--color-text-muted)'}
+                            fontSize="10.5"
+                          >
+                            {pt.dateLabel}
+                          </text>
+                          <rect
+                            x={cx - 22}
+                            y={padT}
+                            width={44}
+                            height={chartH + 22}
+                            fill="transparent"
+                            tabIndex={0}
+                            onMouseEnter={() => setHoveredUserIdx(idx)}
+                            onMouseLeave={() => setHoveredUserIdx(null)}
+                            onFocus={() => setHoveredUserIdx(idx)}
+                            onBlur={() => setHoveredUserIdx(null)}
+                            className="cursor-pointer outline-none"
+                          />
+                        </g>
+                      );
+                    })}
+                  </svg>
+                </motion.div>
+              )}
             </div>
           </div>
         </section>
@@ -373,52 +568,48 @@ export const AdminOverviewPage: React.FC<AdminOverviewPageProps> = ({
               Plan Distribution
             </h2>
             <p className="mt-0.5 text-[12px] text-[var(--color-text-muted)]">
-              Lifetime account mix across official Mavly pricing tiers (Sample
-              dataset)
+              Lifetime account mix across official Mavly pricing tiers
             </p>
           </div>
           <div className="flex items-center gap-1.5 text-[12px] text-[var(--color-text-muted)]">
             <CreditCard className="h-3.5 w-3.5 text-[var(--color-accent)]" />
-            <span className="tabular-nums">
-              {planDistribution.totalShown.toLocaleString('en-US')} total sample
-              accounts
-            </span>
+            <span className="tabular-nums">{planTotalLabel}</span>
           </div>
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {planDistribution.items.map(
-            ({ plan, count, percent, localSampleMatches }) => (
-              <div
-                key={plan.id}
-                className="rounded-lg border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] p-3.5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-semibold text-[var(--color-text-primary)]">
-                    {plan.name}
-                  </span>
-                  <span className="text-[11.5px] font-medium text-[var(--color-accent)] tabular-nums">
-                    {percent}%
-                  </span>
-                </div>
-
-                <p className="mt-1.5 text-[18px] font-semibold text-[var(--color-text-primary)] tabular-nums">
-                  {count.toLocaleString('en-US')}
-                </p>
-
-                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-divider)]">
-                  <div
-                    className="h-full rounded-full bg-[var(--color-accent)]"
-                    style={{ width: `${Math.max(percent, 4)}%` }}
-                  />
-                </div>
-
-                <p className="mt-2 text-[11px] text-[var(--color-text-muted)] tabular-nums">
-                  {plan.monthlyUsdLabel} · {localSampleMatches} in directory sample
-                </p>
+          {planCards.map(({ plan, count, percent }) => (
+            <div
+              key={plan.id}
+              className="rounded-lg border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] p-3.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-semibold text-[var(--color-text-primary)]">
+                  {plan.name}
+                </span>
+                <span className="text-[11.5px] font-medium text-[var(--color-accent)] tabular-nums">
+                  {plansAvailable ? `${percent}%` : '—'}
+                </span>
               </div>
-            )
-          )}
+
+              <p className="mt-1.5 text-[18px] font-semibold text-[var(--color-text-primary)] tabular-nums">
+                {plansAvailable ? count.toLocaleString('en-US') : '—'}
+              </p>
+
+              <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-divider)]">
+                <div
+                  className="h-full rounded-full bg-[var(--color-accent)]"
+                  style={{
+                    width: plansAvailable ? `${Math.max(percent, 4)}%` : '0%',
+                  }}
+                />
+              </div>
+
+              <p className="mt-2 text-[11px] text-[var(--color-text-muted)] tabular-nums">
+                {plan.monthlyUsdLabel}
+              </p>
+            </div>
+          ))}
         </div>
       </section>
     </div>

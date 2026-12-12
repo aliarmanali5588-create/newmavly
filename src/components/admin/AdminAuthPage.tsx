@@ -1,13 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ShieldCheck } from 'lucide-react';
 import { MavlyButton } from '../MavlyButton';
 import { MavlyLogo } from '../MavlyLogo';
-import {
-  ADMIN_ROUTES,
-  createAdminDemoSession,
-  readAdminDemoSession,
-} from './adminData';
+import { useAuth } from '../../context/AuthContext';
+import { isSupabaseConfigured } from '../../lib/supabaseClient';
+import { ADMIN_ROUTES } from './adminData';
 
 const easeMinimal = [0.16, 1, 0.3, 1] as const;
 
@@ -42,34 +40,43 @@ const GoogleIcon: React.FC = () => (
 interface AdminAuthPageProps {
   onNavigate: (path: string) => void;
   redirectedFromGuard?: boolean;
+  errorMessage?: string | null;
+  onRetry?: () => void;
 }
 
 export const AdminAuthPage: React.FC<AdminAuthPageProps> = ({
-  onNavigate,
   redirectedFromGuard = false,
+  errorMessage = null,
+  onRetry,
 }) => {
   const shouldReduceMotion = useReducedMotion();
+  const { signInWithOAuth } = useAuth();
   const [isSigningIn, setIsSigningIn] = useState(false);
-  const timerRef = useRef<number | null>(null);
-  const existingSession = readAdminDemoSession();
+  const [error, setError] = useState<string | null>(null);
+  const displayError = error ?? errorMessage;
 
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) {
-        window.clearTimeout(timerRef.current);
-      }
-    };
-  }, []);
-
-  const handleSimulatedGoogleSignIn = () => {
+  const handleGoogleSignIn = async () => {
     if (isSigningIn) return;
-    setIsSigningIn(true);
+    setError(null);
 
-    const delay = shouldReduceMotion ? 60 : 420;
-    timerRef.current = window.setTimeout(() => {
-      createAdminDemoSession();
-      onNavigate(ADMIN_ROUTES.overview);
-    }, delay);
+    if (!isSupabaseConfigured) {
+      setError(
+        'Supabase authentication is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.'
+      );
+      return;
+    }
+
+    setIsSigningIn(true);
+    const result = await signInWithOAuth('google', {
+      next: ADMIN_ROUTES.overview,
+    });
+    if (result.error) {
+      setError(result.error);
+      setIsSigningIn(false);
+      return;
+    }
+    // A successful start navigates the browser to Google. Keep the disabled
+    // state until the redirect happens so the button cannot double-submit.
   };
 
   return (
@@ -106,9 +113,17 @@ export const AdminAuthPage: React.FC<AdminAuthPageProps> = ({
             role="status"
             className="mt-5 rounded-lg border border-[var(--color-accent)]/25 bg-[var(--color-accent-tint-soft)] px-3.5 py-2.5 text-[12.5px] leading-[1.45] text-[var(--color-text-secondary)]"
           >
-            Frontend Demo Mode requires an active local session in{' '}
-            <span className="font-medium text-[var(--color-text-primary)]">sessionStorage</span>.
-            Use the button below to enter the demo console.
+            Sign in with the authorized Google account to continue to the admin
+            console.
+          </div>
+        )}
+
+        {displayError && (
+          <div
+            role="alert"
+            className="mt-5 rounded-lg border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] px-3.5 py-2.5 text-[12.5px] leading-[1.45] text-[var(--color-danger)]"
+          >
+            {displayError}
           </div>
         )}
 
@@ -119,31 +134,21 @@ export const AdminAuthPage: React.FC<AdminAuthPageProps> = ({
             variant="secondary"
             size="lg"
             fullWidth
-            onClick={handleSimulatedGoogleSignIn}
+            onClick={onRetry ?? handleGoogleSignIn}
             disabled={isSigningIn}
           >
-            <GoogleIcon />
+            {onRetry ? null : <GoogleIcon />}
             <span>
-              {isSigningIn
-                ? 'Starting frontend demo session...'
-                : 'Continue with Google'}
+              {onRetry
+                ? 'Retry verification'
+                : isSigningIn
+                  ? 'Redirecting to Google…'
+                  : 'Continue with Google'}
             </span>
           </MavlyButton>
         </div>
 
-        {existingSession && !isSigningIn && (
-          <div className="mt-3 text-center">
-            <button
-              type="button"
-              onClick={() => onNavigate(ADMIN_ROUTES.overview)}
-              className="cursor-pointer text-[12.5px] font-medium text-[var(--color-accent)] transition-colors hover:text-[var(--color-text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
-            >
-              Resume active demo session ({existingSession.name}) →
-            </button>
-          </div>
-        )}
-
-        {/* Explicit Frontend Demo Mode Notice */}
+        {/* Security Notice */}
         <div className="mt-7 border-t border-[var(--color-divider)] pt-5">
           <div className="flex items-start gap-2.5 rounded-lg border border-[var(--color-divider)] bg-[var(--color-surface-subtle)] p-3">
             <ShieldCheck
@@ -151,11 +156,12 @@ export const AdminAuthPage: React.FC<AdminAuthPageProps> = ({
               strokeWidth={1.85}
             />
             <div className="text-[12px] leading-[1.5] text-[var(--color-text-secondary)]">
-              <p className="font-medium text-[var(--color-text-primary)]">Frontend Demo Mode</p>
+              <p className="font-medium text-[var(--color-text-primary)]">
+                Restricted administrator access
+              </p>
               <p className="mt-0.5 text-[var(--color-text-muted)]">
-                Simulated sign-in stores a local demo session in sessionStorage
-                only. Google OAuth verification and server-side access
-                protection are not connected.
+                Google sign-in is verified by Supabase Auth. Only the single
+                authorized administrator email can open this console.
               </p>
             </div>
           </div>

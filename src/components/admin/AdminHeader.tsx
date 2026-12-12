@@ -3,7 +3,7 @@ import { ChevronRight, LogOut, Menu } from 'lucide-react';
 import {
   ADMIN_ROUTES,
   type AdminDashboardRoute,
-  type AdminDemoSession,
+  type AdminSession,
 } from './adminData';
 
 const ROUTE_META: Record<
@@ -29,7 +29,7 @@ const ROUTE_META: Record<
 
 interface AdminHeaderProps {
   activeRoute: AdminDashboardRoute;
-  session: AdminDemoSession;
+  session: AdminSession;
   onOpenMobileMenu: () => void;
   onNavigateRoute: (route: AdminDashboardRoute) => void;
   onSignOut: () => void;
@@ -80,10 +80,10 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         </div>
       </div>
 
-      {/* Right: Frontend Demo Mode indicator + Demo Admin Identity + Sign Out */}
+      {/* Right: Verified admin indicator + Admin Identity + Sign Out */}
       <div className="flex shrink-0 items-center gap-2 sm:gap-3.5">
         <span className="hidden rounded-md border border-[var(--color-accent)]/25 bg-[var(--color-accent-tint)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--color-accent)] whitespace-nowrap sm:inline-block">
-          Frontend Demo Mode
+          Verified Admin
         </span>
 
         <div className="flex items-center gap-2.5 border-l border-[var(--color-border)] pl-2 sm:pl-3.5">

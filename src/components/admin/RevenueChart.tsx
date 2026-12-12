@@ -11,6 +11,8 @@ type CurrencyFocus = 'usd' | 'inr';
 interface RevenueChartProps {
   snapshot: PeriodAnalyticsSnapshot;
   periodLabel: string;
+  status?: 'loading' | 'ready' | 'unavailable';
+  statusMessage?: string;
 }
 
 const easeMinimal = [0.16, 1, 0.3, 1] as const;
@@ -18,6 +20,8 @@ const easeMinimal = [0.16, 1, 0.3, 1] as const;
 export const RevenueChart: React.FC<RevenueChartProps> = ({
   snapshot,
   periodLabel,
+  status = 'ready',
+  statusMessage,
 }) => {
   const shouldReduceMotion = useReducedMotion();
   const gradientId = useId();
@@ -27,6 +31,11 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
   const series = snapshot.series;
   const activeSummary = currencyFocus === 'usd' ? snapshot.usd : snapshot.inr;
   const formatAmount = currencyFocus === 'usd' ? formatUsd : formatInr;
+  const summaryAvailable = snapshot.available !== false;
+  const chartAvailable =
+    summaryAvailable && snapshot.seriesAvailable !== false;
+  const displayAmount = (value: number) =>
+    summaryAvailable ? formatAmount(value) : '—';
 
   const width = 680;
   const height = 240;
@@ -102,7 +111,6 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
           </h2>
           <p className="mt-0.5 text-[12.5px] text-[var(--color-text-muted)]">
             {periodLabel} · USD and INR reported separately without FX estimation
-            (Demo data)
           </p>
         </div>
 
@@ -147,7 +155,7 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
             Gross Payments ({currencyFocus.toUpperCase()})
           </p>
           <p className="mt-0.5 text-[16px] font-semibold text-[var(--color-text-primary)] tabular-nums">
-            {formatAmount(activeSummary.gross)}
+            {displayAmount(activeSummary.gross)}
           </p>
         </div>
         <div>
@@ -155,7 +163,7 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
             Refunds ({currencyFocus.toUpperCase()})
           </p>
           <p className="mt-0.5 text-[16px] font-semibold text-[var(--color-warning)] tabular-nums">
-            −{formatAmount(activeSummary.refunds)}
+            −{displayAmount(activeSummary.refunds)}
           </p>
         </div>
         <div>
@@ -163,7 +171,7 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
             Net Revenue ({currencyFocus.toUpperCase()})
           </p>
           <p className="mt-0.5 text-[16px] font-semibold text-[var(--color-accent)] tabular-nums">
-            {formatAmount(activeSummary.net)}
+            {displayAmount(activeSummary.net)}
           </p>
         </div>
         <div>
@@ -215,6 +223,14 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
           )}
         </div>
 
+        {status !== 'ready' ? (
+          <div className="flex min-h-[204px] w-full items-center justify-center rounded-lg border border-dashed border-[var(--color-divider)] bg-[var(--color-surface-subtle)] px-4 py-8 text-center text-[12.5px] text-[var(--color-text-muted)]">
+            {status === 'loading'
+              ? 'Loading live revenue analytics…'
+              : statusMessage ??
+                'Revenue analytics are unavailable for this period.'}
+          </div>
+        ) : (
         <motion.div
           key={`${snapshot.periodId}-${currencyFocus}`}
           initial={shouldReduceMotion ? false : { opacity: 0.45 }}
@@ -347,6 +363,7 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
             })}
           </svg>
         </motion.div>
+        )}
       </div>
 
       {/* Explicit Side-by-Side Currency Totals Footer (Never summed across USD + INR) */}
@@ -357,11 +374,11 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
               USD Net ({periodLabel})
             </p>
             <p className="mt-0.5 text-[15px] font-semibold text-[var(--color-text-primary)] tabular-nums">
-              {formatUsd(snapshot.usd.net)}
+              {summaryAvailable ? formatUsd(snapshot.usd.net) : '—'}
             </p>
           </div>
           <span className="text-[12px] font-medium text-[var(--color-accent)] tabular-nums">
-            {snapshot.usd.deltaPercent}
+            {summaryAvailable ? snapshot.usd.deltaPercent : '—'}
           </span>
         </div>
 
@@ -371,11 +388,11 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
               INR Net ({periodLabel})
             </p>
             <p className="mt-0.5 text-[15px] font-semibold text-[var(--color-text-primary)] tabular-nums">
-              {formatInr(snapshot.inr.net)}
+              {summaryAvailable ? formatInr(snapshot.inr.net) : '—'}
             </p>
           </div>
           <span className="text-[12px] font-medium text-[var(--color-accent)] tabular-nums">
-            {snapshot.inr.deltaPercent}
+            {summaryAvailable ? snapshot.inr.deltaPercent : '—'}
           </span>
         </div>
       </div>
